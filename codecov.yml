@@ -1,9 +1,6 @@
 comment:
   layout: header, changes, diff, sunburst
 coverage:
-  ignore:
-  - test
-  - doc
   status:
     patch:
       default:
@@ -11,3 +8,13 @@ coverage:
     project:
       default:
         target: 20%
+ignore:
+  - test
+  - doc
+# gfortran's coverage data has a branch for nearly every allocation, bounds
+# check and run-time library call, and most of them can never be taken, so
+# almost every line that runs is "partial". Count a line that ran as covered:
+# the figure is then line coverage, as `pixi run -e coverage coverage` prints.
+parsers:
+  cobertura:
+    partials_as_hits: true

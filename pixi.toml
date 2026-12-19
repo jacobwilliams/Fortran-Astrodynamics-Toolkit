@@ -2,12 +2,47 @@
 authors = ["Jacob Williams <jacobwilliams@users.noreply.github.com>"]
 channels = ["conda-forge"]
 name = "Fortran-Astrodynamics-Toolkit"
-platforms = ["osx-arm64"]
+platforms = ["linux-64", "linux-aarch64", "osx-64", "osx-arm64"]
 version = "0.1.0"
 
+[activation.env]
+# the tests make plots using pyplot-fortran: write the files without needing a display
+MPLBACKEND = "Agg"
+
 [tasks]
+build = "fpm build --profile release"
+test = "fpm test --profile release"
+test-debug = "fpm test --profile debug"
+data = { cmd = "bash get_third_party.sh", description = "Get the ephemeris and gravity files used by some of the tests" }
 
 [dependencies]
 gfortran = ">=16.2.0,<16.3"
 fpm = ">=0.14.0,<0.15"
 gh = ">=2.108.0,<3"
+# for the plots made by the tests:
+python = "*"
+numpy = "*"
+matplotlib-base = "*"
+# for get_third_party.sh:
+curl = "*"
+unzip = "*"
+
+[feature.docs.dependencies]
+ford = "*"
+graphviz = "*"
+
+[feature.docs.tasks]
+# `dot -c` registers the Graphviz plugins (pixi does not run conda post-link scripts)
+docs = { cmd = "dot -c && ford ford.md --externalize", description = "Build the API documentation in doc/" }
+
+[feature.coverage.dependencies]
+gcovr = "*"
+
+[feature.coverage.tasks]
+coverage-test = { cmd = "fpm test --profile debug --flag '--coverage'", description = "Run the tests (debug) with gcov instrumentation" }
+coverage-report = { cmd = "gcovr --root . --filter src/ --gcov-executable gcov --xml build/coverage.xml --print-summary", description = "Line coverage of src/ into build/coverage.xml" }
+coverage = { depends-on = ["coverage-test", "coverage-report"], description = "Instrumented tests, then build/coverage.xml" }
+
+[environments]
+docs = ["docs"]
+coverage = ["coverage"]

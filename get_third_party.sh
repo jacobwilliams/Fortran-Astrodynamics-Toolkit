@@ -1,46 +1,60 @@
 #!/bin/bash
 
-# Get some third-party files
-# Axel Z. : replace wget with curl to prevent 'Unsupported scheme' error
+# Get the third-party data files used by some of the tests:
+#
+#  * eph/JPLEPH.405, eph/JPLEPH.421 : JPL binary ephemeris files
+#  * grav/GGM03C.GEO                : geopotential model for the Earth
+#
+# Run this using pixi (which provides gfortran, curl, and unzip): `pixi run data`
+#
+# The downloads go in the `tmp` directory. Files that already exist are not created again.
 
-### Ephemeris files from JPL:
+set -euo pipefail
+cd "$(dirname "$0")"
+mkdir -p tmp eph grav
 
-rm -rf ./tmp
+JPL=https://ssd.jpl.nasa.gov/ftp/eph/planets
+GGM03=https://download.csr.utexas.edu/pub/grace/GGM03/GGM03_Archive.zip
 
-mkdir tmp
-cd tmp
-while read d
-do
-curl -s ftp://ssd.jpl.nasa.gov/${d}/ | gawk -e '//{print $9}' | while read f
-do
-  echo "=== $d/$f"
-  curl -s -o ./${f} ftp://ssd.jpl.nasa.gov/${d}/${f}
-done
-done<<EOF
-pub/eph/planets/fortran
-pub/eph/planets/ascii/de405
-pub/eph/planets/ascii/de421
-EOF
+# download all the specified urls into the current directory
+download() {
+  curl --fail --silent --show-error --location --connect-timeout 20 --retry 3 --retry-all-errors \
+       --parallel --parallel-max 4 --remote-name-all "$@"
+}
 
-# edit asc2eph.f file to set NRECL = 4:
-# seems that -i only works on mac?
-if [[ $OSTYPE == 'darwin'* ]]
-then
-  sed -i '_original' '/^C.*PARAMETER ( NRECL = 4 )/s/^C//' asc2eph.f
+# make_ephemeris <DE number> <start years of the ascii files>
+make_ephemeris() {
+  local de=$1; shift
+  local out=eph/JPLEPH.$de
+  if [[ -s $out ]]; then echo "$out already exists"; return; fi
+  echo "=== $out"
+  rm -rf "tmp/de$de"; mkdir "tmp/de$de"
+  (
+    cd "tmp/de$de"
+    # get this one first, to fail quickly if the server can't be reached
+    download "$JPL/fortran/asc2eph.f"
+    local urls=("$JPL/ascii/de$de/header.$de")
+    local year
+    for year in "$@"; do urls+=("$JPL/ascii/de$de/ascp$year.$de"); done
+    download "${urls[@]}"
+    # set NRECL = 4 (record length in bytes, for gfortran):
+    sed '/^C.*PARAMETER ( NRECL = 4 )/s/^C//' asc2eph.f > asc2eph_gfortran.f
+    gfortran -std=legacy -w asc2eph_gfortran.f -o asc2eph
+    cat "header.$de" ascp*."$de" | ./asc2eph > asc2eph.log || { tail asc2eph.log; exit 1; }
+  )
+  mv "tmp/de$de/JPLEPH" "$out"
+  rm -rf "tmp/de$de"
+}
+
+make_ephemeris 405 $(seq 1600 20 2200)
+make_ephemeris 421 1900 2050
+
+if [[ -s grav/GGM03C.GEO ]]; then
+  echo "grav/GGM03C.GEO already exists"
 else
-  sed --in-place='_original' '/^C.*PARAMETER ( NRECL = 4 )/s/^C//' asc2eph.f
+  echo "=== grav/GGM03C.GEO"
+  (cd tmp && download "$GGM03" && unzip -o -q GGM03_Archive.zip GGM03_Archive/GGM03C.GEO)
+  cp tmp/GGM03_Archive/GGM03C.GEO grav/
 fi
 
-gfortran asc2eph.f -o asc2eph
-mkdir ../eph
-cat header.405 ascp*.405 | ./asc2eph
-mv JPLEPH ../eph/JPLEPH.405
-cat header.421 ascp*.421 | ./asc2eph
-mv JPLEPH ../eph/JPLEPH.421
-
-### Geopotential file for Earth:
-
-curl -kL -o ./GGM03_Archive.zip https://download.csr.utexas.edu/pub/grace/GGM03/GGM03_Archive.zip
-unzip ./GGM03_Archive.zip
-mkdir ../grav
-cp GGM03_Archive/GGM03C.GEO ../grav
+ls -l eph grav
