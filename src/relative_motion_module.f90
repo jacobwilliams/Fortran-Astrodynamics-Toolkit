@@ -250,7 +250,7 @@
 
     else
 
-        call from_ijk_to_frame(mu,r_ijk,v_ijk,c=c)
+        call from_ijk_to_frame(mu,rt_ijk,vt_ijk,c=c)
 
         dr_frame = matmul( c, dr_ijk )
 

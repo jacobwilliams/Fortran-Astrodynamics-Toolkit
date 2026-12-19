@@ -55,7 +55,7 @@
     class(base_class),intent(in) :: b2
     logical :: not_equal
 
-    not_equal = .not. (b1%id == b2%id)
+    not_equal = .not. base_class_equal(b1,b2)
 
     end function base_class_not_equal
 !*****************************************************************************************

@@ -57,19 +57,23 @@
     end type geopotential_model_matrix_coeff
 
     type,extends(geopotential_model_vector_coeff),public :: geopotential_model_mueller
-        !! Mueller method
+        !! Mueller method. This uses unnormalized coefficients, and it loses accuracy
+        !! for high degrees (the relative error of the acceleration near the surface is
+        !! about 1.0e-12 for 60x60, and 1.0e-6 for 85x85). It can't be used above that.
     contains
         procedure,public :: get_acc => compute_gravity_acceleration_mueller
     end type geopotential_model_mueller
 
     type,extends(geopotential_model_matrix_coeff),public :: geopotential_model_lear
-        !! Lear method
+        !! Lear method. This uses unnormalized coefficients,
+        !! which overflow for degrees above about 150.
     contains
         procedure,public :: get_acc => compute_gravity_acceleration_lear
     end type geopotential_model_lear
 
     type,extends(geopotential_model_matrix_coeff),public :: geopotential_model_pines
-        !! Pines method
+        !! Pines method. This uses unnormalized coefficients,
+        !! which overflow for degrees above about 140.
     contains
         procedure,public :: get_acc => compute_gravity_acceleration_pines
     end type geopotential_model_pines
@@ -256,7 +260,8 @@
 
     character(len=100) :: c1,c2,fmt    ! for reading the format statements
     integer  :: iunit,istat,i1,i2,nc,i,ii,n,m
-    real(wp) :: d1,d2,d3,d4,f1,t1,t2
+    real(wp) :: d1,d2,d3,d4,f1
+    real(wp),dimension(:),allocatable :: f !! factors to unnormalize the coefficients
 
     call me%destroy()
 
@@ -336,12 +341,10 @@
                 else if (istat < 0) then
 
                     ! end of file:
-                    if (i>nc) then
-                        write(*,*) 'Error: not enough coefficients in file.'
-                        call me%destroy()
-                        status_ok = .false.
-                        exit
-                    end if
+                    write(*,*) 'Error: not enough coefficients in file: '//trim(filename)
+                    call me%destroy()
+                    status_ok = .false.
+                    exit
 
                 end if
 
@@ -380,16 +383,12 @@
 
             ii = 0    !counter
             do n = 2, me%nmax    ! based on Lear's CONVERT routine
-                t1 = 2*n+1
-                ii=ii+1
-                me%c(ii) = sqrt(t1)*me%c(ii)
-                me%s(ii) = zero
-                do m = 1, n
-                    ii=ii+1
-                    t2 = sqrt(FL(n-m)*t1*two / FL(n+m))
-                    me%c(ii) = t2*me%c(ii)
-                    me%s(ii) = t2*me%s(ii)
-                end do
+                m = merge(me%mmax, n, n==me%nmax) ! only the last degree can be incomplete
+                f = unnormalization_factors(n)
+                me%s(ii+1) = zero
+                me%c(ii+1:ii+m+1) = me%c(ii+1:ii+m+1) * f(1:m+1)
+                me%s(ii+1:ii+m+1) = me%s(ii+1:ii+m+1) * f(1:m+1)
+                ii = ii + m + 1
             end do
 
         class is (geopotential_model_matrix_coeff)
@@ -472,37 +471,33 @@
 !*****************************************************************************************
 
 !*****************************************************************************************
-!> author: Jacob Williams
-!  date: 9/20/2014
+!>
+!  The factors to convert the normalized C,S coefficients of degree `n` to
+!  unnormalized ones:
 !
-!  The FL factorial function from [1].
+!  $$ \sqrt{ \frac{(n-m)!}{(n+m)!} (2n+1) (2-\delta_{0m}) } $$
 !
-!# References
-!  1. W. M. Lear, "The Programs TRAJ1 and TRAJ2",
-!     JSC Mission Planning and Analysis Division,
-!     JSC-22512, 87-FM-4, April 1987
-!
-!@note Coded from [1] with some modifications.
-!
-!  SOURCE
+!  They are computed recursively, since the factorials overflow when `n+m>170`.
 
-    function FL(n)
+    pure function unnormalization_factors(n) result(f)
 
     implicit none
 
-    real(wp) :: FL
-    integer,intent(in) :: n
+    integer,intent(in)      :: n !! degree
+    real(wp),dimension(0:n) :: f !! factors for order `m=0,n`
 
-    integer :: i
+    integer  :: m !! counter
+    real(wp) :: t
 
-    FL = one
-    if (n==0 .or. n==1) return
-
-    do i=2,n
-        FL = FL*i
+    t = sqrt(real(2*n+1,wp))
+    f(0) = t
+    t = sqrt(two)*t
+    do m = 1, n
+        t = t / sqrt(real((n+m)*(n-m+1),wp))
+        f(m) = t
     end do
 
-    end function FL
+    end function unnormalization_factors
 !*****************************************************************************************
 
 !*****************************************************************************************
@@ -527,17 +522,11 @@
     real(wp),dimension(nmodel,0:nmodel),intent(inout) :: cnm
     real(wp),dimension(nmodel,0:nmodel),intent(inout) :: snm
 
-    integer :: n,m
-    real(wp) :: t1,t2
+    integer :: n !! counter
 
     do n = 1, nmodel        !JW : this could be 2,nmodel ...
-        t1 = 2*n+1
-        cnm(n,0) = sqrt(t1)*cnm(n,0)
-        do m = 1, n
-            t2 = sqrt(FL(n-m)*t1*two / FL(n+m))
-            cnm(n,m) = t2*cnm(n,m)
-            snm(n,m) = t2*snm(n,m)
-        end do
+        cnm(n,0:n) = cnm(n,0:n) * unnormalization_factors(n)
+        snm(n,0:n) = snm(n,0:n) * unnormalization_factors(n)
     end do
 
     end subroutine convert
@@ -691,7 +680,8 @@
 !     Forces due to the Geopotential (Program GEOPOT)",
 !     JSC Internal Note 75-FM-42, June 9, 1975.
 !
-!@warning WARNING: this one crashes if nmax/=mmax
+!@note Modified from the original to include all the terms up to
+!      order `mmax-1` when that is less than the degree.
 
     subroutine geopot(x,y,z,nmax,mmax,re,ksq,c,s,fx,fy,fz)
 
@@ -774,18 +764,20 @@
         temp1 = p2(1)*c(k)
         temp2 = p2(0)*c(k)*(i+1)
 
-        if (i < mmax) then
+        if (mmax > 1) then
 
             !recursive formulas for:
             !    'ctilda' - ctil
             !    'stilda' - stil
 
-            ctil(i) = ctil(1)*ctil(im1) - stil(1)*stil(im1)
-            stil(i) = stil(1)*ctil(im1) + ctil(1)*stil(im1)
+            if (i < mmax) then
+                ctil(i) = ctil(1)*ctil(im1) - stil(1)*stil(im1)
+                stil(i) = stil(1)*ctil(im1) + ctil(1)*stil(im1)
+            end if
             temp3   = zero
             temp4   = zero
 
-            do j=1,i
+            do j=1,min(i,mmax-1)
 
                 jm1 = j-1
                 jp1 = j+1
@@ -803,7 +795,7 @@
 
             end do
 
-            l = i
+            l = min(i,mmax)
             sum3 = sum3+reorn*temp3
             sum4 = sum4+reorn*temp4
 

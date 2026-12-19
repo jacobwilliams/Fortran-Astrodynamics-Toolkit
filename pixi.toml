@@ -39,7 +39,9 @@ docs = { cmd = "dot -c && ford ford.md --externalize", description = "Build the 
 gcovr = "*"
 
 [feature.coverage.tasks]
-coverage-test = { cmd = "fpm test --profile debug --flag '--coverage'", description = "Run the tests (debug) with gcov instrumentation" }
+# Not the debug profile: its bounds checks put branches that are never taken on the
+# continuation lines of array expressions, and gcov reports those lines as missed.
+coverage-test = { cmd = "fpm test --flag '--coverage -O0 -g -fbacktrace'", description = "Run the tests (not optimized) with gcov instrumentation" }
 coverage-report = { cmd = "gcovr --root . --filter src/ --gcov-executable gcov --xml build/coverage.xml --print-summary", description = "Line coverage of src/ into build/coverage.xml" }
 coverage = { depends-on = ["coverage-test", "coverage-report"], description = "Instrumented tests, then build/coverage.xml" }
 

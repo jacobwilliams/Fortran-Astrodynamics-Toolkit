@@ -73,16 +73,16 @@
     vmag      = norm2(v)
     vmag2     = vmag*vmag
     vinf2     = vmag2 - two*mu/rmag
-    vinf      = sqrt(vinf2)                     ! magnitude of v-infinity vector
     evec      = cross(v,h)/mu - r/rmag          ! eccentricity vector
     e         = norm2(evec)                     ! eccentricity
 
-    if (e<=one) then
+    if (e<=one .or. vinf2<=zero) then
         write(*,*) 'error: state is not hyperbolic.'
         status_ok = .false.
         return
     end if
 
+    vinf      = sqrt(vinf2)                     ! magnitude of v-infinity vector
     ehat      = evec/e                          ! eccentricity unit vector
     a         = one / (two/rmag - vmag2/mu)     ! semi-major axis
     hehat     = cross(hhat,ehat)                ! h x e unit vector

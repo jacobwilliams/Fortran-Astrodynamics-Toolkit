@@ -17,6 +17,7 @@
     call test_parabolic()
     call test_small_angles()
     call test_arorarussell_hyperbolic()
+    call test_arorarussell_multirev()
     call test_invalid_inputs()
 
     write(*,*) 'lambert_solver_tests: passed'
@@ -146,6 +147,61 @@
         write(*,*) 'arora/russell hyperbolic transfers: passed'
 
         end subroutine test_arorarussell_hyperbolic
+
+        subroutine test_arorarussell_multirev()
+
+        !! [[solve_lambert_arorarussell]] for multiple-revolution transfers.
+        !! There are two solutions for each number of revs.
+        !!
+        !! Note: very rarely, the solver converges to the other one.
+
+        integer,parameter :: n = 3000 !! number of transfers
+        integer,parameter :: max_revs = 4
+        integer :: i,j,k,n_solutions,n_other
+        real(wp),dimension(3) :: r1,r2,v1,v2
+        real(wp),dimension(:,:),allocatable :: v1_g,v2_g
+        real(wp),dimension(2) :: err
+        real(wp) :: tof,u
+        logical :: long_way,status_ok,short_period
+
+        n_solutions = 0
+        n_other = 0
+        do i = 1, n
+            call random_transfer(r1,r2)
+            call random_number(u)
+            long_way = mod(i,2)==0
+            ! 0.5 to 6.5 times the period of the minimum energy transfer:
+            tof = (0.5_wp+six*u)*twopi*sqrt(((norm2(r1)+norm2(r2)+norm2(r2-r1))/four)**3/mu)
+            call solve_lambert_gooding(r1,r2,tof,mu,long_way,max_revs,v1_g,v2_g,status_ok)
+            call check(status_ok, 'gooding status_ok (multi-rev)')
+            do j = 1, (size(v1_g,2)-1)/2
+                do k = 0, 1
+                    short_period = k==0
+                    call solve_lambert_arorarussell(r1,r2,tof,mu,10000.0_wp,j,long_way,short_period,&
+                                                    1.0e-12_wp,100,v1,v2)
+                    err = [relative_error([v1,v2],[v1_g(:,2*j+k),  v2_g(:,2*j+k)  ]), &
+                           relative_error([v1,v2],[v1_g(:,2*j+1-k),v2_g(:,2*j+1-k)])]
+                    call check(minval(err)<1.0e-6_wp, 'arora/russell vs gooding (multi-rev)')
+                    n_solutions = n_solutions + 1
+                    if (.not. err(1)<1.0e-6_wp) n_other = n_other + 1
+                end do
+            end do
+        end do
+
+        write(*,*) 'arora/russell multi-rev solutions:     ', n_solutions
+        write(*,*) 'arora/russell other solution returned: ', n_other
+        call check(n_solutions>n, 'number of multi-rev solutions')
+        call check(n_other<n_solutions/200, 'arora/russell returned the wrong solution')
+
+        write(*,*) 'arora/russell multi-rev transfers: passed'
+
+        end subroutine test_arorarussell_multirev
+
+        pure function relative_error(v,v_expected) result(err)
+        real(wp),dimension(:),intent(in) :: v,v_expected
+        real(wp) :: err
+        err = norm2(v-v_expected)/norm2(v_expected)
+        end function relative_error
 
         subroutine test_invalid_inputs()
 

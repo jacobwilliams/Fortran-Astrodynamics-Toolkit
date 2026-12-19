@@ -261,6 +261,7 @@
 
     if (targ==obs) then
         rv = zero
+        status_ok = .true.
         return
     end if
 

@@ -263,9 +263,11 @@
         if (n==1) then
 
             !only one point in the path:
-            d = norm2([x0-x(1), y0-y(1)])
+            dmin = norm2([x0-x(1), y0-y(1)])
 
         else
+
+            dmin = huge(1.0_wp)
 
             do i=1,n    !loop through all line segments in the path
                         !the distance to the path is the distance from the closest line segment
@@ -282,7 +284,7 @@
                 end if
 
                 !get lowest value:
-                if (d<dmin .or. i==1) dmin = d
+                if (d<dmin) dmin = d
 
             end do
 

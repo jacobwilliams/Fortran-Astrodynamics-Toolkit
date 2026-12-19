@@ -192,7 +192,7 @@
                     exit
                 end if
             end do
-            if (end_idx <= start_idx) then
+            if (end_idx < start_idx) then
                 newstr = ''  ! all stripped
             else
                 newstr = str(start_idx:end_idx)  ! return substring

@@ -80,8 +80,13 @@ jobs:
         with:
           name: third-party-data
 
-      # Debug build, instrumented; only src/ is reported.
-      - name: Test (debug, coverage)
+      # Debug build, with bounds checking (the coverage build doesn't have it).
+      - name: Test (debug)
+        if: ${{ !matrix.coverage }}
+        run: pixi run test-debug
+
+      # Not optimized, instrumented; only src/ is reported.
+      - name: Test (coverage)
         if: matrix.coverage
         run: pixi run -e coverage coverage-test
 

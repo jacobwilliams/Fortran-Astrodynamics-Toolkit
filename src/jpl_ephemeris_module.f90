@@ -377,6 +377,8 @@
                                                      !! per day. In the case of nutations the first four words of
                                                      !! `rrd` will be set to nutations and rates, having units of
                                                      !! radians and radians/day.
+                                                     !! (if `me%km=.true.`, the libration and nutation rates
+                                                     !! are in radians/sec).
     logical,intent(out)                :: status_ok  !! true if there were no problems
     logical,intent(in),optional        :: pos_only   !! if .true. only the position is computed, and the velocity
                                                      !! components are returned as zero. [default is False].
@@ -976,6 +978,7 @@
 
     else
         write(error_unit,'(A)') 'error in get_constants: the ephemeris is not initialized.'
+        n = 0
     end if
 
     end subroutine get_constants

@@ -151,15 +151,13 @@
     character(len=:),allocatable,intent(out),optional :: info !! info string
 
     real(wp) :: s !! distance from the planet to the Sun
-    real(wp) :: c !! distance from the center of the planet to the apex of the shadow cone
-    real(wp) :: rho_c !! angular radius of the shadow cone
     real(wp) :: rho_s !! angular radius of the Sun
     real(wp) :: rho_p !! angular radius of the planet
     real(wp) :: theta !! angular separation of the sun and planet as viewed by the spacecraft
     real(wp) :: ds !! distance from the spacecraft to the Sun
     real(wp) :: dp !! distance from the spacecraft to the planet
     real(wp) :: drho !! difference in angular radii of the planet and Sun
-    real(wp) :: crp, crs, srp, srs, cth, sth, t1, t2, t3, delr !! temp variables
+    real(wp) :: crp, crs, srp, srs, cth, sth, t1, t2, t3 !! temp variables
 
     if (rp<=zero) then ! no eclipse possible if the planet has no radius
         if (present(info)) info = 'no eclipse: planet radius <= 0'
@@ -180,19 +178,10 @@
         return
     end if
 
-    s    = norm2(d_s - d_p)
-    delr = rs - rp
-    if (delr==zero) then
-        ! special case when the bodies are the same size,
-        ! to avoid division by zero
-        c = huge(1.0_wp)
-    else
-        c = (rp*s) / delr
-    end if
-    rho_c = asin(delr / s)  ! appx = asin(rs/s)
+    s     = norm2(d_s - d_p)
     rho_s = asin(rs/ds)
     rho_p = asin(rp/dp)
-    theta = acos(dot_product(unit(d_s), unit(d_p)))
+    theta = safe_acos(dot_product(unit(d_s), unit(d_p)))
     drho  = rho_p - rho_s
     crp   = cos(rho_p)
     crs   = cos(rho_s)
@@ -204,15 +193,18 @@
     if ( (ds>s) .and. (rho_p+rho_s>theta) .and. (theta>abs(drho)) ) then
         ! partial eclipse
         if (present(info)) info = 'penumbra'
-        t1 = pi - crs * acos( (crp-crs*cth)/(srs*sth) )
-        t2 =     -crp * acos( (crs-crp*cth)/(srp*sth) )
-        t3 =           -acos( (cth-crs*crp)/(srs*srp) )
+        t1 = pi - crs * safe_acos( (crp-crs*cth)/(srs*sth) )
+        t2 =     -crp * safe_acos( (crs-crp*cth)/(srp*sth) )
+        t3 =           -safe_acos( (cth-crs*crp)/(srs*srp) )
         fraction = one - (t1 + t2 + t3) / (pi*(one-crs))
-    else if ( (s<ds) .and. (ds-s<c) .and. (drho>theta) ) then
+        fraction = min(one,max(zero,fraction)) ! to protect for roundoff near the edges
+    else if ( (ds>s) .and. (drho>=theta) ) then
         ! total eclipse
+        ! [the reference also compares `ds-s` to the length of the shadow cone,
+        !  but that isn't necessary, since `drho<0` beyond the apex]
         if (present(info)) info = 'umbra'
         fraction = zero
-    else if ( (c<ds-s) .and. (drho<theta) ) then   ! JW : typo in original reference
+    else if ( (ds>s) .and. (-drho>=theta) ) then   ! JW : typo in original reference
         ! annular eclipse
         if (present(info)) info = 'antumbra'
         fraction = one - (one-crp) / (one-crs)
@@ -442,7 +434,7 @@
             rho_p   = asin(rp/d_p_mag)
             d_p_hat = unit(d_p)
             d_s_hat = unit(d_s)
-            theta   = acos(dot_product(d_p_hat,d_s_hat)) ! apparant distance from sun to body
+            theta   = safe_acos(dot_product(d_p_hat,d_s_hat)) ! apparant distance from sun to body
 
             if (rho_s + rho_p <= theta) then ! full sunlight
                 if (present(info)) info = 'full sunlight'
@@ -453,12 +445,12 @@
             else if ( (abs(rho_s-rho_p)<theta) .and. (theta < rho_s + rho_p) ) then ! penumbra
                 if (present(info)) info = 'penumbra'
                 ! see montenbruck and gill, eq. 3.87-3.94
-                c          = acos(dot_product(d_p_hat,d_s_hat))
+                c          = theta
                 a2         = rho_s*rho_s
                 b2         = rho_p*rho_p
                 x          = (c*c + a2 - b2) / (two * c)
-                y          = sqrt(a2 - x*x)
-                area       = a2*acos(x/rho_s) + b2*acos((c-x)/rho_p) - c*y
+                y          = sqrt(max(zero, a2 - x*x))
+                area       = a2*safe_acos(x/rho_s) + b2*safe_acos((c-x)/rho_p) - c*y
                 percentsun = one - area / (pi * a2)
             else ! antumbra
                 if (present(info)) info = 'antumbra'
@@ -515,7 +507,7 @@
 
     rlp = asin(Rl/r_l_mag)
     rep = asin(Re/r_e_mag)
-    dp  = acos(dot_product(r_l,r_e)/(r_l_mag*r_e_mag))
+    dp  = safe_acos(dot_product(r_l,r_e)/(r_l_mag*r_e_mag))
 
     ! modified this check:
     !if (dp-rlp<rep) then  ! original
@@ -543,9 +535,22 @@
     contains
         pure real(wp) function A(r,r2,d)
             real(wp),intent(in) :: r, r2, d
-            A = r2*acos(d/r) - d*sqrt(r2 - d*d)
+            A = r2*safe_acos(d/r) - d*sqrt(max(zero, r2 - d*d))
         end function A
     end subroutine solar_fraction_alt2
+!*****************************************************************************************
+
+!*****************************************************************************************
+!>
+!  `acos` with range checking, to protect for roundoff.
+
+    pure real(wp) function safe_acos(x)
+
+    real(wp),intent(in) :: x
+
+    safe_acos = acos(min(one,max(-one,x)))
+
+    end function safe_acos
 !*****************************************************************************************
 
 !*****************************************************************************************

@@ -416,6 +416,8 @@
 
     me%num_rejected_steps = 0
 
+    me%p = me%order()
+
     end subroutine initialize
 !*****************************************************************************************
 
@@ -551,10 +553,10 @@
                     !    then we need to abort, since no progress is being made...
                     !......
 
+                    t2 = t + dt                             !using the new step size
                     last = ((dt>=zero .and. t2>=tf) .or. &  !adjust last time step
                             (dt<zero .and. t2<=tf))         !
                     if (last) dt = tf-t                     !
-                    t2 = t + dt
 
                 end if
 
@@ -605,6 +607,7 @@
     real(wp),dimension(me%n) :: terr !! truncation error estimate
     integer :: i,p,iflag
     real(wp) :: t,dt,t2,ga,gb,dt_root,dum,err,dt_new,stol
+    real(wp) :: dt_step !! size of the last step that was taken
     logical :: first,last,export,accept
     procedure(report_func),pointer :: report
     type(brent_class) :: solver
@@ -687,6 +690,7 @@
                 err = me%stepsize_method%norm(terr)
                 stol = me%stepsize_method%norm( me%rtol * xf + me%atol )
                 call me%stepsize_method%compute_stepsize(dt,stol,err,p,dt_new,accept)
+                dt_step = dt
                 dt = dt_new
 
                 if (accept) then
@@ -720,13 +724,12 @@
                     !    then we need to abort, since no progress is being made...
                     !......
 
+                    t2 = t + dt                               !using the new step size
                     last = ((dt>=zero .and. t2>=tmax) .or. &  !adjust last time step
                             (dt<zero .and. t2<=tmax))         !
                     if (last) then
                         dt = tmax-t
                         t2 = tmax
-                    else
-                        t2 = t + dt
                     end if
 
                 end if
@@ -758,7 +761,7 @@
 
                 !find the root:
                 call solver%set_function(solver_func)
-                call solver%find_zero(zero,dt,tol,dt_root,dum,iflag,ga,gb)
+                call solver%find_zero(zero,dt_step,tol,dt_root,dum,iflag,ga,gb)
                 t2 = t + dt_root
                 gf = solver_func(solver,dt_root)
                 tf = t2
@@ -939,7 +942,7 @@
 
     xf = x + h*(f5*c5+f6*c6+f7*c7+f8*c8+f9*c9+f11*c11+f12*c12)
 
-    terr = (41.0_wp/840.0_wp)*(f0+f10-f11-f12)
+    terr = (41.0_wp/840.0_wp)*h*(f0+f10-f11-f12)
 
     end subroutine rkf78
 !*****************************************************************************************
@@ -1272,7 +1275,7 @@
 
     xf = x+h*(c1*f1+c8*f8+c9*f9+c10*f10+c11*f11+c12*f12+c13*f13+c14*f14)
 
-    terr = e1*f1+e8*f8+e9*f9+e10*f10+e11*f11+e12*f12+e13*f13+e14*f14+e15*f15+e16*f16
+    terr = h*(e1*f1+e8*f8+e9*f9+e10*f10+e11*f11+e12*f12+e13*f13+e14*f14+e15*f15+e16*f16)
 
     end subroutine rkv89
 !*****************************************************************************************

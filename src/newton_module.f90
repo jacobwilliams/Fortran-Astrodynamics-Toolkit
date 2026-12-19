@@ -151,7 +151,9 @@
         ! (the tests are written so that bisection is used if `xnew` is a NaN)
         call dfdx(x1, df1)
         xnew = x1 - f1 / sign(max(abs(df1),tiny(one)),df1)
-        if (.not. (xnew>xl .and. xnew<xu .and. abs(xnew-x1)<=abs(dx_prev)/two)) &
+        ! (`xnew` can be equal to a bound, since `x1` is now one of them, and
+        ! the step is zero if it has converged to the roundoff level)
+        if (.not. (xnew>=xl .and. xnew<=xu .and. abs(xnew-x1)<=abs(dx_prev)/two)) &
             xnew = xl + (xu-xl)/two
 
         dx_prev = dx
