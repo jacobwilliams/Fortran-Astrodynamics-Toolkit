@@ -1,14 +1,11 @@
 ![Fortran Astrodynamics Toolkit](media/logo_icon.svg)
-============
 
 [![GitHub release](https://img.shields.io/github/release/jacobwilliams/Fortran-Astrodynamics-Toolkit.svg?style=plastic)](https://github.com/jacobwilliams/Fortran-Astrodynamics-Toolkit/releases/latest)
 [![Build Status](https://github.com/jacobwilliams/Fortran-Astrodynamics-Toolkit/actions/workflows/CI.yml/badge.svg)](https://github.com/jacobwilliams/Fortran-Astrodynamics-Toolkit/actions)
 [![codecov](https://codecov.io/gh/jacobwilliams/Fortran-Astrodynamics-Toolkit/branch/master/graph/badge.svg?token=BHtd51oUTE)](https://codecov.io/gh/jacobwilliams/Fortran-Astrodynamics-Toolkit)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.4047137.svg)](https://doi.org/10.5281/zenodo.4047137)
 
-## Overview
-
-The goal of the **Fortran Astrodynamics Toolkit** is to produce a comprehensive library, written in modern Fortran (Fortran 2008+), of all the standard orbital mechanics algorithms.  This is a work in progress.  Currently-implemented and proposed capabilities include:
+The **Fortran Astrodynamics Toolkit** is a comprehensive library, written in modern Fortran (Fortran 2008+), of standard orbital mechanics algorithms.  Currently-implemented and proposed capabilities include:
 
  * Lambert solvers
    - [x] Gooding
