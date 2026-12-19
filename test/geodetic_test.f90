@@ -21,12 +21,16 @@ program geodetic_test
     real(wp) :: b   = 6356752.3142_wp !! Ellipsoid : WGS84 Polar radius
     real(wp),parameter :: tol = 1.0e-15_wp !! tolerance
     real(wp),parameter :: test_tol = 1.0e-6_wp !! tolerance for a failed test
+    real(wp),parameter :: recon_tol = 1.0e-4_wp !! tolerance for cartesian reconstruction (m)
 
     real(wp) :: h, tmp, phi, lambda, phi_, lambda_, h_
     real(wp) :: phi_error, lambda_error, h_error
     integer :: i !! counter
     real(wp),dimension(3) :: err !! error vector
     real(wp),dimension(3) :: r !! cartesian position vector
+    real(wp),dimension(3) :: r2 !! cartesian position vector from the computed geodetic coordinates
+    real(wp) :: h_min !! lower bound on altitude for the round-trip tests
+    integer :: ih, ilat, ilon !! counters
     integer :: isize !! size if `iseed`
     integer,dimension(:),allocatable :: iseed !! for random number generator
     integer :: icase, imethod
@@ -76,7 +80,6 @@ program geodetic_test
         case(12); r = [0.0_wp,    -2000.0_wp, 0.0_wp   ]
         case(13); r = [0.0_wp,    0.0_wp,    -2000.0_wp]
 
-        !.....these have some failures:
         case(14); r = [2000.0_wp, 2000.0_wp, 0.0_wp   ]
         case(15); r = [0.0_wp,    2000.0_wp, 2000.0_wp]
         case(16)
@@ -84,7 +87,6 @@ program geodetic_test
             ay = 6378102.0_wp
             b  = 6356752.0_wp
             r = [1.0_wp,    2.0_wp,    3.0_wp   ] ! inside the body
-        !.....
 
         end select
 
@@ -103,6 +105,12 @@ program geodetic_test
                 case(4); call CartesianIntoGeodeticII(         ax, ay, b, r, phi_, lambda_, h_, tol)
             end select
             write(*,'(1p,A26,1X,*(E26.16,1X))') method, phi_*rad2deg, lambda_*rad2deg, h_
+            call geodetic_to_cartesian_triaxial(ax, ay, b, phi_, lambda_, h_, r2)
+            if (.not. (norm2(r2 - r) <= recon_tol)) then ! also fails for NaNs
+                write(*,*) 'r      = ', r
+                write(*,*) 'r2     = ', r2
+                error stop 'FAILURE'
+            end if
         end do
         write(*,*) ''
 
@@ -121,13 +129,22 @@ program geodetic_test
     ay  = 6378102.0_wp    ! see: https://link.springer.com/article/10.1007/s10291-020-01033-7/tables/1
     b   = 6356752.0_wp
 
+    ! The geodetic coordinates of a point are only unique if it is no deeper than the
+    ! minimum radius of curvature of the ellipsoid (b**2/ax).
+    ! Deeper than that, multiple (phi,lambda,h) can give the same cartesian point,
+    ! so the original coordinates can't necessarily be recovered (those points are
+    ! tested separately below). The 0.95 is to stay away from the limit, where the
+    ! problem is ill-conditioned.
+    h_min = -0.95_wp * b**2 / ax
 
     write(*,'(A40,1X,A30,1X,A17)') 'Test', 'Max error', 'cases/sec'
-    do icase = 1,2
+    do icase = 1,4
 
         select case (icase)
         case(1); method = 'Panou'
         case(2); method = 'Bektas'
+        case(3); method = 'CartesianIntoGeodeticI'
+        case(4); method = 'CartesianIntoGeodeticII'
         end select
 
         call random_seed(put=iseed)
@@ -136,7 +153,7 @@ program geodetic_test
         do i = 1, n_repeat
 
             ! points inside and outside the body:
-            h      = get_random_number(-6356752.0_wp, 6356752.0_wp)
+            h      = get_random_number(h_min, 6356752.0_wp)
             lambda = get_random_number(-180.0_wp, 180.0_wp) * deg2rad
             phi    = get_random_number(-90.0_wp, 90.0_wp) * deg2rad
             call geodetic_to_cartesian_triaxial(ax, ay, b, phi, lambda, h, r)
@@ -144,6 +161,8 @@ program geodetic_test
             select case (icase)
             case(1); call cartesian_to_geodetic_triaxial(  ax, ay, b, r, tol, phi_, lambda_, h_)
             case(2); call cartesian_to_geodetic_triaxial_2(ax, ay, b, r, tol, phi_, lambda_, h_)
+            case(3); call CartesianIntoGeodeticI(          ax, ay, b, r, phi_, lambda_, h_, tol)
+            case(4); call CartesianIntoGeodeticII(         ax, ay, b, r, phi_, lambda_, h_, tol)
             end select
             phi_error    = rel_error(phi_ ,    phi,    .true.)
             lambda_error = rel_error(lambda_ , lambda, .true.)
@@ -166,6 +185,33 @@ program geodetic_test
         call cpu_time(tstop)
         write(*,'(A40,1X,E30.16,1X,F17.1,1X,A)') method//' : Consistency', tmp, n_repeat/(tstop-tstart), 'cases/sec'
 
+    end do
+
+    ! Deep interior points, where the geodetic coordinates are not unique.
+    do icase = 1, 4
+        select case (icase)
+        case(1); method = 'Panou'
+        case(2); method = 'Bektas'
+        case(3); method = 'CartesianIntoGeodeticI'
+        case(4); method = 'CartesianIntoGeodeticII'
+        end select
+        tmp = zero
+        call check_deep_interior(icase, [19525.515788707926_wp, 9363.124803847831_wp, 3393.8605193824314_wp], &
+                                 -6356751.751340983_wp, tmp)
+        do ih = 1, 3
+            select case (ih)
+            case(1); h = -6356751.0_wp
+            case(2); h = -6350000.0_wp
+            case(3); h = -6340000.0_wp
+            end select
+            do ilat = -80, 80, 20
+                do ilon = -170, 170, 20
+                    call geodetic_to_cartesian_triaxial(ax, ay, b, ilat*deg2rad, ilon*deg2rad, h, r)
+                    call check_deep_interior(icase, r, h, tmp)
+                end do
+            end do
+        end do
+        write(*,'(A40,1X,E30.16,1X,A)') method//' : Deep interior', tmp, 'm (max reconstruction error)'
     end do
 
     write(*,*) ''
@@ -523,6 +569,47 @@ program geodetic_test
     write(*,'(A30,1X,E30.16,1X,F17.1,1X,A)') 'Comparison', tmp, n_repeat/(tstop-tstart), 'cases/sec'
 
     contains
+
+    subroutine check_deep_interior(icase, r, h, max_err)
+        !! Check a point where the geodetic coordinates are not unique.
+        !! The result must reproduce the cartesian point. It must also be at least as
+        !! close to the surface as the known solution, since the routines return the
+        !! nearest point on the ellipsoid (except for Bektas, which does not always do this).
+        integer,intent(in) :: icase !! 1=Panou, 2=Bektas, 3=CartesianIntoGeodeticI, 4=CartesianIntoGeodeticII
+        real(wp),dimension(3),intent(in) :: r !! cartesian position vector (m)
+        real(wp),intent(in) :: h !! altitude of a known solution for `r` (m)
+        real(wp),intent(inout) :: max_err !! max reconstruction error so far (m)
+
+        real(wp),dimension(3) :: r_
+        real(wp) :: phi_, lambda_, h_, e
+        logical :: ok
+
+        select case (icase)
+        case(1); call cartesian_to_geodetic_triaxial(  ax, ay, b, r, tol, phi_, lambda_, h_)
+        case(2); call cartesian_to_geodetic_triaxial_2(ax, ay, b, r, tol, phi_, lambda_, h_)
+        case(3); call CartesianIntoGeodeticI(          ax, ay, b, r, phi_, lambda_, h_, tol)
+        case(4); call CartesianIntoGeodeticII(         ax, ay, b, r, phi_, lambda_, h_, tol)
+        end select
+        call geodetic_to_cartesian_triaxial(ax, ay, b, phi_, lambda_, h_, r_)
+        e = norm2(r_ - r)
+
+        ! written so that NaNs will also fail:
+        ok = e <= recon_tol
+        if (icase/=2) ok = ok .and. abs(h_) <= abs(h) + recon_tol
+        if (.not. ok) then
+            write(*,*) ''
+            write(*,*) 'error for '//method//', deep interior point'
+            write(*,*) 'r      = ', r
+            write(*,*) 'r_     = ', r_
+            write(*,*) 'h      = ', h, h_
+            write(*,*) 'lambda = ', lambda_
+            write(*,*) 'phi    = ', phi_
+            write(*,*) 'err    = ', e
+            error stop 'FAILURE'
+        end if
+        max_err = max(max_err, e)
+
+    end subroutine check_deep_interior
 
     pure real(wp) function rel_error(r1,r2,angle) result(e)
         !! compute the relative error

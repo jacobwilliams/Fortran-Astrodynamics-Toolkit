@@ -982,12 +982,16 @@ end subroutine xyz2fl
 
 !****************************************************************
 !>
-!  Numerical solution to polynomial equation using Newton-Raphson method
+!  Numerical solution to polynomial equation using Newton-Raphson method.
+!
+!  The initial point must not be less than the root. The polynomials used here have
+!  only one positive root, and are increasing and convex above it, so the iterates
+!  decrease monotonically to the root (until they are limited by roundoff).
 
 pure function solve_polynomial(B, x0, error) result(x)
 
     real(wp),dimension(0:6),intent(in) :: B !! Polynomial `B = B(6) x^6 + B(5) x^5 + ... + B(0)`
-    real(wp),intent(in) :: x0 !! Initial point
+    real(wp),intent(in) :: x0 !! Initial point (an upper bound of the root)
     real(wp),intent(in) :: error !! Maximum error
     real(wp) :: x !! root found after applying Newton-Raphson method to `B`
                   !! The function returns the value when the correction
@@ -996,7 +1000,7 @@ pure function solve_polynomial(B, x0, error) result(x)
     real(wp) :: f,fp,corr
     integer :: i, j !! counter
 
-    integer,parameter :: maxiter = 100 !! maximum number of iterations
+    integer,parameter :: maxiter = 200 !! maximum number of iterations
 
     x = x0
     do i = 1, maxiter
@@ -1012,32 +1016,10 @@ pure function solve_polynomial(B, x0, error) result(x)
         if (fp==zero) exit ! singular point
         corr = f/fp
         x = x - corr
-        if (abs(corr)<=error) exit
+        if (corr <= max(error, ten*epsilon(one)*abs(x))) exit
     end do
 
 end function solve_polynomial
-
-!****************************************************************
-!>
-!  Horner's method to compute `B(x-c)` in terms of `B(x)`.
-
-pure subroutine horner(B, c, BB)
-
-  real(wp),dimension(0:6),intent(in) :: B !! Polynomial `B = B(6) x^6 + B(5) x^5 + ... + B(0)`
-  real(wp),intent(in) :: c
-  real(wp),dimension(0:6),intent(out) :: BB !! Polynomial `BB` such that `B(x-c) = BB(x)`
-
-  integer :: i,j !! counters
-
-  BB = B
-
-  do i = 0,6
-    do j = 5,i,-1
-      BB(j) = BB(j) - BB(j+1)*c
-    end do
-  end do
-
-end subroutine horner
 
 !******************************************************************
 !>
@@ -1061,10 +1043,9 @@ subroutine CartesianIntoGeodeticI(ax, ay, az, r, latitude, longitude, altitude, 
     real(wp),intent(out) :: latitude, longitude, altitude !! geodetic coordinates of the considered point
     real(wp),intent(in) :: error !! Values smaller than error treated as 0.0
 
-    real(wp) :: ax2,ay2,az2,ax4,ay4,az4,b5,b4,b3,b3x,b3y,b3z,&
-                b2,b2x,b2y,b2z,b1,b1x,b1y,b1z,b0,b0x,b0y,b0z,eec,exc
-    real(wp) :: xg2,yg2,zg2,aux,xG,yG,zG
-    real(wp) :: xE,yE,zE,k,B(0:6),BB(0:6)
+    real(wp) :: ax2,ay2,az2,dx,dy,s,p,eec,exc
+    real(wp) :: xx,yy,zz,aux,xG,yG,zG
+    real(wp) :: xE,yE,zE,k,B(0:6)
     logical :: done
 
     call special_cases(ax,ay,az,r(1),r(2),r(3),latitude,longitude,altitude,done)
@@ -1074,27 +1055,10 @@ subroutine CartesianIntoGeodeticI(ax, ay, az, r, latitude, longitude, altitude, 
     ax2 = ax*ax
     ay2 = ay*ay
     az2 = az*az
-    ax4 = ax2*ax2
-    ay4 = ay2*ay2
-    az4 = az2*az2
-    b5  = 2.0_wp*(ax2+ay2+az2)
-    b4  = ax4 + 4.0_wp*ax2*ay2 + ay4 + 4.0_wp*ax2*az2 + 4.0_wp*ay2*az2 + az4
-    b3  = 2.0_wp*ax4*ay2 + 2.0_wp*ax2*ay4 + 2.0_wp*ax4*az2 + 8.0_wp*ax2*ay2*az2 + 2.0_wp*ay4*az2 + 2.0_wp*ax2*az4 + 2.0_wp*ay2*az4
-    b3x = - 2.0_wp*ax2*ay2 - 2.0_wp*ax2*az2
-    b3y = - 2.0_wp*ax2*ay2 - 2.0_wp*ay2*az2
-    b3z = - 2.0_wp*ay2*az2 - 2.0_wp*ax2*az2
-    b2  = 4.0_wp*ax4*ay2*az2 + 4.0_wp*ax2*ay4*az2 + ax4*az4 + 4.0_wp*ax2*ay2*az4 + ax4*ay4 + ay4*az4
-    b2x = -ax2*ay4 -4.0_wp*ax2*ay2*az2 -ax2*az4
-    b2y = -ax4*ay2 -4.0_wp*ax2*ay2*az2 -ay2*az4
-    b2z = -ax4*az2 -4.0_wp*ax2*ay2*az2 -ay4*az2
-    b1  = 2.0_wp*ax4*ay4*az2 + 2.0_wp*ax4*ay2*az4 + 2.0_wp*ax2*ay4*az4
-    b1x = - 2.0_wp*ax2*ay4*az2 - 2.0_wp*ax2*ay2*az4
-    b1y = - 2.0_wp*ax4*ay2*az2 - 2.0_wp*ax2*ay2*az4
-    b1z = - 2.0_wp*ax4*ay2*az2 - 2.0_wp*ax2*ay4*az2
-    b0  = ax4*ay4*az4
-    b0x = - ax2*ay4*az4
-    b0y = - ax4*ay2*az4
-    b0z = - ax4*ay4*az2
+    dx  = (ax-az)*(ax+az) ! ax2 - az2
+    dy  = (ay-az)*(ay+az) ! ay2 - az2
+    s   = dx + dy
+    p   = dx*dy
     eec = (ax2-ay2)/ax2
     exc = (ax2-az2)/ax2
 
@@ -1102,17 +1066,20 @@ subroutine CartesianIntoGeodeticI(ax, ay, az, r, latitude, longitude, altitude, 
     xG = abs(r(1))
     yG = abs(r(2))
     zG = abs(r(3))
-    xg2 = xG*xG
-    yg2 = yG*yG
-    zg2 = zG*zG
-    aux = xg2/ax2+yg2/ay2+zg2/az2
+    xx = ax2*xG*xG
+    yy = ay2*yG*yG
+    zz = az2*zG*zG
+    aux = (xG/ax)**2+(yG/ay)**2+(zG/az)**2
 
-    B = [b0+b0x*xg2+b0y*yg2+b0z*zg2, &
-         b1+b1x*xg2+b1y*yg2+b1z*zg2, &
-         b2+b2x*xg2+b2y*yg2+b2z*zg2, &
-         b3+b3x*xg2+b3y*yg2+b3z*zg2, &
-         b4-(ax2*xg2+ay2*yg2+az2*zg2), &
-         b5, &
+    ! The point on the ellipsoid is (ax2*xG/(k+dx), ay2*yG/(k+dy), az2*zG/k), where k is the
+    ! positive root of this polynomial. It is written in terms of the differences of the squares
+    ! of the semiaxes, to avoid the loss of precision that otherwise occurs deep inside the ellipsoid.
+    B = [-p*p*zz, &
+         -2.0_wp*s*p*zz, &
+         p*p - dy*dy*xx - dx*dx*yy - (s*s+2.0_wp*p)*zz, &
+         2.0_wp*(s*p - dy*xx - dx*yy - s*zz), &
+         s*s + 2.0_wp*p - (xx+yy+zz), &
+         2.0_wp*s, &
          1.0_wp ]
 
   if (abs(aux-1.0_wp) < error) then ! The point is on the ellipsoid
@@ -1121,40 +1088,18 @@ subroutine CartesianIntoGeodeticI(ax, ay, az, r, latitude, longitude, altitude, 
     yE = yG
     zE = zG
 
-  else if (aux > 1.0_wp) then ! The point is outside the ellipsoid
+  else if (zG == 0.0_wp .and. B(2) > 0.0_wp) then ! k=0: inside, where the closest point is not at z=0
 
-    k = solve_polynomial(B,(xg2+yg2+zg2)/3.0_wp,error)
-    xE = ax2*xG/(ax2+k)
-    yE = ay2*yG/(ay2+k)
-    zE = az2*zG/(az2+k)
+    xE = ax2*xG/dx
+    yE = ay2*yG/dy
+    zE = az*sqrt(max(0.0_wp, 1.0_wp-(xE/ax)**2-(yE/ay)**2))
 
-  else if (zG > 0.0_wp) then ! The point  is inside the ellipsoid and zG>0
+  else
 
-    call horner(B,az2,BB) ! B(x-az2) = BB(x)
-    k = solve_polynomial(BB,(xg2+yg2+zg2)/3.0_wp+az2,error) - az2
-    xE = ax2*xG/(ax2+k)
-    yE = ay2*yG/(ay2+k)
-    zE = az2*zG/(az2+k)
-
-  else if (xG > 0.0_wp .and. yG > 0.0_wp) then ! The point is inside the ellipsoid and zG=0, yG > 0, xG > 0
-
-    call horner(B,ay2,BB)
-    k = solve_polynomial(BB,(xg2+yg2+zg2)/3.0_wp+ay2,error) - ay2
-    xE = ax2*xG/(ax2+k)
-    yE = ay2*yG/(ay2+k)
-    zE = 0.0_wp
-
-  else if (xG < error .and. yG > 0.0_wp) then
-
-    xE = 0.0_wp
-    yE = ay
-    zE = 0.0_wp
-
-  else if (xG > 0.0_wp .and. yG < error) then
-
-    xE = ax
-    yE = 0.0_wp
-    zE = 0.0_wp
+    k = solve_polynomial(B,norm2([ax*xG,ay*yG,az*zG]),error)
+    xE = ax2*xG/(k+dx)
+    yE = ay2*yG/(k+dy)
+    zE = az2*zG/k
 
   end if
 
@@ -1200,59 +1145,33 @@ subroutine CartesianIntoGeodeticII(ax, ay, az, r, latitude, longitude, altitude,
     real(wp),intent(out) :: latitude, longitude, altitude !! geodetic coordinates of the considered point
     real(wp),intent(in) :: error !! Values smaller than error treated as 0.0
 
-    real(wp) :: aymaz,aypaz,axmaz,axpaz,axpaz2,ax2,ay2,az2,ax4,ay4,az4,az6,&
-                az8,temp0,temp1,temp2,temp3,temp4,temp5,temp6,temp7,temp8,&
-                temp9,tempa,az6ax2,az6ay2,tempb,maz10,excc,eecc
-    real(wp) :: xg2,yg2,zg2,zgxg2,zgyg2,zg3,zg4,aux,xG,yG,zG
-    real(wp) :: xE,yE,zE,k,B(0:6)
+    real(wp) :: ax2,ay2,az2,dx,dy,dxy,s,p,excc,eecc
+    real(wp) :: xx,yy,zz,aux,xG,yG,zG
+    real(wp) :: xE,yE,zE,k,k0,c,B(0:6)
     logical :: done
 
     call special_cases(ax,ay,az,r(1),r(2),r(3),latitude,longitude,altitude,done)
     if (done) return
 
     ! Computations independent of xG,yG,zG. They can be precomputed, if necessary.
-    aymaz = ay-az
-    aypaz = ay+az
-    axmaz = ax-az
-    axpaz = ax+az
-    axpaz2 = axpaz*axpaz
     ax2 = ax*ax
     ay2 = ay*ay
     az2 = az*az
-    ax4 = ax2*ax2
-    ay4 = ay2*ay2
-    az4 = az2*az2
-    az6 = az4*az2
-    az8 = az4*az4
-    temp0 = aymaz*aymaz*aypaz*aypaz*axmaz*axmaz*axpaz2
-    temp1 = 2*az2*aymaz*aypaz*axmaz*axpaz*(ax2+ay2-2*az2)
-    temp2 = -az2*(ax4*ay4-2*ax4*ay2*az2+ax4*az4-2*ax2*ay4*az2+4*ax2*ay2*az4-2*ay2*az6+az8-2*ax2*az6+ay4*az4)
-    temp3 = -az2*(-ax2*ay4+2*ax2*ay2*az2-ax2*az4)
-    temp4 = -az2*(-ax4*ay2+2*ax2*ay2*az2-ay2*az4)
-    temp5 = -az2*(-ax4*az2-4*ax2*ay2*az2+6*ax2*az4-ay4*az2+6*ay2*az4-6*az6)
-    temp6 =  -2*az4*(ax4*ay2-ax4*az2+ax2*ay4-4*ax2*ay2*az2+3*ax2*az4-ay4*az2+3*ay2*az4-2*az6)
-    temp7 = -2*az4*(-ax2*ay2+ax2*az2)
-    temp8 = -2*az4*(-ax2*ay2+ay2*az2)
-    temp9 = -2*az4*(-ax2*az2-ay2*az2+2*az4)
-    tempa = -az6*(ax4+4*ax2*ay2-6*ax2*az2+ay4-6*ay2*az2+6*az4)
-    az6ax2 = az6*ax2
-    az6ay2 = az6*ay2
-    tempb = -2*az8*(ax2+ay2-2*az2)
-    maz10 = -az6*az4
+    dx  = (ax-az)*(ax+az) ! ax2 - az2
+    dy  = (ay-az)*(ay+az) ! ay2 - az2
+    dxy = (ax-ay)*(ax+ay) ! ax2 - ay2
+    s   = dx + dy
+    p   = dx*dy
     excc = (ax2-az2)/(ax2)
     eecc = (ax2-ay2)/(ax2)
 
     xG = abs(r(1))
     yG = abs(r(2))
     zG = abs(r(3))
-    xg2 = xG*xG
-    yg2 = yG*yG
-    zg2 = zG*zG
-    zgxg2 = zG*xg2
-    zgyg2 = zG*yg2
-    zg3 = zg2*zG
-    zg4 = zg2*zg2
-    aux = xg2/ax2+yg2/ay2+zg2/az2
+    xx = ax2*xG*xG
+    yy = ay2*yG*yG
+    zz = az2*zG*zG
+    aux = (xG/ax)**2+(yG/ay)**2+(zG/az)**2
 
   if (abs(aux-1.0_wp) < error) then ! The point is on the ellipsoid
 
@@ -1262,31 +1181,44 @@ subroutine CartesianIntoGeodeticII(ax, ay, az, r, latitude, longitude, altitude,
 
   else if (zG > error) then ! The point is inside or outside the ellipsoid with zG != 0
 
-    B(6) = temp0
-    B(5) = temp1*zG
-    B(4) = temp2+temp3*xg2+temp4*yg2+temp5*zg2
-    B(3) = zG*temp6+temp7*zgxg2+temp8*zgyg2+temp9*zg3
-    B(2) = zg2*(tempa+az6ax2*xg2+az6ay2*yg2+az8*zg2)
-    B(1) = tempb*zg3
-    B(0) = maz10*zg4
+    ! polynomial in zE. The coefficients are written in terms of the differences of the squares of
+    ! the semiaxes, to avoid the loss of precision that otherwise occurs deep inside the ellipsoid.
+    c    = az2*zG
+    B(6) = p*p
+    B(5) = 2.0_wp*s*p*c
+    B(4) = -az2*(p*p - dy*dy*xx - dx*dx*yy - (s*s+2.0_wp*p)*zz)
+    B(3) = -2.0_wp*az2*c*(s*p - dy*xx - dx*yy - s*zz)
+    B(2) = -az2*c*c*(s*s + 2.0_wp*p - (xx+yy+zz))
+    B(1) = -2.0_wp*s*az2*c**3
+    B(0) = -az2*c**4
 
-    k = solve_polynomial(B,az*zG/norm2([xG,yG,zG]),error)
-    xE = ax2*xG*k/(ax2*k-az2*k+az2*zG)
-    yE = ay2*yG*k/(ay2*k-az2*k+az2*zG)
+    k0 = c/max(az*zG, ay*yG-dy, norm2([ax*xG,ay*yG,az*zG])-dx) ! upper bound of zE
+    k  = solve_polynomial(B,k0,error)
+    xE = ax2*xG*k/(dx*k+c)
+    yE = ay2*yG*k/(dy*k+c)
     zE = k
 
-  else if (yG > error) then
+  else if (yG > error .and. p*p > dy*dy*xx + dx*dx*yy) then ! inside with zG=0, where the closest point is not at z=0
 
-    B = [-ay4*ay2*zg2, &
-         -2*ay4*(ax2-ay2)*zG, &
-         -ay2*(ax4-2*ax2*ay2-ax2*yg2+ay4-ay2*zg2), &
-         2*ay2*(ax2-ay2)*zG, &
-         ax4+ay4-2*ax2*ay2, &
+    xE = ax2*xG/dx
+    yE = ay2*yG/dy
+    zE = az*sqrt(max(0.0_wp, 1.0_wp-(xE/ax)**2-(yE/ay)**2))
+
+  else if (yG > error) then ! zG=0
+
+    ! polynomial in yE
+    c = ay2*yG
+    B = [-ay2*c*c, &
+         -2.0_wp*ay2*dxy*c, &
+         -ay2*(dxy*dxy - xx - yy), &
+         2.0_wp*dxy*c, &
+         dxy*dxy, &
          0.0_wp, &
          0.0_wp ]
 
-    k = solve_polynomial(B,ay*yG/norm2([xG,yG,zG]),error)
-    xE = k*ax2*xG/(ax2*k-ay2*k+ay2*yG)
+    k0 = c/max(ay*yG, norm2([ax*xG,ay*yG])-dxy) ! upper bound of yE
+    k  = solve_polynomial(B,k0,error)
+    xE = ax2*xG*k/(dxy*k+c)
     yE = k
     zE = 0.0_wp
 
@@ -1336,6 +1268,9 @@ end subroutine CartesianIntoGeodeticII
 !  * S. Bektas, "Geodetic Computations on Triaxial Ellipsoid",
 !    International Journal of Mining Science (IJMS),
 !    Volume 1, Issue 1, June 2015, p 25-34
+!
+!@note If the iteration fails (which can happen for points near the center
+!      of the body), then [[cartesian_to_geodetic_triaxial]] is used instead.
 
     subroutine cartesian_to_geodetic_triaxial_2(a,b,c,r,eps,phi,lambda,h)
 
@@ -1356,7 +1291,7 @@ end subroutine CartesianIntoGeodeticII
     real(wp),dimension(3,3) :: AA
     real(wp),dimension(3) :: bvec, xvec
     real(wp) :: a2,b2,c2,x,y,z,ex2,ee2,e,f,g,xo,yo,zo,j11,j12,j21,j23,rmag,omee2
-    logical :: success
+    logical :: success, converged
 
     x = r(1)
     y = r(2)
@@ -1380,6 +1315,7 @@ end subroutine CartesianIntoGeodeticII
     yo    = b*y/rmag
     zo    = c*z/rmag
 
+    converged = .false.
     do i = 1, maxiter
 
         j11 = F*yo-(yo-y)*E
@@ -1395,20 +1331,22 @@ end subroutine CartesianIntoGeodeticII
                  (xo-x)*G*zo-(zo-z)*E*xo, &
                  E*xo**2+F*yo**2+G*zo**2-one ]
         call linear_solver(AA,bvec,xvec,success)
-        if (.not. success) then
-            write(*,*) 'error in cartesian_to_geodetic_triaxial_2: matrix is singular'
-            phi    = zero
-            lambda = zero
-            h      = zero
-            return
-        end if
+        if (.not. success) exit ! matrix is singular
         xo = xo + xvec(1)
         yo = yo + xvec(2)
         zo = zo + xvec(3)
 
-        if (maxval(abs(xvec))<eps) exit
+        ! the tolerance can't be smaller than the precision of the coordinates:
+        converged = maxval(abs(xvec)) <= max(eps, 100.0_wp*epsilon(one)*a)
+        if (converged) exit
 
     end do
+
+    if (.not. converged) then
+        ! fall back to the bisection method, which is robust near the center
+        call cartesian_to_geodetic_triaxial(a,b,c,r,eps,phi,lambda,h)
+        return
+    end if
 
     ! outputs:
     phi = atan(zo*omee2/(one-ex2)/sqrt(omee2**2*xo**2+yo**2))
@@ -1489,9 +1427,9 @@ end subroutine CartesianIntoGeodeticII
     z0 = abs(z) <= zero_tol
 
     if (x0 .and. y0 .and. z0) then ! center of the body
-        phi    = zero
+        phi    = halfpi ! the closest points are the poles, so just pick this one
         lambda = zero
-        h      = -c    ! just pick this value
+        h      = -c
         done = .true.
         return
     else if (x0 .and. y0) then ! (on the z-axis)
