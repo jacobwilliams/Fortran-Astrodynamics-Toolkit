@@ -378,17 +378,20 @@
                                                      !! `rrd` will be set to nutations and rates, having units of
                                                      !! radians and radians/day.
     logical,intent(out)                :: status_ok  !! true if there were no problems
-    logical,intent(in),optional        :: pos_only    !! if .true. only the position components are returned, not the velocity. [doesn't work yet]
+    logical,intent(in),optional        :: pos_only   !! if .true. only the position is computed, and the velocity
+                                                     !! components are returned as zero. [default is False].
+                                                     !! (this has no effect for nutations and librations)
 
     real(wp),dimension(2)    :: et2
     real(wp),dimension(6,13) :: pv
     real(wp),dimension(6,11) :: pvst
     real(wp),dimension(4)    :: pnut
     integer,dimension(12)    :: list
-    integer                  :: i,j,k
+    integer                  :: i,k
     logical                  :: bsave
     logical                  :: full_state !! if .true. then we return the full state, otherwise only the position
-    integer                  :: ilist !! for the `list` array
+    integer                  :: ilist !! for the `list` array: 1=position only, 2=position and velocity
+    integer                  :: n     !! number of components to compute: 3=position only, 6=position and velocity
 
     status_ok = .false.
 
@@ -397,13 +400,12 @@
     else
         full_state = .true.
     end if
-    ! if (.not. full_state) then
-    !     ilist = 1   ! only return the position
-    ! else
-    !     ilist = 2   ! return position and velocity
-    ! end if
-    ilist = 2 ! note: setting to 1 doesn't seem to work. need to figure out why.
-              ! for now, will always interpolate the full state.
+    if (full_state) then
+        ilist = 2   ! return position and velocity
+    else
+        ilist = 1   ! only return the position
+    end if
+    n = 3*ilist
 
     if (me%initialized) then
 
@@ -467,7 +469,7 @@
                     else
                         k = ncent
                     end if
-                    if (k <= 10) list(k)  = ilist  ! can we set all these to 1 for position only? doesn't seem to work?
+                    if (k <= 10) list(k)  = ilist
                     if (k == 10) list(3)  = ilist
                     if (k == 3)  list(10) = ilist
                     if (k == 13) list(3)  = ilist
@@ -475,31 +477,33 @@
 
                 ! make call to state
 
-                call me%state(et2,list,pvst,pnut,status_ok)
+                call me%state(et2,list,pvst,pnut,status_ok,pos_only)
+                me%bary = bsave
                 if (.not. status_ok) then
                     write(error_unit,'(A)') 'error interpolating state in get_state.'
                     return
                 end if
+
+                ! note: only the first n components have been computed
+
                 do i=1,10
-                    do j = 1,6
-                        pv(j,i) = pvst(j,i)
-                    end do
+                    if (list(i) > 0) pv(1:n,i) = pvst(1:n,i)
                 enddo
 
-                if (ntarg == 11 .or. ncent == 11) pv(:,11) = me%pvsun
-                if (ntarg == 12 .or. ncent == 12) pv(:,12) = 0.0_wp
-                if (ntarg == 13 .or. ncent == 13) pv(:,13) = pvst(:,3)
+                if (ntarg == 11 .or. ncent == 11) pv(1:n,11) = me%pvsun(1:n)
+                if (ntarg == 12 .or. ncent == 12) pv(1:n,12) = 0.0_wp
+                if (ntarg == 13 .or. ncent == 13) pv(1:n,13) = pvst(1:n,3)
 
                 if (ntarg*ncent == 30 .and. ntarg+ncent == 13) then
-                    pv(:,3) = 0.0_wp
-                else
-                    if (list(3) == 2)  pv(:,3)  = pvst(:,3) - pvst(:,10)/(1.0_wp+me%emrat)
-                    if (list(10) == 2) pv(:,10) = pv(:,3) + pvst(:,10)
+                    pv(1:n,3) = 0.0_wp
+                else if (list(3) > 0 .and. list(10) > 0) then
+                    ! the earth and/or moon is needed: convert from the earth-moon
+                    ! barycenter and geocentric moon
+                    pv(1:n,3)  = pvst(1:n,3) - pvst(1:n,10)/(1.0_wp+me%emrat)
+                    pv(1:n,10) = pv(1:n,3) + pvst(1:n,10)
                 end if
 
-                rrd = pv(:,ntarg) - pv(:,ncent)
-
-                me%bary = bsave
+                rrd(1:n) = pv(1:n,ntarg) - pv(1:n,ncent)
 
             end select
 
@@ -774,7 +778,7 @@
 !
 !@note The ephemeris is assumed to have been initialized.
 
-    subroutine state(me,et2,list,pv,pnut,status_ok)
+    subroutine state(me,et2,list,pv,pnut,status_ok,pos_only)
 
     implicit none
 
@@ -844,13 +848,22 @@
                                                     !! * `d psi dot`,
                                                     !! * `d epsilon dot`.
     logical,intent(out) :: status_ok !! true if there were no problems
+    logical,intent(in),optional :: pos_only !! if .true. only the position of the sun is computed, and its velocity
+                                            !! is set to zero. [default is False]. In this case, the elements
+                                            !! of `list(1:10)` must be 0 or 1.
 
     real(wp),dimension(2)    :: t
     real(wp),dimension(4)    :: pjd
     real(wp) :: aufac,s,tmp1,tmp2
     integer :: istat,i,j,k,nr
+    integer :: isun !! for interpolating the sun: 1=position only, 2=position and velocity
 
     status_ok = .true.
+
+    isun = 2
+    if (present(pos_only)) then
+        if (pos_only) isun = 1
+    end if
 
     s = et2(1)-0.5_wp
     call split(s,pjd(1:2))
@@ -903,7 +916,8 @@
 
     ! interpolate ssbary sun
 
-    call me%interp(me%buf(me%ipt(1,11)),t,me%ipt(2,11),3,me%ipt(3,11),2,me%pvsun)
+    call me%interp(me%buf(me%ipt(1,11)),t,me%ipt(2,11),3,me%ipt(3,11),isun,me%pvsun)
+    if (isun==1) me%pvsun(4:6) = 0.0_wp
 
     me%pvsun = me%pvsun * aufac
 
@@ -912,7 +926,7 @@
     do i=1,10
         if (list(i)==0) cycle
         call me%interp(me%buf(me%ipt(1,i)),t,me%ipt(2,i),3,me%ipt(3,i),list(i),pv(1,i))
-        do j=1,6
+        do j=1,3*list(i)
             if (i<=9 .and. .not.me%bary) then
                 pv(j,i) = pv(j,i)*aufac - me%pvsun(j)
             else
@@ -991,7 +1005,7 @@
     real(wp),dimension(6) :: diffrv
     real(wp),dimension(3) :: ss
     real(wp),dimension(nmax) :: vals
-    integer :: nvs,ntarg,nctr,i,j
+    integer :: nvs,ntarg,nctr,i,j,k
     type(jpl_ephemeris) :: eph405, eph421
     logical :: status_ok_405,status_ok_421
     real(wp) :: jd_64, rv_64(6), rv1_64(6), rv2_64(6)
@@ -999,6 +1013,12 @@
     real(fat_wp),dimension(3) :: r
     real(fat_wp),dimension(6) :: rv,rv1,rv2
     real(fat_wp) :: jd
+    real(fat_wp) :: max_diff !! max difference between `get_r` and `get_rv` [km]
+
+    type(celestial_body),dimension(13),parameter :: bodies = [ &
+        body_mercury, body_venus, body_earth, body_mars, body_jupiter, body_saturn, &
+        body_uranus, body_neptune, body_pluto, body_moon, body_sun, body_ssb, &
+        body_earth_moon_barycenter ] !! all the bodies in the ephemeris
 
     character(len=*),parameter :: ephemeris_file_405 = './eph/JPLEPH.405' !! JPL DE405 ephemeris file
     character(len=*),parameter :: ephemeris_file_421 = './eph/JPLEPH.421' !! JPL DE421 ephemeris file
@@ -1103,11 +1123,29 @@
         end do
 
         ! compare get_rv with get_r
-        call eph405%get_rv(et,body_earth,body_moon,rv,status_ok_405)
-        call eph405%get_r(et,body_earth,body_moon,r,status_ok_405)
+        ! [for all the bodies, since the earth, moon, sun, and barycenters are special cases]
+        max_diff = zero
+        do k = 0, 10
+            et = jd_to_et(2451536.5_fat_wp + 100.3_fat_wp*k)
+            do i = 1, size(bodies)
+                do j = 1, size(bodies)
+                    call eph405%get_r(et,bodies(i),bodies(j),r,status_ok_405)
+                    if (.not. status_ok_405) error stop 'error in get_r'
+                    call eph405%get_rv(et,bodies(i),bodies(j),rv,status_ok_405)
+                    if (.not. status_ok_405) error stop 'error in get_rv'
+                    if (.not. norm2(r - rv(1:3)) <= 1.0e-3_fat_wp) then ! also fails for NaNs
+                        write(*,*) 'error: get_r and get_rv do not match for '//&
+                                   trim(bodies(i)%name)//' wrt '//trim(bodies(j)%name)
+                        write(*,*) 'r       = ', r
+                        write(*,*) 'rv(1:3) = ', rv(1:3)
+                        error stop 'error in ephemeris'
+                    end if
+                    max_diff = max(max_diff, norm2(r - rv(1:3)))
+                end do
+            end do
+        end do
         write(*,*) ''
-        write(*,*) 'r - rv(1:3) = ', r - rv(1:3)
-        if (.not. all(r - rv(1:3) == zero)) error stop 'error in ephemeris'
+        write(*,*) 'max difference between get_r and get_rv [km]: ', max_diff
         write(*,*) ''
 
     else
