@@ -18,7 +18,7 @@ GGM03=https://download.csr.utexas.edu/pub/grace/GGM03/GGM03_Archive.zip
 
 # download all the specified urls into the current directory
 download() {
-  curl --fail --silent --show-error --location --retry 5 --retry-all-errors \
+  curl --fail --silent --show-error --location --connect-timeout 20 --retry 3 --retry-all-errors \
        --parallel --parallel-max 4 --remote-name-all "$@"
 }
 
@@ -31,7 +31,9 @@ make_ephemeris() {
   rm -rf "tmp/de$de"; mkdir "tmp/de$de"
   (
     cd "tmp/de$de"
-    local urls=("$JPL/fortran/asc2eph.f" "$JPL/ascii/de$de/header.$de")
+    # get this one first, to fail quickly if the server can't be reached
+    download "$JPL/fortran/asc2eph.f"
+    local urls=("$JPL/ascii/de$de/header.$de")
     local year
     for year in "$@"; do urls+=("$JPL/ascii/de$de/ascp$year.$de"); done
     download "${urls[@]}"

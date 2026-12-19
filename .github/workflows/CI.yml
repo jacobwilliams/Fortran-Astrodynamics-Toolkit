@@ -15,8 +15,48 @@ permissions:
 
 # All the tools (gfortran, fpm, gcovr, ford, ...) come from pixi: see pixi.toml
 jobs:
+  # Get the ephemeris and gravity files once, for all the test jobs. This runs on
+  # macOS because the Linux runners have not been able to connect to ssd.jpl.nasa.gov.
+  data:
+    name: third-party data
+    runs-on: macos-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      # The files never change, so only get them if the script does.
+      - name: Cache third-party data
+        id: cache
+        uses: actions/cache@v6
+        with:
+          path: |
+            eph
+            grav
+          key: third-party-data-${{ hashFiles('get_third_party.sh') }}
+
+      - uses: prefix-dev/setup-pixi@v0.11.4
+        if: steps.cache.outputs.cache-hit != 'true'
+        with:
+          pixi-version: v0.80.0
+          locked: true
+          cache: true
+
+      - name: Get third-party data
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: pixi run data
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: third-party-data
+          path: |
+            eph
+            grav
+          if-no-files-found: error
+          retention-days: 1
+
   test:
     name: test / ${{ matrix.os }}
+    needs: data
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     strategy:
@@ -35,19 +75,10 @@ jobs:
           locked: true
           cache: true
 
-      # The ephemeris and gravity files never change, so only get them if the script does.
-      - name: Cache third-party data
-        id: data
-        uses: actions/cache@v6
+      # creates the eph and grav directories
+      - uses: actions/download-artifact@v8
         with:
-          path: |
-            eph
-            grav
-          key: third-party-data-${{ runner.os }}-${{ hashFiles('get_third_party.sh') }}
-
-      - name: Get third-party data
-        if: steps.data.outputs.cache-hit != 'true'
-        run: pixi run data
+          name: third-party-data
 
       # Debug build, instrumented; only src/ is reported.
       - name: Test (debug, coverage)
