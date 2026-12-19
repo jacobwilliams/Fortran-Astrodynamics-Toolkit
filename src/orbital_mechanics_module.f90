@@ -29,6 +29,13 @@
 !>
 !  Convert position and velocity vectors to orbital elements.
 !
+!### Notes
+!  * For equatorial orbits, `raan` is set to zero, and `aop` is the angle from the
+!    x-axis to periapsis (in the direction of motion).
+!  * For circular orbits, `aop` is set to zero, and `tru` is the angle from the
+!    ascending node (or from the x-axis if the orbit is also equatorial).
+!  * Rectilinear orbits (where `r` and `v` are parallel) are not supported.
+!
 !### See also
 !  * The poliastro routine `rv2coe`.
 
@@ -48,7 +55,8 @@
 
     real(wp),dimension(3) :: h,n,e
     logical :: circular,equatorial
-    reaL(wp) :: hmag,rmag,vmag
+    real(wp) :: hmag,rmag,vmag
+    real(wp) :: s !! for equatorial orbits: 1 if prograde, -1 if retrograde
 
     rmag = norm2(r)
     vmag = norm2(v)
@@ -61,10 +69,11 @@
     inc  = atan2(norm2(h(1:2)),h(3))
 
     call orbit_check(ecc,inc,circular,equatorial)
+    s = sign(one,h(3))
 
     if (equatorial .and. .not. circular) then
         raan = zero
-        aop  = wrap_angle(atan2(e(2),e(1))) ! Longitude of periapsis
+        aop  = wrap_angle(atan2(s*e(2),e(1))) ! Longitude of periapsis
         tru  = wrap_angle(atan2(dot_product(h,cross(e,r))/hmag,dot_product(r,e)))
     elseif ( .not. equatorial .and. circular) then
         raan = wrap_angle(atan2(n(2),n(1)))
@@ -73,7 +82,7 @@
     elseif (equatorial .and. circular) then
         raan = zero
         aop  = zero
-        tru  = wrap_angle(atan2(r(2),r(1))) ! True longitude
+        tru  = wrap_angle(atan2(s*r(2),r(1))) ! True longitude
     else
         raan = wrap_angle(atan2(n(2),n(1)))
         aop  = wrap_angle(atan2(dot_product(e,cross(h,n))/hmag,dot_product(e,n)))
@@ -103,22 +112,7 @@
 
     real(wp),dimension(3,2) :: rotmat
     real(wp),dimension(2)   :: r_pqw,v_pqw
-    logical                 :: circular,equatorial
-    real(wp)                :: ctru,stru,sr,cr,si,ci,sa,ca,raan_tmp,aop_tmp
-
-    call orbit_check(ecc,inc,circular,equatorial)
-
-    if (circular) then   ! periapsis undefined
-        aop_tmp = zero
-    else
-        aop_tmp = aop
-    end if
-
-    if (equatorial) then   ! node undefined
-        raan_tmp = zero
-    else
-        raan_tmp = raan
-    end if
+    real(wp)                :: ctru,stru,sr,cr,si,ci,sa,ca
 
     ! perifocal position and velocity:
     ctru   = cos(tru)
@@ -127,12 +121,12 @@
     v_pqw  = [-stru, (ecc+ctru)] * sqrt(mu/p)
 
     ! perifocal to cartesian:
-    sr          = sin(raan_tmp)
-    cr          = cos(raan_tmp)
+    sr          = sin(raan)
+    cr          = cos(raan)
     si          = sin(inc)
     ci          = cos(inc)
-    sa          = sin(aop_tmp)
-    ca          = cos(aop_tmp)
+    sa          = sin(aop)
+    ca          = cos(aop)
     rotmat(1,:) = [cr*ca-sr*sa*ci, -cr*sa-sr*ca*ci]
     rotmat(2,:) = [sr*ca+cr*sa*ci, -sr*sa+cr*ca*ci]
     rotmat(3,:) = [sa*si, ca*si]
@@ -160,7 +154,7 @@
     real(wp),parameter :: tol = 1.0e-10_wp !! tolerance for circular & equatorial checks
 
     circular   = ecc < tol
-    equatorial = (one - abs(cos(inc))) < tol  ! 0 or 180 deg
+    equatorial = abs(sin(inc)) < tol  ! 0 or 180 deg
 
     end subroutine orbit_check
 !*****************************************************************************************
@@ -168,6 +162,8 @@
 !*****************************************************************************************
 !>
 !  Compute the two-body orbital period.
+!
+!@note This is only defined for elliptical orbits (`a>0`).
 
     pure function orbit_period(mu,a) result(period)
 
@@ -195,7 +191,7 @@
     real(wp) :: energy                      !! two-body orbital energy [\(km^{2}/s^{2}\)]
 
     real(wp) :: rmag  !! position vector magnitude [km]
-    real(wp) :: vmag  !! velocity vector magnitude [km]
+    real(wp) :: vmag  !! velocity vector magnitude [km/s]
 
     rmag = norm2(rv(1:3))
     vmag = norm2(rv(4:6))
@@ -208,6 +204,9 @@
 !*****************************************************************************************
 !>
 !  Compute the periapsis and apoapsis position and velocity magnitudes.
+!
+!@note For hyperbolic orbits (`a<0` and `e>1`), only the periapsis values are
+!      meaningful. Parabolic orbits (`e=1`) are not supported.
 
     pure subroutine periapsis_apoapsis(mu,a,e,rp,ra,vp,va)
 
@@ -299,7 +298,7 @@
         ca    = cos(alpha)
         ca2   = ca * ca
 
-        denom = (mu_secondary**2/mu_primary**2)**(one/five)*(one+three*ca2)**(one/ten) + &
+        denom = (mu_secondary**2/mu_primary**2)**(-one/five)*(one+three*ca2)**(one/ten) + &
                 (two/five)*ca*((one+six*ca2)/(one+three*ca2))
 
         r_soi = r_sp_mag / denom

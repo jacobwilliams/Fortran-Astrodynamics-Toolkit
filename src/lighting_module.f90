@@ -555,7 +555,18 @@
     subroutine lighting_module_test()
 
     real(wp) :: rs, rp
-    real(wp),dimension(3) :: d_s, d_p
+    real(wp),dimension(3) :: d_s, d_p, srp
+
+    real(wp),parameter :: au = 149597870.7_wp !! astronomical unit [km]
+    real(wp),parameter :: solar_irradiance = 1361.0_wp !! nominal total solar irradiance at 1 au [W/m^2]
+                                                       !! (IAU 2015 Resolution B3)
+
+    ! solar radiation pressure at 1 au should be irradiance/c, directed away from the sun:
+    srp = solar_radiation_pressure(1.0_wp, 1.0_wp, [au,zero,zero], 1.0_wp)
+    write(*,*) ''
+    write(*,*) 'srp at 1 au [N/m^2]: ', srp
+    if (abs(-srp(1)*c_light*km2m/solar_irradiance - one) > 1.0e-3_wp .or. any(srp(2:3)/=zero)) &
+        error stop 'error in solar_radiation_pressure'
 
     rs = 1.0_wp ! sun radius
     rp = 1.0_wp ! planet radius
