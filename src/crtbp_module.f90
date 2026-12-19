@@ -151,7 +151,7 @@
     real(wp)                         :: c    !! Jacobi constant
 
     !local variables:
-    real,dimension(3) :: r,v,rb1,rb2
+    real(wp),dimension(3) :: r,v,rb1,rb2
     real(wp) :: omm,r1,r2
 
     !extract variables from x vector:
@@ -407,7 +407,7 @@
     real(wp),dimension(42),intent(out) :: dx   !! normalized state and STM derivative \([\dot{\mathbf{r}},\dot{\mathbf{v}},\dot{\mathbf{\Phi}}]\)
 
     !local variables:
-    real,dimension(3) :: rb1,rb2,r,v,g
+    real(wp),dimension(3) :: rb1,rb2,r,v,g
     real(wp),dimension(6,6) :: A, phi, phi_dot
     real(wp) :: r1,r2,r13,r23,r15,r25,omm,tmu,tomm,c1,c2
     real(wp) :: Uxx,Uxy,Uxz,Uyx,Uyy,Uyz,Uzx,Uzy,Uzz
@@ -439,7 +439,7 @@
     !STM terms:
     Uxx = one - c1 - c2 + tomm*(r(1)+mu)**2/r15 + tmu*(r(1)-one+mu)**2/r25
     Uyy = one - c1 - c2 + tomm*r(2)**2/r15 + tmu*r(2)**2/r25
-    Uzz =       c1 - c2 + tomm*r(3)**2/r15 + tmu*r(3)**2/r25
+    Uzz =     - c1 - c2 + tomm*r(3)**2/r15 + tmu*r(3)**2/r25
     Uxy = tomm*(r(1)+mu)*r(2)/r15 + tmu*(r(1)-one+mu)*r(2)/r25
     Uxz = tomm*(r(1)+mu)*r(3)/r15 + tmu*(r(1)-one+mu)*r(3)/r25
     Uyz = tomm* r(2)*r(3)/r15 + tmu*r(2)*r(3)/r25
@@ -509,6 +509,7 @@
     real(wp)                :: r3      !! L3 x coordinate (normalized)
     real(wp),dimension(2)   :: r4      !! L4 x coordinate (normalized)
     real(wp),dimension(2)   :: r5      !! L5 x coordinate (normalized)
+    real(wp),dimension(3)   :: v       !! velocity for jacobi constant test
 
     !create an identity matrix for stm initial condition:
     eye = zero
@@ -567,7 +568,58 @@
         write(*,'(A,1X,*(F30.16,1X))' ) 'L5 x:       ', r5
         write(*,*) ''
 
+        ! jacobi constant at a point that is the same distance (1.3) from both bodies:
+        v = [0.1_wp, 0.2_wp, 0.3_wp]
+        c = compute_jacobi_constant(mu,[0.5_wp-mu, 1.2_wp, zero, v])
+        if (.not. abs(c - ((0.5_wp-mu)**2 + 1.2_wp**2 + two/1.3_wp - dot_product(v,v))) <= 1.0e-14_wp) &
+            error stop 'crtbp_test failed: jacobi constant'
+
+        call check_partials(x)
+        call check_partials([0.85_wp, 0.05_wp, 0.12_wp, 0.01_wp, 0.2_wp, -0.03_wp])
+        call check_partials([-0.6_wp, -0.7_wp, -0.4_wp, 0.5_wp, -0.1_wp, 0.3_wp])
+
     end do
+
+    contains
+
+        subroutine check_partials(x)
+
+        !! compare the partials from [[crtbp_derivs_with_stm]] to
+        !! finite differences of [[crtbp_derivs]].
+
+        real(wp),dimension(6),intent(in) :: x !! normalized state
+
+        real(wp),parameter :: h = 1.0e-3_wp !! finite difference step
+
+        real(wp),dimension(42)     :: dx_phi !! derivative vector: state + phi
+        real(wp),dimension(6,6)    :: a      !! partials of the state derivative w.r.t. the state
+        real(wp),dimension(6,6)    :: a_fd   !! `a` from finite differences
+        real(wp),dimension(6,-3:3) :: f
+        real(wp),dimension(6)      :: xp,dx
+        integer :: i,j
+
+        ! when phi is the identity matrix, phi_dot is the matrix of partials:
+        call crtbp_derivs_with_stm(mu,[x,pack(eye,mask=.true.)],dx_phi)
+        a = reshape(dx_phi(7:42), [6,6])
+
+        call crtbp_derivs(mu,x,dx)
+        if (.not. all(abs(dx_phi(1:6)-dx) <= 1.0e-13_wp)) &
+            error stop 'crtbp_test failed: state derivative'
+
+        do i = 1, 6
+            do j = -3, 3
+                xp    = x
+                xp(i) = xp(i) + j*h
+                call crtbp_derivs(mu,xp,f(:,j))
+            end do
+            a_fd(:,i) = (45.0_wp*(f(:,1)-f(:,-1)) - 9.0_wp*(f(:,2)-f(:,-2)) + (f(:,3)-f(:,-3))) / (60.0_wp*h)
+        end do
+        if (.not. all(abs(a-a_fd) <= 1.0e-7_wp*maxval(abs(a)))) then
+            write(*,*) 'max error: ', maxval(abs(a-a_fd))
+            error stop 'crtbp_test failed: partials'
+        end if
+
+        end subroutine check_partials
 
     end subroutine crtbp_test
 !*******************************************************************************

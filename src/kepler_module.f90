@@ -6,6 +6,7 @@
 
     use numbers_module
     use kind_module,     only: wp
+    use vector_module,   only: outer_product
     use iso_fortran_env, only: error_unit
 
     implicit none
@@ -22,14 +23,15 @@
 !*******************************************************************************
 !>
 !  Classical Kepler propagator for elliptical and hyperbolic orbits.
-!  Uses Lagrange formulations from Battin & Newton's method.
+!  Uses Lagrange formulations from Battin & Newton's method (with bounds,
+!  since Kepler's equation always increases with the anomaly difference).
 !
 !### See also
 !  * Dario Izzo: pykep/src/core_functions/propagate_lagrangian.h
 
     subroutine kepler_classical(x0, dt, mu, xf)
 
-    use newton_module, only: newton
+    use newton_module, only: newton_bounded
 
     implicit none
 
@@ -43,11 +45,13 @@
     real(wp) :: de     !! eccentric anomaly difference
     real(wp) :: dh     !! hyperbolic anomaly difference
     integer  :: iflag  !! newton status flag
+    real(wp) :: dlow   !! lower bound for `de` or `dh`
+    real(wp) :: dhigh  !! upper bound for `de` or `dh`
     real(wp) :: r,rmag,vmag,energy,a,sqrta,f,&
                 g,ft,gt,sigma0,dm,dn,xs,fx,b,p,x,z,term
 
     real(wp),parameter :: parabolic_tol = 1.0e-12_wp !! zero tol for parabolic orbits (energy)
-    real(wp),parameter :: ftol = 1.0e-12_wp          !! function tol for root finding
+    real(wp),parameter :: ftol = epsilon(one)        !! function tol for root finding
     real(wp),parameter :: xtol = 1.0e-12_wp          !! indep variable tol for root finding
     integer,parameter  :: max_iter = 1000            !! maximum number of iterations in newton
 
@@ -73,9 +77,14 @@
 
         sqrta = sqrt(a)
         dm = sqrt(mu / a**3) * dt
+        dm = dm - twopi*anint(dm/twopi) ! remove any complete revs
         de = dm
 
-        call newton(de,kepde_,d_kepde_,ftol,xtol,max_iter,xs,fx,iflag)
+        ! since the last two terms in kepde are: `sigma0/sqrta - ecc*sin(E)`, and ecc < 1:
+        dlow  = dm - sigma0 / sqrta - 1.1_wp
+        dhigh = dm - sigma0 / sqrta + 1.1_wp
+
+        call newton_bounded(de,kepde_,d_kepde_,dlow,dhigh,ftol,xtol,max_iter,xs,fx,iflag)
         if (iflag<0) then
             write(error_unit,'(A)') 'Error in kepler_classical [elliptical]: newton did not converge'
             write(*,*) xs,fx,iflag
@@ -94,9 +103,20 @@
 
         sqrta = sqrt(-a)
         dn = sqrt(-mu / a**3) * dt
-        dh = sign(one,dt)      ! todo: need a better initial guess
 
-        call newton(dh,kepdh_,d_kepdh_,ftol,xtol,max_iter,xs,fx,iflag)
+        ! the solution is between 0 and `dh`. expand until it is bounded:
+        dlow = zero
+        dh   = sign(one,dt)
+        do
+            call kepdh_(dh,fx)
+            if (.not. fx*sign(one,dt) < zero) exit
+            dlow = dh
+            dh   = two*dh
+        end do
+        dhigh = max(dlow,dh)
+        dlow  = min(dlow,dh)
+
+        call newton_bounded(dh,kepdh_,d_kepdh_,dlow,dhigh,ftol,xtol,max_iter,xs,fx,iflag)
         if (iflag<0) then
             write(error_unit,'(A)') 'Error in kepler_classical [hyperbola]: newton did not converge'
             write(*,*) xs,fx,iflag
@@ -420,6 +440,7 @@
 !*******************************************************************************
 !>
 !  Kepler propagation using Shepperd's method.
+!  Optionally, the state transition matrix is also computed.
 !
 !### Reference
 !  * S.W. Shepperd, "Universal Keplerian State Transition Matrix".
@@ -429,7 +450,7 @@
 !  * C.D. Eagle, Orbital Mechanics with MATLAB, `twobody2.m` Matlab function (BSD license).
 !    http://www.mathworks.com/matlabcentral/fileexchange/48723-matlab-functions-for-two-body-orbit-propagation
 
-    subroutine kepler_shepperd(mu,rv1,dt,rv2,istat)
+    subroutine kepler_shepperd(mu,rv1,dt,rv2,istat,stm)
 
     implicit none
 
@@ -443,13 +464,16 @@
                                                !! `0` : all is well
                                                !! `-10` : failed to converge in time loop
                                                !! `-100` : failed to converge in `g` loop
+    real(wp),dimension(6,6),intent(out),optional :: stm !! state transition matrix
+                                                        !! \( \partial \mathbf{rv}_2 / \partial \mathbf{rv}_1 \)
 
     ! note: some of these could also be (optional) input:
     real(wp),parameter :: min_dt     = epsilon(one) !! time step considered as zero (sec)
     integer,parameter  :: max_iter   = 1000         !! max iterations for time
     integer,parameter  :: max_iter_g = 1000         !! max iterations for g
-    real(wp),parameter :: ttol       = 1.0e-8_wp    !! tolerance for time (sec)
-    real(wp),parameter :: gtol       = 1.0e-12_wp   !! tolerance for g
+    real(wp),parameter :: ttol_abs   = 1.0e-8_wp    !! absolute tolerance for time (sec)
+    real(wp),parameter :: ttol_rel   = four*epsilon(one) !! relative tolerance for time
+    real(wp),parameter :: gtol       = epsilon(one) !! tolerance for g
     real(wp),parameter :: zero_tol   = epsilon(one) !! tolerance for beta=0 (parabola)
     logical,parameter  :: use_halley = .true.       !! use the Halley update
                                                     !! rather than the original Newton
@@ -458,14 +482,20 @@
     real(wp),dimension(3) :: v1  !! initial velocity vector
     real(wp) :: r1mag,nu0,beta,p,deltau,u,t,deltat,bu,q,&
                 a,b,gprev,u0w2,u1w2,uu,u0,u1,u2,u3,r,&
-                ff,f,gg,g,umin,umax,du,abs_beta
+                ff,f,gg,g,umin,umax,uprev,du,abs_beta
     integer :: n,iter,k,d,l,iterg
+    real(wp) :: ttol                 !! tolerance for time (sec)
+    real(wp) :: w,fm1,gm1,c1,c2
+    real(wp),dimension(3,3) :: m     !! the `M` matrix (Equation A.41)
+    real(wp),dimension(3,2) :: x2    !! `[r2,v2]`
+    real(wp),dimension(2,3) :: x1t   !! transpose of `[r1,v1]`
 
     if (present(istat)) istat = 0
 
     if (abs(dt) <= min_dt) then
 
         rv2 = rv1
+        if (present(stm)) stm = identity_6x6
 
     else
 
@@ -481,6 +511,7 @@
         else
             umax = huge(one)
         end if
+        if (beta < zero) umax = umax*(one - four*epsilon(one)) ! singular at the limit
         umin = -umax
 
         if (beta > zero) then
@@ -494,47 +525,57 @@
         u = zero
         t = zero
         iter = 0
+        ttol = max(ttol_abs, ttol_rel*abs(dt))
         deltat = dt-t
-        do while (abs(deltat) > ttol)
+        do while (abs(deltat) > ttol .or. iter < 2) ! (the first iteration is at u=0)
             iter = iter + 1
             bu = beta*u*u
             q = min(0.5_wp,bu/(one+bu))  ! avoid q > 0.5 due to numerical issues
-            a = one
-            b = one
-            g = one
-            n = 0
-            k = -9
-            d = 15
-            l = 3
-            gprev = huge(one)
-            iterg = 0
-            do while (abs(g-gprev) > gtol)
-                iterg = iterg + 1
-                k = -k
-                l = l + 2
-                d = d + 4*l
-                n = n + (1+k)*l
-                a = d/(d - n*a*q)
-                b = (a-one)*b
-                gprev = g
-                g = g + b
-                if (iterg==max_iter_g) then
-                    if (present(istat)) then
-                        istat = istat - 100
-                    else
-                        write(*,*) 'Warning: kepler_shepperd failed to converge in g iteration'
-                    end if
-                    exit
-                end if
-            end do
-
             u0w2 = one - two*q
             u1w2 = two*(one-q)*u
-            uu = 16.0_wp/15.0_wp*u1w2**5*g + deltau
             u0 = two*u0w2**2-one
             u1 = two*u0w2*u1w2
             u2 = two*u1w2**2
-            u3 = beta*uu + u1*u2/three
+
+            if (bu < -0.25_wp) then
+                ! for larger hyperbolic angles, the equation for `u3` from the paper (see below) has
+                ! a large loss of precision. so, compute it directly from the universal variable
+                ! (which is 4*atanh(sqrt(-beta)*u)/sqrt(-beta)), and then get `uu` from that.
+                u3 = (four*atanh(sqrt(abs_beta)*u)/sqrt(abs_beta) - u1) / beta
+                uu = (u3 - u1*u2/three) / beta
+            else
+                a = one
+                b = one
+                g = one
+                n = 0
+                k = -9
+                d = 15
+                l = 3
+                gprev = huge(one)
+                iterg = 0
+                do while (abs(g-gprev) > gtol)
+                    iterg = iterg + 1
+                    k = -k
+                    l = l + 2
+                    d = d + 4*l
+                    n = n + (1+k)*l
+                    a = d/(d - n*a*q)
+                    b = (a-one)*b
+                    gprev = g
+                    g = g + b
+                    if (iterg==max_iter_g) then
+                        if (present(istat)) then
+                            istat = istat - 100
+                        else
+                            write(*,*) 'Warning: kepler_shepperd failed to converge in g iteration'
+                        end if
+                        exit
+                    end if
+                end do
+                uu = 16.0_wp/15.0_wp*u1w2**5*g + deltau
+                u3 = beta*uu + u1*u2/three
+            end if
+
             r = r1mag*u0 + nu0*u1 + mu*u2
             t = r1mag*u1 + nu0*u2 + mu*u3
             deltat = dt - t
@@ -547,15 +588,24 @@
                 du = deltat/four/(one-q)/r
             end if
 
-            ! this logic is from the Eagle routine
-            if (du<zero) then
+            ! update the bounds. `t` always increases with `u`, so this has to use the sign
+            ! of `deltat` (the sign of the Halley step can be wrong for hyperbolic orbits)
+            if (deltat<zero) then
                 umax = u
-                u = u + du
-                if (u<umin) u = (umin + umax)/two
             else
                 umin = u
-                u = u + du
-                if (u>umax) u = (umin + umax)/two
+            end if
+            uprev = u
+            u = u + du
+            if (.not. (u>umin .and. u<umax)) u = (umin + umax)/two
+
+            ! it may not be possible to achieve the tolerance due to roundoff, so also stop
+            ! if the bounds have converged. [note that a small step is not sufficient, since
+            ! the steps are also small when `u` is too close to the hyperbolic limit]
+            if (u==uprev) then
+                if (abs_beta<=zero_tol) exit ! there are no bounds for this case
+                u = (umin + umax)/two
+                if (u==umin .or. u==umax) exit
             end if
 
             if (iter==max_iter) then
@@ -579,6 +629,37 @@
 
         rv2 = [r1*ff + v1*gg, r1*f + v1*g]
 
+        if (present(stm)) then
+
+            ! Equations A.40 - A.46 from the Shepperd paper.
+            ! [note: what is called f,g,F,G in the paper is ff,gg,f,g here]
+
+            w   = gg*u2 + three*mu*uu
+            fm1 = -mu/r1mag*u2  ! ff - 1
+            gm1 = -mu/r*u2      ! g - 1
+            c1  = mu/r1mag**3
+            c2  = mu/r**3
+
+            m(1,1) = (u0/(r*r1mag) + one/r1mag**2 + one/r**2)*f - c1*c2*w
+            m(1,2) = f*u1/r + gm1/r**2
+            m(1,3) = gm1*u1/r - c2*w
+            m(2,1) = -f*u1/r1mag - fm1/r1mag**2
+            m(2,2) = -f*u2
+            m(2,3) = -gm1*u2
+            m(3,1) = fm1*u1/r1mag - c1*w
+            m(3,2) = fm1*u2
+            m(3,3) = -three*mu*uu  ! gg*u2 - w
+
+            x2  = reshape(rv2,[3,2])
+            x1t = transpose(reshape(rv1,[3,2]))
+
+            stm(1:3,1:3) = ff*identity_3x3 + matmul(x2,matmul(m(2:3,1:2),x1t))
+            stm(1:3,4:6) = gg*identity_3x3 + matmul(x2,matmul(m(2:3,2:3),x1t))
+            stm(4:6,1:3) = f *identity_3x3 - matmul(x2,matmul(m(1:2,1:2),x1t))
+            stm(4:6,4:6) = g *identity_3x3 - matmul(x2,matmul(m(1:2,2:3),x1t))
+
+        end if
+
     end if
 
     end subroutine kepler_shepperd
@@ -588,6 +669,7 @@
 !>
 !  Kepler propagator based on the Goodyear code with
 !  modifications by Stienon and Klumpp.
+!  Optionally, the partial derivatives are also computed.
 !
 !### See also
 !  * W. H. Goodyear, "Completely General Closed-Form Solution for Coordinates
@@ -602,7 +684,7 @@
 !    JPL Interoffice Memorandum, 314.1-0426-ARK, Jan 2, 1991.
 !   (See the `KEPGSK` Fortran 77 routine)
 
-    subroutine kepler_goodyear_stienon_klumpp(rv0,tau,mu,accy,rvf)
+    subroutine kepler_goodyear_stienon_klumpp(rv0,tau,mu,accy,rvf,stm,drvf_dmu)
 
     implicit none
 
@@ -615,6 +697,11 @@
                                                !! [0->0.1]
     real(wp),dimension(6),intent(out) :: rvf   !! state vector at solution time
                                                !! T [km,km/s]
+    real(wp),dimension(6,6),intent(out),optional :: stm      !! state transition matrix
+                                                             !! \( \partial \mathbf{rv}_f / \partial \mathbf{rv}_0 \)
+    real(wp),dimension(6),intent(out),optional   :: drvf_dmu !! partial derivative of the state
+                                                             !! at time T with respect to `mu`
+                                                             !! \( \partial \mathbf{rv}_f / \partial \mu \)
 
     real(wp),parameter :: onethird  = 1.0_wp / 3.0_wp !! 0.333333 in original code
 
@@ -628,6 +715,7 @@
     real(wp) :: psin              !! lower limit to `psi`
     real(wp) :: psip              !! upper limit to `psi`
     real(wp) :: dlim              !! tau/periapsis distance = abs(limit to `psi`)
+    real(wp) :: psilim            !! another limit to `abs(psi)` for hyperbolic and parabolic orbits
     real(wp) :: dtau              !! Kepler's equation residual
     real(wp) :: dtaun             !! lower limit to `dtau`
     real(wp) :: dtaup             !! upper limit to `dtau`
@@ -660,6 +748,13 @@
     real(wp) :: fm1               !! the F-function minus one
     real(wp) :: fd                !! time derivative of the F-function
     real(wp),dimension(4) :: c    !! terms in F(psi)
+    real(wp) :: s45               !! `psi*s4 - 3*s5`
+    real(wp) :: u                 !! `U` function (Equation 13 from 1965 Goodyear paper)
+    real(wp) :: c12,c21           !! terms for the partials
+    real(wp),dimension(3)   :: a0 !! acceleration at time `T0`
+    real(wp),dimension(3)   :: af !! acceleration at time `T`
+    real(wp),dimension(3,2) :: xf  !! `[r,v]` at time `T`
+    real(wp),dimension(2,3) :: x0t !! transpose of `[r,v]` at time `T0`
 
     accrcy = min(max(zero, accy), 0.1_wp)
 
@@ -677,6 +772,19 @@
                                               ! psin <= psi <= psip
                                               ! when converged, despite
                                               ! numerical imprecision.
+
+    if (alpha >= zero .and. mu /= zero) then
+        ! the above limit can be so large for hyperbolic orbits that the series will overflow.
+        ! so, also use a limit from the minimum time to change the hyperbolic anomaly by `2*x`,
+        ! (which is when it is centered at periapsis, and the eccentricity is 1):
+        !   `sqrt(alpha)**3 * abs(tau/mu) >= 2*(sinh(x) - x)`, where `x = sqrt(alpha)*abs(psi)/2`
+        ! the first limit is from: `sinh(x) - x >= x**3/6`
+        ! the second one is from:  `sinh(x) - x >= sinh(x)/2`, if `x > 2.2`
+        psilim = two*(three*abs(tau/mu))**onethird
+        if (alpha > zero) psilim = min(psilim, two/sqrt(alpha) * &
+                                   max(2.2_wp, asinh(sqrt(alpha)**3*abs(tau/mu))))
+        dlim = sign(min(abs(dlim), 1.1_wp*psilim), tau)
+    end if
 
     if (tau < zero) then
         psin  = dlim
@@ -708,6 +816,7 @@
             c0 = r0*sqrt(six*r0/mu)
             if (c3 > c0) psi = c2*(six*c3/mu)**onethird
         end if
+        psi = min(max(psi,psin),psip)
     end if
 
     ! begin loop for solving Kepler's equation:
@@ -771,6 +880,7 @@
         s1 = c1*psi
         s2 = c2*psi*psi
         s3 = c3*psi*psi*psi
+        s45 = (c4 - c5x3)*psi**5  ! for the partials (`psi` is updated below)
 
         ! compute slope r and residuals for kepler's equation:
 
@@ -848,6 +958,40 @@
     ! compute state at time T = T0 + TAU
     rvf(1:3) = rv0(1:3) + fm1*rv0(1:3) + g*rv0(4:6)   ! terminal positions
     rvf(4:6) = rv0(4:6) + fd*rv0(1:3) + gdm1*rv0(4:6) ! terminal velocities
+
+    if (present(stm) .or. present(drvf_dmu)) then
+
+        ! partial derivatives: Equations 13 - 19 from the 1965 Goodyear paper.
+
+        u  = s2*tau + mu*s45
+        af = -mu*rvf(1:3)/r**3
+
+        if (present(stm)) then
+
+            a0  = -mu*rv0(1:3)/r0**3
+            c12 = -(fd*s1 + gdm1/r)/r
+            c21 =  (fd*s1 + fm1/r0)/r0
+            xf  = reshape(rvf,[3,2])
+            x0t = transpose(reshape(rv0,[3,2]))
+
+            stm(1:3,1:3) = (one+fm1)*identity_3x3 + u*outer_product(rvf(4:6),a0) + &
+                           matmul(xf,matmul(reshape([-c21, fm1*s1/r0, -fd*s2, fm1*s2],[2,2]),x0t))
+            stm(1:3,4:6) = g*identity_3x3 - u*outer_product(rvf(4:6),rv0(4:6)) + &
+                           matmul(xf,matmul(reshape([-fd*s2, fm1*s2, -gdm1*s2, g*s2],[2,2]),x0t))
+            stm(4:6,1:3) = fd*identity_3x3 + u*outer_product(af,a0) + &
+                           matmul(xf,matmul(reshape([-fd*(c0/(r*r0) + one/r**2 + one/r0**2), &
+                                                     c21, c12, fd*s2],[2,2]),x0t))
+            stm(4:6,4:6) = (one+gdm1)*identity_3x3 - u*outer_product(af,rv0(4:6)) + &
+                           matmul(xf,matmul(reshape([c12, fd*s2, -gdm1*s1/r, gdm1*s2],[2,2]),x0t))
+
+        end if
+
+        if (present(drvf_dmu)) then
+            drvf_dmu(1:3) = -s2/r0*rvf(1:3) + (u/r0 - s3)*rvf(4:6)
+            drvf_dmu(4:6) = -s1/(r*r0)*rvf(1:3) + s2/r0*rvf(4:6) + (u/r0 - s3)*af
+        end if
+
+    end if
 
     contains
 !*******************************************************************************
