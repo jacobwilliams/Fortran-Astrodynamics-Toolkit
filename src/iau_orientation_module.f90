@@ -9,7 +9,7 @@
 !     and Rotational Elements: 2009", Celestial Mechanics and
 !     Dynamical Astronomy, February 2011, Vol 109, Issue 2, p 101-135.
 !
-!@warning Not Finished.
+!@note Only the Earth and Moon are currently available.
 !
 !@todo Use a class to provide access to the different models
 
@@ -23,9 +23,12 @@
 
     private
 
-    public :: iau_rotation_matrix  !base routine
+    public :: iau_rotation_matrix      !base routine
+    public :: iau_rotation_matrix_dot  !base routine
     public :: icrf_to_iau_earth
+    public :: icrf_to_iau_earth_dot
     public :: icrf_to_iau_moon
+    public :: icrf_to_iau_moon_dot
 
     !test routines:
     public :: iau_test
@@ -49,9 +52,9 @@
 
     implicit none
 
-    real(wp),intent(in)     :: w         !! right ascension of the pole [rad]
+    real(wp),intent(in)     :: w         !! prime meridian location [rad]
     real(wp),intent(in)     :: dec       !! declination of the pole [rad]
-    real(wp),intent(in)     :: ra        !! prime meridian location [rad]
+    real(wp),intent(in)     :: ra        !! right ascension of the pole [rad]
     real(wp),dimension(3,3) :: rotmat    !! the rotation matrix
 
     real(wp),parameter :: pi2 = pi / two
@@ -65,11 +68,70 @@
     end function iau_rotation_matrix
 !*****************************************************************************************
 
-!
-! TO DO:
-!... also need to add computation of rotmatdot
-! see: ftp://naif.jpl.nasa.gov/pub/naif/toolkit_docs/FORTRAN/spicelib/tisbod.html
-!
+!*****************************************************************************************
+!>
+!  Time derivative of the rotation matrix from [[iau_rotation_matrix]].
+
+    pure function iau_rotation_matrix_dot(w,dec,ra,wdot,decdot,radot) result(rotmatdot)
+
+    use vector_module, only: rotation_matrix,rotation_matrix_dot,x_axis,z_axis
+
+    implicit none
+
+    real(wp),intent(in)     :: w         !! prime meridian location [rad]
+    real(wp),intent(in)     :: dec       !! declination of the pole [rad]
+    real(wp),intent(in)     :: ra        !! right ascension of the pole [rad]
+    real(wp),intent(in)     :: wdot      !! time derivative of `w` [rad/s]
+    real(wp),intent(in)     :: decdot    !! time derivative of `dec` [rad/s]
+    real(wp),intent(in)     :: radot     !! time derivative of `ra` [rad/s]
+    real(wp),dimension(3,3) :: rotmatdot !! time derivative of the rotation matrix [1/s]
+
+    real(wp),parameter :: pi2 = pi / two
+
+    real(wp),dimension(3,3) :: rw,rdec,rra
+
+    rw   = rotation_matrix(z_axis,w)
+    rdec = rotation_matrix(x_axis,pi2-dec)
+    rra  = rotation_matrix(z_axis,pi2+ra)
+
+    rotmatdot = matmul( rotation_matrix_dot(z_axis,w,wdot), matmul(rdec,rra) ) + &
+                matmul( rw, matmul(rotation_matrix_dot(x_axis,pi2-dec,-decdot), rra) ) + &
+                matmul( rw, matmul(rdec, rotation_matrix_dot(z_axis,pi2+ra,radot)) )
+
+    end function iau_rotation_matrix_dot
+!*****************************************************************************************
+
+!*****************************************************************************************
+!>
+!  Orientation angles of the IAU_EARTH frame, and their time derivatives.
+
+    pure subroutine iau_earth_angles(et,w,dec,ra,wdot,decdot,radot)
+
+    implicit none
+
+    real(wp),intent(in)  :: et      !! ephemeris time [sec]
+    real(wp),intent(out) :: w       !! prime meridian location [rad]
+    real(wp),intent(out) :: dec     !! declination of the pole [rad]
+    real(wp),intent(out) :: ra      !! right ascension of the pole [rad]
+    real(wp),intent(out) :: wdot    !! time derivative of `w` [rad/s]
+    real(wp),intent(out) :: decdot  !! time derivative of `dec` [rad/s]
+    real(wp),intent(out) :: radot   !! time derivative of `ra` [rad/s]
+
+    real(wp) :: d,t
+
+    d = et * sec2day     !interval in days from the J2000 epoch
+    t = et * sec2century !interval in Julian centuries (36525 days) from the J2000 epoch
+
+    ra  = (         - 0.641_wp * t          ) * deg2rad
+    dec = ( 90.0_wp - 0.557_wp * t          ) * deg2rad
+    w   = ( 190.147_wp + 360.9856235_wp * d ) * deg2rad
+
+    radot  = -0.641_wp * sec2century * deg2rad
+    decdot = -0.557_wp * sec2century * deg2rad
+    wdot   = 360.9856235_wp * sec2day * deg2rad
+
+    end subroutine iau_earth_angles
+!*****************************************************************************************
 
 !*****************************************************************************************
 !> author: Jacob Williams
@@ -84,18 +146,94 @@
     real(wp),intent(in)     :: et        !! ephemeris time [sec]
     real(wp),dimension(3,3) :: rotmat    !! the rotation matrix
 
-    real(wp) :: w,dec,ra,d,t
+    real(wp) :: w,dec,ra,wdot,decdot,radot
+
+    call iau_earth_angles(et,w,dec,ra,wdot,decdot,radot)
+    rotmat = iau_rotation_matrix(w,dec,ra)
+
+    end function icrf_to_iau_earth
+!*****************************************************************************************
+
+!*****************************************************************************************
+!>
+!  Time derivative of the rotation matrix from ICRF to IAU_EARTH.
+
+    pure function icrf_to_iau_earth_dot(et) result(rotmatdot)
+
+    implicit none
+
+    real(wp),intent(in)     :: et        !! ephemeris time [sec]
+    real(wp),dimension(3,3) :: rotmatdot !! time derivative of the rotation matrix [1/s]
+
+    real(wp) :: w,dec,ra,wdot,decdot,radot
+
+    call iau_earth_angles(et,w,dec,ra,wdot,decdot,radot)
+    rotmatdot = iau_rotation_matrix_dot(w,dec,ra,wdot,decdot,radot)
+
+    end function icrf_to_iau_earth_dot
+!*****************************************************************************************
+
+!*****************************************************************************************
+!>
+!  Orientation angles of the IAU_MOON frame, and their time derivatives.
+
+    pure subroutine iau_moon_angles(et,w,dec,ra,wdot,decdot,radot)
+
+    implicit none
+
+    real(wp),intent(in)  :: et      !! ephemeris time [sec]
+    real(wp),intent(out) :: w       !! prime meridian location [rad]
+    real(wp),intent(out) :: dec     !! declination of the pole [rad]
+    real(wp),intent(out) :: ra      !! right ascension of the pole [rad]
+    real(wp),intent(out) :: wdot    !! time derivative of `w` [rad/s]
+    real(wp),intent(out) :: decdot  !! time derivative of `dec` [rad/s]
+    real(wp),intent(out) :: radot   !! time derivative of `ra` [rad/s]
+
+    !> Nutation/precession angles E1-E13 at the J2000 epoch [deg]
+    real(wp),dimension(13),parameter :: e0 = [ &
+        125.045_wp, 250.089_wp, 260.008_wp, 176.625_wp, 357.529_wp, 311.589_wp, 134.963_wp, &
+        276.617_wp, 34.226_wp, 15.134_wp, 119.743_wp, 239.961_wp, 25.053_wp ]
+
+    !> Nutation/precession angle rates [deg/day]
+    real(wp),dimension(13),parameter :: e1 = [ &
+        -0.0529921_wp, -0.1059842_wp, 13.0120009_wp, 13.3407154_wp, 0.9856003_wp, 26.4057084_wp, &
+        13.0649930_wp, 0.3287146_wp, 1.7484877_wp, -0.1589763_wp, 0.0036096_wp, 0.1643573_wp, &
+        12.9590088_wp ]
+
+    !> coefficients of sin(E1)-sin(E13) for `ra` [deg]
+    real(wp),dimension(13),parameter :: c_ra = [ &
+        -3.8787_wp, -0.1204_wp, 0.0700_wp, -0.0172_wp, 0.0_wp, 0.0072_wp, 0.0_wp, &
+        0.0_wp, 0.0_wp, -0.0052_wp, 0.0_wp, 0.0_wp, 0.0043_wp ]
+
+    !> coefficients of cos(E1)-cos(E13) for `dec` [deg]
+    real(wp),dimension(13),parameter :: c_dec = [ &
+        1.5419_wp, 0.0239_wp, -0.0278_wp, 0.0068_wp, 0.0_wp, -0.0029_wp, 0.0009_wp, &
+        0.0_wp, 0.0_wp, 0.0008_wp, 0.0_wp, 0.0_wp, -0.0009_wp ]
+
+    !> coefficients of sin(E1)-sin(E13) for `w` [deg]
+    real(wp),dimension(13),parameter :: c_w = [ &
+        3.5610_wp, 0.1208_wp, -0.0642_wp, 0.0158_wp, 0.0252_wp, -0.0066_wp, -0.0047_wp, &
+        -0.0046_wp, 0.0028_wp, 0.0052_wp, 0.0040_wp, 0.0019_wp, -0.0044_wp ]
+
+    real(wp) :: d,t
+    real(wp),dimension(13) :: e     !! nutation/precession angles [rad]
+    real(wp),dimension(13) :: edot  !! time derivative of `e` [rad/day]
 
     d = et * sec2day     !interval in days from the J2000 epoch
     t = et * sec2century !interval in Julian centuries (36525 days) from the J2000 epoch
 
-    ra  = (         - 0.641_wp * t          ) * deg2rad
-    dec = ( 90.0_wp - 0.557_wp * t          ) * deg2rad
-    w   = ( 190.147_wp + 360.9856235_wp * d ) * deg2rad
+    e    = (e0 + e1 * d) * deg2rad
+    edot = e1 * deg2rad
 
-    rotmat = iau_rotation_matrix(w,dec,ra)
+    ra  = ( 269.9949_wp + 0.0031_wp * t + sum(c_ra  * sin(e)) ) * deg2rad
+    dec = (  66.5392_wp + 0.0130_wp * t + sum(c_dec * cos(e)) ) * deg2rad
+    w   = (  38.3213_wp + 13.17635815_wp * d - 1.4e-12_wp * d**2 + sum(c_w * sin(e)) ) * deg2rad
 
-    end function icrf_to_iau_earth
+    radot  = ( 0.0031_wp * sec2century + sum(c_ra  * cos(e) * edot) * sec2day ) * deg2rad
+    decdot = ( 0.0130_wp * sec2century - sum(c_dec * sin(e) * edot) * sec2day ) * deg2rad
+    wdot   = ( 13.17635815_wp - 2.8e-12_wp * d + sum(c_w * cos(e) * edot) ) * sec2day * deg2rad
+
+    end subroutine iau_moon_angles
 !*****************************************************************************************
 
 !*****************************************************************************************
@@ -111,64 +249,31 @@
     real(wp),intent(in)     :: et        !! ephemeris time [sec]
     real(wp),dimension(3,3) :: rotmat    !! the rotation matrix
 
-    real(wp) :: w,dec,ra,d,t
-    real(wp) :: e1,e2,e3,e4,e5,e6,e7,e8,e9,e10,e11,e12,e13
+    real(wp) :: w,dec,ra,wdot,decdot,radot
 
-    d = et * sec2day     !interval in days from the J2000 epoch
-    t = et * sec2century !interval in Julian centuries (36525 days) from the J2000 epoch
-
-    ! Nutation/precession angles:
-    e1  = ( 125.045_wp - 0.0529921_wp  * d ) * deg2rad
-    e2  = ( 250.089_wp - 0.1059842_wp  * d ) * deg2rad
-    e3  = ( 260.008_wp + 13.0120009_wp * d ) * deg2rad
-    e4  = ( 176.625_wp + 13.3407154_wp * d ) * deg2rad
-    e5  = ( 357.529_wp + 0.9856003_wp  * d ) * deg2rad
-    e6  = ( 311.589_wp + 26.4057084_wp * d ) * deg2rad
-    e7  = ( 134.963_wp + 13.0649930_wp * d ) * deg2rad
-    e8  = ( 276.617_wp + 0.3287146_wp  * d ) * deg2rad
-    e9  = ( 34.226_wp  + 1.7484877_wp  * d ) * deg2rad
-    e10 = ( 15.134_wp  - 0.1589763_wp  * d ) * deg2rad
-    e11 = ( 119.743_wp + 0.0036096_wp  * d ) * deg2rad
-    e12 = ( 239.961_wp + 0.1643573_wp  * d ) * deg2rad
-    e13 = ( 25.053_wp  + 12.9590088_wp * d ) * deg2rad
-
-    ra  = ( 269.9949_wp + 0.0031_wp * t &
-            - 3.8787_wp * sin(E1 ) &
-            - 0.1204_wp * sin(E2 ) &
-            + 0.0700_wp * sin(E3 ) &
-            - 0.0172_wp * sin(E4 ) &
-            + 0.0072_wp * sin(E6 ) &
-            - 0.0052_wp * sin(E10) &
-            + 0.0043_wp * sin(E13) ) * deg2rad
-
-    dec = ( 66.5392_wp + 0.0130_wp * t &
-            + 1.5419_wp * cos(E1 ) &
-            + 0.0239_wp * cos(E2 ) &
-            - 0.0278_wp * cos(E3 ) &
-            + 0.0068_wp * cos(E4 ) &
-            - 0.0029_wp * cos(E6 ) &
-            + 0.0009_wp * cos(E7 ) &
-            + 0.0008_wp * cos(E10) &
-            - 0.0009_wp * cos(E13) ) * deg2rad
-
-    w = ( 38.3213_wp + 13.17635815_wp * d - 1.4e-12_wp * d**2 &
-          + 3.5610_wp * sin(E1 ) &
-          + 0.1208_wp * sin(E2 ) &
-          - 0.0642_wp * sin(E3 ) &
-          + 0.0158_wp * sin(E4 ) &
-          + 0.0252_wp * sin(E5 ) &
-          - 0.0066_wp * sin(E6 ) &
-          - 0.0047_wp * sin(E7 ) &
-          - 0.0046_wp * sin(E8 ) &
-          + 0.0028_wp * sin(E9 ) &
-          + 0.0052_wp * sin(E10) &
-          + 0.0040_wp * sin(E11) &
-          + 0.0019_wp * sin(E12) &
-          - 0.0044_wp * sin(E13) ) * deg2rad
-
+    call iau_moon_angles(et,w,dec,ra,wdot,decdot,radot)
     rotmat = iau_rotation_matrix(w,dec,ra)
 
     end function icrf_to_iau_moon
+!*****************************************************************************************
+
+!*****************************************************************************************
+!>
+!  Time derivative of the rotation matrix from ICRF to IAU_MOON.
+
+    pure function icrf_to_iau_moon_dot(et) result(rotmatdot)
+
+    implicit none
+
+    real(wp),intent(in)     :: et        !! ephemeris time [sec]
+    real(wp),dimension(3,3) :: rotmatdot !! time derivative of the rotation matrix [1/s]
+
+    real(wp) :: w,dec,ra,wdot,decdot,radot
+
+    call iau_moon_angles(et,w,dec,ra,wdot,decdot,radot)
+    rotmatdot = iau_rotation_matrix_dot(w,dec,ra,wdot,decdot,radot)
+
+    end function icrf_to_iau_moon_dot
 !*****************************************************************************************
 
 !*****************************************************************************************
@@ -186,6 +291,20 @@
 
     integer :: i
 
+    real(wp),parameter :: tol = 1.0e-12_wp !! tolerance for comparison to SPICE
+
+    !> from SPICE: `call PXFORM( 'J2000', 'IAU_EARTH', ET, ROTMAT )`
+    real(wp),dimension(3,3),parameter :: spice_earth = transpose(reshape([ &
+        0.24742305587604752_wp, -0.96890754534215406_wp, -7.6219971891330182E-010_wp, &
+        0.96890754534215406_wp, 0.24742305587604752_wp, -2.9847705387722482E-009_wp, &
+        3.0805524797727912E-009_wp, -1.0920940632167532E-017_wp, 1.0000000000000000_wp], [3,3]))
+
+    !> from SPICE: `call PXFORM( 'J2000', 'IAU_MOON', ET, ROTMAT )`
+    real(wp),dimension(3,3),parameter :: spice_moon = transpose(reshape([ &
+        0.78257369718829173_wp, 0.55976292119480819_wp, 0.27247730276942861_wp, &
+        -0.62214729926548507_wp, 0.71906872303263458_wp, 0.30963350847878074_wp, &
+        -2.2608548951909880E-002_wp, -0.41183205753276558_wp, 0.91097925876642105_wp], [3,3]))
+
     write(*,*) ''
     write(*,*) '---------------'
     write(*,*) ' iau_test'
@@ -202,19 +321,7 @@
         write(*,*) rotmat(i,:)
     end do
 
-    ! ---icrf_to_iau_earth---
-    ! et    =   1000.0000000000000
-    ! rotmat=
-    !  0.24742305587604752      -0.96890754534215406       -7.6219971891330182E-010
-    !  0.96890754534215406       0.24742305587604752       -2.9847705387722482E-009
-    !  3.0805524797727912E-009  -1.0920940632167532E-017   1.0000000000000000
-    !
-    ! Compare to SPICE:
-    ! call PXFORM( 'J2000', 'IAU_EARTH', ET, ROTMAT )
-    ! rotmat=
-    !  0.24742305587604752      -0.96890754534215406       -7.6219971891330182E-010
-    !  0.96890754534215406       0.24742305587604752       -2.9847705387722482E-009
-    !  3.0805524797727912E-009  -1.0920940632167532E-017    1.0000000000000000
+    if (.not. all(abs(rotmat-spice_earth) <= tol)) error stop 'iau_test failed: icrf_to_iau_earth'
 
     et     = 1000.0_wp               !epoch [sec from J2000]
     rotmat = icrf_to_iau_moon(et)    !rotation matrix from J2000 to IAU_MOON
@@ -226,20 +333,28 @@
         write(*,*) rotmat(i,:)
     end do
 
-    ! ---icrf_to_iau_moon---
-    ! et    =   1000.0000000000000
-    ! rotmat=
-    !  0.78257369718829173       0.55976292119480831       0.27247730276942850
-    ! -0.62214729926548507       0.71906872303263469       0.30963350847878057
-    ! -2.2608548951909870E-002 -0.41183205753276536       0.91097925876642116
-    !
-    ! Compare to SPICE:
-    ! call PXFORM( 'J2000', 'IAU_MOON', ET, ROTMAT )
-    ! rotmat=
-    !  0.78257369718829173       0.55976292119480819       0.27247730276942861
-    ! -0.62214729926548507       0.71906872303263458       0.30963350847878074
-    ! -2.2608548951909880E-002 -0.41183205753276558       0.91097925876642105
+    if (.not. all(abs(rotmat-spice_moon) <= tol)) error stop 'iau_test failed: icrf_to_iau_moon'
 
+    ! compare the derivatives to finite differences:
+    do i = -10, 10
+        et = i * 1.0e7_wp
+        call check_dot('icrf_to_iau_earth_dot', icrf_to_iau_earth_dot(et), &
+                       icrf_to_iau_earth(et+1.0_wp), icrf_to_iau_earth(et-1.0_wp), 2.0_wp)
+        call check_dot('icrf_to_iau_moon_dot', icrf_to_iau_moon_dot(et), &
+                       icrf_to_iau_moon(et+60.0_wp), icrf_to_iau_moon(et-60.0_wp), 120.0_wp)
+    end do
+
+    contains
+
+        subroutine check_dot(name,cdot,c2,c1,dt)
+            !! stop if `cdot` doesn't match the finite difference
+            character(len=*),intent(in) :: name
+            real(wp),dimension(3,3),intent(in) :: cdot
+            real(wp),dimension(3,3),intent(in) :: c2,c1 !! rotation matrix after and before
+            real(wp),intent(in) :: dt !! time between `c1` and `c2` [sec]
+            if (.not. (norm2(cdot - (c2-c1)/dt) <= 1.0e-7_wp*norm2(cdot))) &
+                error stop 'iau_test failed: '//name
+        end subroutine check_dot
 
     end subroutine iau_test
 !*****************************************************************************************

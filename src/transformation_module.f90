@@ -56,7 +56,12 @@
 
     type,extends(rotating_frame_class),public :: two_body_rotating_frame
         !! The two-body rotating frame is constructed from the states
-        !! of two celestial bodies.
+        !! of two celestial bodies. The x-axis is from the primary to the
+        !! secondary body, and the z-axis is along the angular momentum vector.
+        !!
+        !!@note The usual convention is used for the angular velocity of the
+        !!      frame (`r x v / r**2`), which does not include the rotation of
+        !!      the orbit plane.
         type(celestial_body) :: secondary_body = body_moon  !! the secondary body used to construct the frame
         integer :: center = center_at_barycenter  !! the frame center (can be primary_body,secondary_body, or barycenter)
         real(wp),dimension(6) :: rv12 = zero  !! [r,v] of secondary body w.r.t. primary body
@@ -73,7 +78,7 @@
         !! This frame is an extension of the two-body rotating frame, where
         !! a scale factor is used to scale the position and velocity of the state
         !! based on the distance between the primary and secondary bodies.
-        real(wp) :: scale = zero !! scale factor
+        real(wp) :: scale = zero !! scale factor (must be set to a value > 0)
     contains
         procedure :: get_c_cdot => get_c_cdot_two_body_rotating_pulsating
     end type two_body_rotating_pulsating_frame
@@ -84,7 +89,7 @@
     !... note: could also have a two_body_rotating_pulsating_crtbp_frame
     !          which scales r,v,t based on the crtbp assumptions...
 
-    !IAU rotating frames [not finished...]:
+    !IAU rotating frames:
     type,extends(iau_rotating_frame_class),public :: iau_earth_rotating_frame
         !! IAU Earth frame
     contains
@@ -235,7 +240,7 @@
 
     implicit none
 
-    type(iau_earth_rotating_frame)  :: f
+    type(iau_moon_rotating_frame)   :: f
     type(celestial_body),intent(in) :: b   !! the central body
     real(wp),intent(in)             :: et  !! epoch at which the
                                            !! frame is defined [sec]
@@ -441,6 +446,7 @@
 
     if (me%center == center_at_primary_body) then
         rc = zero
+        status_ok = .true.
     else
 
         ! primary body -> secondary body state [inertial]:
@@ -549,6 +555,15 @@
 
     need_cdot = present(cdot)
 
+    if (me%scale <= zero) then
+        write(error_unit,'(A)') 'Error in get_c_cdot_two_body_rotating_pulsating: '//&
+                                'scale factor must be > 0.'
+        c = zero
+        if (need_cdot) cdot = zero
+        status_ok = .false.
+        return
+    end if
+
     ! rotating frame transformation matrices:
     if (need_cdot) then
         call me%two_body_rotating_frame%get_c_cdot(eph,to_icrf,cr,crdot,status_ok=status_ok)
@@ -646,12 +661,12 @@
     logical,intent(out)                           :: status_ok
 
     c = icrf_to_iau_earth(me%et)
+    if (present(cdot)) cdot = icrf_to_iau_earth_dot(me%et)
 
-    !... don't have the cdot code yet... need to refactor iau code ...
-    ! see also: ftp://naif.jpl.nasa.gov/pub/naif/toolkit_docs/FORTRAN/spicelib/tisbod.html
-
-    !if (present(cdot)) cdot =
-    error stop 'not yet supported'
+    if (to_icrf) then
+        c = transpose(c)
+        if (present(cdot)) cdot = transpose(cdot)
+    end if
 
     status_ok = .true.
 
@@ -673,12 +688,12 @@
     logical,intent(out)                          :: status_ok
 
     c = icrf_to_iau_moon(me%et)
+    if (present(cdot)) cdot = icrf_to_iau_moon_dot(me%et)
 
-    !... don't have the cdot code yet... need to refactor iau code ...
-    ! see also: ftp://naif.jpl.nasa.gov/pub/naif/toolkit_docs/FORTRAN/spicelib/tisbod.html
-
-    !if (present(cdot)) cdot =
-    error stop 'not yet supported'
+    if (to_icrf) then
+        c = transpose(c)
+        if (present(cdot)) cdot = transpose(cdot)
+    end if
 
     status_ok = .true.
 
@@ -713,6 +728,23 @@
     type(ecliptic_frame) :: ecliptic_f
     real(wp),dimension(3,3) :: c
     integer :: i !! counter
+    type(icrf_frame) :: earth_icrf
+    type(two_body_rotating_frame) :: rot
+    type(two_body_rotating_pulsating_frame) :: pulsating
+    type(iau_earth_rotating_frame) :: iau_earth
+    type(iau_moon_rotating_frame) :: iau_moon
+    real(wp),dimension(6) :: rv_moon !! state of the moon w.r.t. the earth [icrf]
+    real(wp),dimension(6) :: rv_center
+    real(wp) :: t, rmag
+    integer :: icenter !! frame center counter
+
+    real(wp),parameter :: mu_ratio = body_moon%mu / (body_earth%mu + body_moon%mu)
+
+    !> ecliptic to j2000 rotation matrix from SPICE
+    real(wp),dimension(3,3),parameter :: spice_ecliptic = transpose(reshape([ &
+        1.0_wp, 0.0_wp, 0.0_wp, &
+        0.0_wp, 9.1748206206918181E-01_wp, -3.9777715593191371E-01_wp, &
+        0.0_wp, 3.9777715593191371E-01_wp, 9.1748206206918181E-01_wp], [3,3]))
 
     write(*,*) ''
     write(*,*) '---------------'
@@ -748,18 +780,119 @@
         write(*,*) c(i,:)
     end do
 
-    ! from SPICE:
-    ! rot = [1.0000000000000000E+00, 0.0000000000000000E+00, 0.0000000000000000E+00,
-    !        0.0000000000000000E+00, 9.1748206206918181E-01, -3.9777715593191371E-01,
-    !        0.0000000000000000E+00, 3.9777715593191371E-01, 9.1748206206918181E-01]
-    !
-    ! from FAT:
-    !        1.0000000000000000        0.0000000000000000        0.0000000000000000
-    !        0.0000000000000000       0.91748206206918181      -0.39777715593191371
-    !        0.0000000000000000       0.39777715593191371       0.91748206206918181
+    if (.not. all(abs(c-spice_ecliptic) <= 1.0e-12_wp)) &
+        error stop 'transformation_module_test failed: ecliptic frame'
+
+    earth_icrf = icrf_frame(b=body_earth)
+
+    do i = 0, 10
+
+        t = i * 1.0e7_wp
+        call eph421%get_rv(t,body_moon,body_earth,rv_moon,status_ok)
+        if (.not. status_ok) error stop 'Error getting the state of the Moon.'
+        rmag = norm2(rv_moon(1:3))
+
+        do icenter = center_at_primary_body, center_at_barycenter
+
+            rot       = two_body_rotating_frame(body_earth,body_moon,icenter,t)
+            pulsating = two_body_rotating_pulsating_frame(body_earth,body_moon,icenter,scale,t)
+
+            status_ok = .false.
+            call rot%from_primary_to_center(eph421,t,rv_center,status_ok)
+            if (.not. status_ok) error stop 'transformation_module_test failed: from_primary_to_center'
+
+            call check_round_trip('two_body_rotating_frame', rot)
+            call check_round_trip('two_body_rotating_pulsating_frame', pulsating)
+
+            if (icenter==center_at_primary_body) then
+                ! the moon is on the x-axis, and only moves along it:
+                call check('moon in rotating frame', rot, rv_moon, &
+                           [rmag,zero,zero,dot_product(rv_moon(1:3),rv_moon(4:6))/rmag,zero,zero])
+                ! the moon is fixed:
+                call check('moon in pulsating frame', pulsating, rv_moon, &
+                           [scale,zero,zero,zero,zero,zero])
+            else if (icenter==center_at_secondary_body) then
+                call check('moon in moon-centered pulsating frame', pulsating, rv_moon, &
+                           [zero,zero,zero,zero,zero,zero])
+            else
+                ! both bodies are fixed:
+                call check('moon in barycentric pulsating frame', pulsating, rv_moon, &
+                           [scale*(one-mu_ratio),zero,zero,zero,zero,zero])
+                call check('earth in barycentric pulsating frame', pulsating, &
+                           [zero,zero,zero,zero,zero,zero], &
+                           [-scale*mu_ratio,zero,zero,zero,zero,zero])
+            end if
+
+        end do
+
+        iau_earth = iau_earth_rotating_frame(body_earth,t)
+        iau_moon  = iau_moon_rotating_frame(body_moon,t)
+        call check_round_trip('iau_earth_rotating_frame', iau_earth)
+        call check_round_trip('iau_moon_rotating_frame', iau_moon)
+
+        ! inertial speed of a fixed point on the earth's equator:
+        call iau_earth%transform([6378.137_wp,zero,zero,zero,zero,zero],earth_icrf,t,eph421,rv_out,status_ok)
+        if (.not. status_ok .or. .not. abs(norm2(rv_out(4:6))-0.4651_wp) <= 1.0e-4_wp) &
+            error stop 'transformation_module_test failed: iau_earth speed'
+
+        ! the same side of the moon always faces the earth, so in the moon-fixed frame, the
+        ! earth is always near the x-axis, and is moving slowly (only due to the librations):
+        call earth_icrf%transform([zero,zero,zero,zero,zero,zero],iau_moon,t,eph421,rv_out,status_ok)
+        if (.not. status_ok .or. .not. rv_out(1)/norm2(rv_out(1:3)) >= 0.98_wp .or. &
+            .not. norm2(rv_out(4:6)) <= 0.25_wp) &
+            error stop 'transformation_module_test failed: earth in iau_moon frame'
+
+    end do
+
+    ! the scale factor is required:
+    write(*,*) ''
+    write(*,*) 'this should print an error message:'
+    pulsating = two_body_rotating_pulsating_frame(body_earth,body_moon,center_at_barycenter,zero,et)
+    call earth_icrf%transform(initial_state,pulsating,et,eph421,rv_out,status_ok)
+    if (status_ok) error stop 'transformation_module_test failed: scale factor was not checked'
 
     !close the ephemeris:
     call eph421%close()
+
+    contains
+
+        subroutine check(name, frame, rv, expected)
+            !! transform from the earth-centered icrf frame, and stop if the result is not as expected.
+            character(len=*),intent(in) :: name
+            class(reference_frame),intent(inout) :: frame !! frame to transform to
+            real(wp),dimension(6),intent(in) :: rv !! state in the earth-centered icrf frame
+            real(wp),dimension(6),intent(in) :: expected !! expected state in `frame`
+            real(wp),dimension(6) :: rv2
+            logical :: ok
+            call earth_icrf%transform(rv,frame,t,eph421,rv2,ok)
+            if (.not. ok) error stop 'transformation_module_test failed: '//name
+            call compare(name,rv2,expected)
+        end subroutine check
+
+        subroutine check_round_trip(name, frame)
+            !! transform from the earth-centered icrf frame and back
+            character(len=*),intent(in) :: name
+            class(reference_frame),intent(inout) :: frame
+            real(wp),dimension(6) :: rv2,rv3
+            logical :: ok
+            call earth_icrf%transform(initial_state,frame,t,eph421,rv2,ok)
+            if (.not. ok) error stop 'transformation_module_test failed: '//name
+            call frame%transform(rv2,earth_icrf,t,eph421,rv3,ok)
+            if (.not. ok) error stop 'transformation_module_test failed: '//name
+            call compare(name//' round trip',rv3,initial_state)
+        end subroutine check_round_trip
+
+        subroutine compare(name,actual,expected)
+            !! stop if the states are not the same (also if there are any NaNs)
+            character(len=*),intent(in) :: name
+            real(wp),dimension(6),intent(in) :: actual,expected
+            if (.not. (norm2(actual(1:3)-expected(1:3)) <= 1.0e-6_wp .and. &
+                       norm2(actual(4:6)-expected(4:6)) <= 1.0e-9_wp)) then
+                write(*,*) 'actual:   ', actual
+                write(*,*) 'expected: ', expected
+                error stop 'transformation_module_test failed: '//name
+            end if
+        end subroutine compare
 
     end subroutine transformation_module_test
 !********************************************************************************
