@@ -186,7 +186,7 @@
 
         call check('classical elements', [r2,v2])
         call check('gooding elements', rv2)
-        if (abs(inc-pi) > 1.0e-3_wp) call check('equinoctial elements', rv3) ! singular at 180 deg
+        if (abs(inc-pi) > 1.0e-10_wp) call check('equinoctial elements', rv3) ! singular at 180 deg
 
     end do
 
