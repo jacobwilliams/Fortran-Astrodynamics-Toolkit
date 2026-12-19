@@ -1029,7 +1029,11 @@
 !  Compute geopotential acceleration using the Kuga/Carrara algorithm.
 !  Based on *Leg_ForCol_Ac* from [1].
 !
-!@note This one does not work at the poles ($\phi = \pm 90^{\circ}$)
+!@note The original version had divisions by \( \cos \phi \), so it did not work at the poles
+!      (\( \phi = \pm 90^{\circ} \)), and lost accuracy near them. That is avoided here by using
+!      \( \bar{P}_{n,m} / \cos \phi \) for \( m \ge 1 \), which is also a polynomial
+!      in \( \sin \phi \) and \( \cos \phi \), and, for the zonal terms,
+!      \( d\bar{P}_{n,0}/d\phi = \sqrt{n(n+1)/2} \, \bar{P}_{n,1} \).
 !
 !# References
 !  1. Kuga, H.K. & Carrara, V.
@@ -1050,10 +1054,10 @@
 
     integer :: n, m
     real(wp),dimension(0:nm) :: pn, qn
-    real(wp) :: r, q, t, u2, u, um, tf, al, sl, cl, gmr
+    real(wp) :: r, q, t, u, w, sl, cl, gmr
     real(wp) :: pnm, dpnm, anm, bnm, fnm, cmm, smm
-    real(wp) :: am, an, pnn, pnm1m, pnm2m, sm, cm, sml, cml
-    real(wp) :: qc, qs, xc, xs, xcf, xsf, xcr, xsr, vl, vf, vr
+    real(wp) :: am, an, pnm1m, pnm2m, sm, cm, sml, cml
+    real(wp) :: qc, qs, xc, xs, xcf, xsf, xcr, xsr, vl, vf, vr, vz
 
     real(wp),parameter :: sqrt3 = sqrt(3.0_wp)
 
@@ -1061,21 +1065,27 @@
     r   = norm2(x)
     q   = re / r
     t   = x(3) / r             ! sin (lat)
-    u   = sqrt(1.0_wp - t*t)
-    tf  = t/u                  ! tan (lat)
-    al  = atan2(x(2), x(1))
-    sl  = sin (al)             ! sin (long)
-    cl  = cos (al)             ! cos (long)
+    w   = hypot(x(1), x(2))    ! distance from the polar axis
+    u   = w / r                ! cos (lat)
+    if (w > 0.0_wp) then
+        sl = x(2) / w          ! sin (long)
+        cl = x(1) / w          ! cos (long)
+    else
+        sl = 0.0_wp            ! any longitude can be used at the poles
+        cl = 1.0_wp
+    end if
     gmr = gm / r
 
     ! initialize
     vl = 0.0_wp
     vf = 0.0_wp
     vr = 0.0_wp
+    vz = 0.0_wp
 
     ! store sectoral
+    ! [note: for m>=1, all the Legendre functions here are divided by cos (lat)]
     pn(0) = 1.0_wp
-    pn(1) = sqrt3 * u ! sqrt(3) * cos (lat)
+    pn(1) = sqrt3
     qn(0) = 1.0_wp
     qn(1) = q
     do m = 2, nm
@@ -1096,7 +1106,7 @@
 
         ! for m = n (sectoral)
         pnm   = pn(m)
-        dpnm  = -am * pnm * tf
+        dpnm  = -am * pnm * t ! (zero for m=0: see below)
         pnm1m = pnm
         pnm2m = 0.0_wp
 
@@ -1128,7 +1138,7 @@
 
             ! recursion p and dp
             pnm  = anm * t * pnm1m - bnm * pnm2m
-            dpnm = -an * pnm * tf + fnm * pnm1m / u   ! signal opposite to paper
+            if (m > 0) dpnm = -an * pnm * t + fnm * pnm1m   ! signal opposite to paper
 
             ! store
             pnm2m = pnm1m
@@ -1144,6 +1154,9 @@
                 xsf = xsf + qs * dpnm
                 xcr = xcr + (an+1.0_wp) * qc * pnm
                 xsr = xsr + (an+1.0_wp) * qs * pnm
+
+                ! latitude derivative of the zonal terms, from the m=1 functions:
+                if (m == 1) vz = vz + sqrt(0.5_wp*an*(an+1.0_wp)) * qn(n) * c(n,0) * pnm
             end if
 
         end do
@@ -1151,7 +1164,11 @@
         ! outer sum
         vl = vl + am*(xc*sm - xs*cm)
         vf = vf + (xcf*cm + xsf*sm)
-        vr = vr + (xcr*cm + xsr*sm)
+        if (m == 0) then
+            vr = vr + xcr
+        else
+            vr = vr + u*(xcr*cm + xsr*sm)
+        end if
 
         ! sin and cos recursions for next m
         cml = cl*cm - sm*sl
@@ -1162,13 +1179,13 @@
     end do
 
     ! gradient
-    vl = -gmr * vl
-    vf =  gmr * vf
+    vl = -gmr * vl            ! (divided by cos (lat))
+    vf =  gmr * (vf + u*vz)
     vr = -(gmr/r) * (1.0_wp+vr)
 
     ! body x, y, z accelerations
-    ac(1) = u*cl*vr - t*cl*vf/r - sl*vl/(u*r)
-    ac(2) = u*sl*vr - t*sl*vf/r + cl*vl/(u*r)
+    ac(1) = u*cl*vr - t*cl*vf/r - sl*vl/r
+    ac(2) = u*sl*vr - t*sl*vf/r + cl*vl/r
     ac(3) = t*vr + u*vf/r
 
     end subroutine kuga_carrara_geopotential
@@ -1306,25 +1323,21 @@
 
     use conversion_module
     use vector_module,  only: spherical_to_cartesian
-    use random_module,  only: get_random_number
 
     implicit none
 
     character(len=*),parameter :: gravfile = './grav/GGM03C.GEO'  !! the coefficient file
 
-    class(geopotential_model),pointer :: g
-    type(geopotential_model_mueller)          ,target :: g_mueller
-    type(geopotential_model_lear)             ,target :: g_lear
-    type(geopotential_model_pines)            ,target :: g_pines
-    type(geopotential_model_normalized_pines) ,target :: g_normalized_pines
-    type(geopotential_model_kuga_carrara),target :: g_kuga_carrara
+    type(geopotential_model_mueller)          :: g_mueller
+    type(geopotential_model_lear)             :: g_lear
+    type(geopotential_model_pines)            :: g_pines
+    type(geopotential_model_normalized_pines) :: g_normalized_pines
+    type(geopotential_model_kuga_carrara) :: g_kuga_carrara
 
     real(wp),dimension(3) :: a1,a2,a3,a4,a5,rvec
     logical :: status_ok
-    integer :: lat,lon,i,j,nmax,mmax
-    real(wp) :: h,err1,err2,err3,err4,rlon,rlat,tmp
-    character(len=20) :: name
-    real :: tstart, tstop
+    integer :: lat,lon
+    real(wp) :: h,err1,err2,err3,err4
 
     real(wp),dimension(3),parameter :: r = [0.1275627320e+05_wp, &
                                            0.1275627320e+05_wp, &
@@ -1332,8 +1345,6 @@
 
     integer,parameter :: n=9    !! degree
     integer,parameter :: m=9    !! order
-
-    integer,parameter :: n_repeat = 1000000  !! number of time to repeat speed test
 
     write(*,*) ''
     write(*,*) '---------------'
@@ -1442,57 +1453,6 @@
     call check_lower_degree(g_normalized_pines)
     call check_lower_degree(g_kuga_carrara)
     write(*,*) 'All tests passed.'
-
-    write(*,*) ''
-    write(*,*) '*** speed test ***'
-    write(*,*) ''
-
-    nmax = 10
-    mmax = 10
-
-    do i=1,5
-
-        select case(i)
-        case(1)
-            g => g_mueller
-            name = 'Mueller'
-        case(2)
-            g => g_lear
-            name = 'Lear'
-        case(3)
-            g => g_pines
-            name = 'Pines'
-        case(4)
-            g => g_kuga_carrara
-            name = 'Kuga/Carrara'
-        case(5)
-            g => g_normalized_pines
-            name = 'Normalized Pines'
-        end select
-        call g%initialize(gravfile,nmax,mmax,status_ok)
-        if (.not. status_ok) stop 'Error'
-
-        call random_seed()
-        tmp = zero
-        call cpu_time(tstart)
-        do j=1,n_repeat
-
-             h    = get_random_number(6778.0_wp, 10000.0_wp)
-             rlon = get_random_number(0.0_wp, 360.0_wp)
-             rlat = get_random_number(-90.0_wp, 90.0_wp)
-
-             rvec = spherical_to_cartesian(h,rlon*deg2rad,rlat*deg2rad)
-             call g%get_acc(rvec,nmax,mmax,a1)
-             tmp = tmp + norm2(a1)
-
-        end do
-        call cpu_time(tstop)
-
-        call g%destroy()
-
-        write(*,'(A10,1X,E30.16,1X,F13.6,1X,A)') trim(name), tmp, tstop-tstart, 'sec'
-
-    end do
 
     contains
 

@@ -48,6 +48,7 @@ program astro_tests
     call test_third_body()
     call test_gravity_j2_j3_j4()
     call test_geopotential_high_degree()
+    call test_geopotential_poles()
     call test_geopotential_order()
     call test_geopotential_errors()
     call test_kepler_equations()
@@ -399,10 +400,8 @@ program astro_tests
             end if
 
             call normalized_pines%get_acc(r,n,n,a_expected)
-            if (abs(lats(j))/=90.0_wp) then ! not defined at the poles
-                call kuga%get_acc(r,n,n,a)
-                call compare('geopotential: high degree: kuga',a,a_expected,1.0e-15_wp)
-            end if
+            call kuga%get_acc(r,n,n,a)
+            call compare('geopotential: high degree: kuga',a,a_expected,1.0e-15_wp)
             call lear%get_acc(r,n,n,a)
             call compare('geopotential: high degree: lear',a,a_expected,1.0e-15_wp)
             call pines%get_acc(r,n,n,a)
@@ -414,6 +413,70 @@ program astro_tests
     end do
 
     end subroutine test_geopotential_high_degree
+!*****************************************************************************************
+
+!*****************************************************************************************
+!>
+!  All the geopotential models at the poles, and very close to them.
+
+    subroutine test_geopotential_poles()
+
+    character(len=*),parameter :: gravfile = './grav/GGM03C.GEO'
+    integer,dimension(3),parameter :: ns = [2,8,50]
+    real(wp),dimension(7),parameter :: colats = [0.0_wp,1.0e-12_wp,1.0e-8_wp,1.0e-6_wp,&
+                                                 1.0e-4_wp,1.0e-2_wp,1.0_wp] !! angle from the pole [deg]
+    real(wp),dimension(4),parameter :: lons = [0.0_wp,90.0_wp,200.0_wp,310.0_wp] !! longitudes [deg]
+    real(wp),parameter :: rmag = 6420.0_wp !! [km]
+    real(wp),parameter :: tol  = 1.0e-16_wp !! [km/s^2] (the acceleration is about 1.0e-2)
+
+    type(geopotential_model_mueller)          :: mueller
+    type(geopotential_model_lear)             :: lear
+    type(geopotential_model_pines)            :: pines
+    type(geopotential_model_normalized_pines) :: normalized_pines
+    type(geopotential_model_kuga_carrara)     :: kuga
+    real(wp),dimension(3) :: r,a,a_expected
+    logical :: status_ok
+    integer :: i,j,k,ipole,n
+
+    do i = 1, size(ns)
+
+        n = ns(i)
+        call mueller%initialize(gravfile,n,n,status_ok)
+        call check(status_ok,'geopotential: mueller')
+        call lear%initialize(gravfile,n,n,status_ok)
+        call check(status_ok,'geopotential: lear')
+        call pines%initialize(gravfile,n,n,status_ok)
+        call check(status_ok,'geopotential: pines')
+        call normalized_pines%initialize(gravfile,n,n,status_ok)
+        call check(status_ok,'geopotential: normalized_pines')
+        call kuga%initialize(gravfile,n,n,status_ok)
+        call check(status_ok,'geopotential: kuga')
+
+        do ipole = -1, 1, 2
+            do j = 1, size(colats)
+                do k = 1, size(lons)
+
+                    r = rmag * [sin(colats(j)*deg2rad)*cos(lons(k)*deg2rad),&
+                                sin(colats(j)*deg2rad)*sin(lons(k)*deg2rad),&
+                                ipole*cos(colats(j)*deg2rad)]
+
+                    call normalized_pines%get_acc(r,n,n,a_expected)
+                    call kuga%get_acc(r,n,n,a)
+                    call compare('geopotential: poles: kuga',a,a_expected,tol)
+                    call pines%get_acc(r,n,n,a)
+                    call compare('geopotential: poles: pines',a,a_expected,tol)
+                    call lear%get_acc(r,n,n,a)
+                    call compare('geopotential: poles: lear',a,a_expected,tol)
+                    call mueller%get_acc(r,n,n,a)
+                    call compare('geopotential: poles: mueller',a,a_expected,tol)
+
+                end do
+            end do
+        end do
+
+    end do
+
+    end subroutine test_geopotential_poles
 !*****************************************************************************************
 
 !*****************************************************************************************
