@@ -20,6 +20,7 @@
     use drag_module
     use eispack_module
     use ephemeris_module
+    use force_model_module
     use geodesy_module
     use geometry_module
     use geopotential_module

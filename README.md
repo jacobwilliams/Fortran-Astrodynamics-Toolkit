@@ -20,7 +20,8 @@ The **Fortran Astrodynamics Toolkit** is a comprehensive library, written in mod
    - [ ] Nystrom
    - [ ] Adams
  * Force models
-   - [ ] point mass gravity field
+   - [x] combined force models (with partials)
+   - [x] point mass gravity
    - [x] geopotential gravity
    - [x] solar radiation pressure
    - [x] atmospheric drag

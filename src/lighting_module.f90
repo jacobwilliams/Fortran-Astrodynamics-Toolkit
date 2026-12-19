@@ -392,8 +392,11 @@
 !### References
 !  * Montenbruck and Gill, "Satellite Orbits".
 !  * The GMAT routine `ShadowState::FindShadowState`.
+!
+!@note `grad` is only nonzero in the penumbra and the antumbra. It is continuous
+!      at the edges of the penumbra, except at the boundary with the antumbra.
 
-    subroutine solar_fraction_alt(d_s, rs, d_p, rp, percentsun, info)
+    subroutine solar_fraction_alt(d_s, rs, d_p, rp, percentsun, info, grad)
 
     real(wp),dimension(3),intent(in) :: d_s !! vector from the spacecraft to the Sun
     real(wp),intent(in)              :: rs  !! radius of the Sun
@@ -402,7 +405,12 @@
     real(wp),intent(out)             :: percentsun !! fraction of the Sun visible [0=total eclipse, 1=no eclipse]
     character(len=:),allocatable,intent(out),optional :: info !! info string
 
+    real(wp),dimension(3),intent(out),optional :: grad !! gradient of `percentsun` w.r.t. the position of the spacecraft
+                                                       !! (for fixed positions of the Sun and planet)
+                                                       !! [1/(units of the position vectors)]
+
     real(wp),dimension(3) :: unitsun, d_s_hat, d_p_hat
+    real(wp),dimension(3) :: drho_s, drho_p, dc !! gradients of `rho_s`, `rho_p`, and `c`
     real(wp) :: rho_s, rho_p, theta, rdotsun, d_s_mag, d_p_mag, c, a2, b2, x, y, area
 
     !              [sc]
@@ -410,6 +418,8 @@
     !        d_s       d_p
     !      /              \
     !  [sun] ---------- [body]
+
+    if (present(grad)) grad = zero
 
     unitsun = unit(d_s - d_p) ! body to sun unit vector
     rdotsun = dot_product(-d_p,unitsun)
@@ -452,12 +462,33 @@
                 y          = sqrt(max(zero, a2 - x*x))
                 area       = a2*safe_acos(x/rho_s) + b2*safe_acos((c-x)/rho_p) - c*y
                 percentsun = one - area / (pi * a2)
+                if (present(grad)) then
+                    call angular_radius_gradients()
+                    dc = ( (d_s_hat - cos(c)*d_p_hat)/d_p_mag + &
+                           (d_p_hat - cos(c)*d_s_hat)/d_s_mag ) / sin(c)
+                    grad = - ( two*rho_s*safe_acos(x/rho_s)     * drho_s + &
+                               two*rho_p*safe_acos((c-x)/rho_p) * drho_p - &
+                               two*y                            * dc ) / (pi * a2) &
+                           + two * area / (pi * a2 * rho_s)     * drho_s
+                end if
             else ! antumbra
                 if (present(info)) info = 'antumbra'
                 percentsun =  one - rho_p*rho_p/(rho_s*rho_s)
+                if (present(grad)) then
+                    call angular_radius_gradients()
+                    grad = two * (rho_p/rho_s**2) * ( (rho_p/rho_s)*drho_s - drho_p )
+                end if
             end if
         end if
     end if
+
+    contains
+
+        subroutine angular_radius_gradients()
+            !! compute `drho_s` and `drho_p`
+            drho_s = (tan(rho_s)/d_s_mag) * d_s_hat
+            drho_p = (tan(rho_p)/d_p_mag) * d_p_hat
+        end subroutine angular_radius_gradients
 
     end subroutine solar_fraction_alt
 !*****************************************************************************************

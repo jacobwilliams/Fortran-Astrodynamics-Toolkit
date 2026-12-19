@@ -144,11 +144,12 @@
         a(1,1) = one
     end if
     do n = 2, nmax
-        a(n,0) = (real(2*n-1,wp)*u*a(n-1,0) - real(n-1,wp)*a(n-2,0)) / real(n,wp)
-        do m = 1, n
-            ! from P'_n - P'_{n-2} = (2n-1) P_{n-1}, differentiated m-1 times:
-            a(n,m) = real(2*n-1,wp)*a(n-1,m-1) + a(n-2,m)
+        do m = 0, n-1
+            ! recursion in n for a fixed m. [the ones that mix
+            ! orders are not stable for high degrees]
+            a(n,m) = (real(2*n-1,wp)*u*a(n-1,m) - real(n+m-1,wp)*a(n-2,m)) / real(n-m,wp)
         end do
+        a(n,n) = real(2*n-1,wp)*a(n-1,n-1)
     end do
 
     ! (s + i t)^m:

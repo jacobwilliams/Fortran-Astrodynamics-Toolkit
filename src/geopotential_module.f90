@@ -39,6 +39,7 @@
 
         procedure,public :: initialize  => read_geopotential_file
         procedure,public :: destroy     => destroy_geopotential_model
+        procedure,public :: get_unnormalized_coefficients
 
         procedure(acc_function),deferred,public :: get_acc
 
@@ -140,6 +141,61 @@
     end select
 
     end subroutine destroy_geopotential_model
+!*****************************************************************************************
+
+!*****************************************************************************************
+!>
+!  Get the unnormalized coefficients of a gravity model as matrices,
+!  no matter how they are stored in the class.
+!  These can be used as inputs to [[pines_gravity]].
+!
+!@note The unnormalized coefficients underflow for degrees above about 140.
+
+    subroutine get_unnormalized_coefficients(me,n,m,cnm,snm)
+
+    implicit none
+
+    class(geopotential_model),intent(in) :: me
+    integer,intent(in) :: n !! degree to get (0 to `nmax`)
+    integer,intent(in) :: m !! order to get (0 to `min(n,mmax)`)
+    real(wp),dimension(:,:),allocatable,intent(out) :: cnm !! unnormalized C coefficients `(n,0:n)`.
+                                                           !! The ones with an order `>m` are zero.
+    real(wp),dimension(:,:),allocatable,intent(out) :: snm !! unnormalized S coefficients `(n,0:n)`
+
+    integer :: i  !! degree counter
+    integer :: ii !! index in the coefficient vector
+    integer :: mi !! number of orders to get for this degree
+
+    allocate(cnm(n,0:n), source=zero)
+    allocate(snm(n,0:n), source=zero)
+
+    select type (me)
+
+    class is (geopotential_model_vector_coeff)
+
+        ii = 0
+        do i = 2, n
+            mi = min(i,m)
+            cnm(i,0:mi) = me%c(ii+1:ii+mi+1)
+            snm(i,0:mi) = me%s(ii+1:ii+mi+1)
+            ii = ii + i + 1
+        end do
+
+    class is (geopotential_model_matrix_coeff)
+
+        cnm(:,0:m) = me%cnm(1:n,0:m)
+        snm(:,0:m) = me%snm(1:n,0:m)
+
+        select type (me)
+        class is (geopotential_model_kuga_carrara)
+            call convert(n,cnm,snm)
+        class is (geopotential_model_normalized_pines)
+            call convert(n,cnm,snm)
+        end select
+
+    end select
+
+    end subroutine get_unnormalized_coefficients
 !*****************************************************************************************
 
 !*****************************************************************************************
@@ -544,7 +600,14 @@
 !     NASA-CR-147478, MDC-W0013, Feb 9, 1976.
 !     http://ntrs.nasa.gov/archive/nasa/casi.ntrs.nasa.gov/19760011100.pdf
 !
+!  2. J.B. Lundberg, B.E. Schutz, "Recursion formulas of Legendre functions for use with
+!     nonsingular geopotential models", Journal of Guidance, Control, and Dynamics,
+!     Vol. 11, No. 1, 1988, pp. 31-38.
+!
 !@note Updated and fixed bugs in the original code.
+!
+!@note The recursion for the derived Legendre functions is not the one from [1], which is
+!      not stable for high degrees (see [2]).
 
     subroutine gravpot(r,nmax,re,mu,c,s,fg)
 
@@ -561,7 +624,7 @@
     !local variables:
     real(wp),dimension(nmax+1) :: creal, cimag, rho
     real(wp),dimension(nmax+1,nmax+1) :: a,d,e,f
-    integer :: nax0,i,j,k,l,n,m
+    integer :: nax0,i,k,n,m
     real(wp) :: rinv,ess,t,u,r0,rhozero,a1,a2,a3,a4,fac1,fac2,fac3,fac4
     real(wp) :: ci1,si1,temp
 
@@ -621,15 +684,13 @@
                 f(i,k) = s(i,k)*creal(k-1) - c(i,k)*cimag(k-1)
             end if
 
-            !JW : typo in original paper
-            !  (should be GOTO 1, rather than GOTO 10)
-            if (i/=2) then
-                L = i-2
-                do j=1,L
-                    a(i,i-j-1) = (u*a(i,i-j)-a(i-1,i-j))/(j+1)
-                end do
-            end if
+        end do
 
+        !JW : the original paper used a recursion in the order for a fixed
+        !     degree: `a(i,k-1) = (u*a(i,k)-a(i-1,k))/(i-k+1)`, but that isn't stable
+        !     for high degrees. This one is a recursion in the degree for a fixed order.
+        do k=1,i-2
+            a(i,k) = ((2*i-1)*u*a(i-1,k) - (i+k-1)*a(i-2,k))/(i-k)
         end do
 
     end do main_loop

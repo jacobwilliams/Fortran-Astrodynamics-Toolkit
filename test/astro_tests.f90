@@ -358,38 +358,59 @@ program astro_tests
 !>
 !  High degree geopotential models, where the factorials that are
 !  used to unnormalize the coefficients would overflow.
+!
+!  These are done at various latitudes, since the recursions for the Legendre functions
+!  that are not stable for high degrees can still be accurate near the equator.
 
     subroutine test_geopotential_high_degree()
 
     character(len=*),parameter :: gravfile = './grav/GGM03C.GEO'
-    real(wp),dimension(3),parameter :: r = [6400.0_wp,500.0_wp,300.0_wp]
-    integer,dimension(3),parameter :: ns = [85,86,140]
+    integer,dimension(5),parameter :: ns = [85,86,100,120,140]
+    real(wp),dimension(9),parameter :: lats = [2.7_wp,-15.0_wp,30.0_wp,-45.0_wp,60.0_wp,&
+                                               75.0_wp,-89.0_wp,90.0_wp,-90.0_wp] !! latitudes [deg]
+    real(wp),parameter :: lon = 0.08_wp !! longitude [rad]
 
     type(geopotential_model_lear)             :: lear
     type(geopotential_model_pines)            :: pines
     type(geopotential_model_normalized_pines) :: normalized_pines
     type(geopotential_model_kuga_carrara)     :: kuga
-    real(wp),dimension(3) :: a,a_expected
+    real(wp),dimension(3) :: r,a,a_expected
     logical :: status_ok
-    integer :: i,n
+    integer :: i,j,n
 
     do i = 1, size(ns)
+
         n = ns(i)
         call kuga%initialize(gravfile,n,n,status_ok)
         call check(status_ok,'geopotential: kuga')
-        call kuga%get_acc(r,n,n,a_expected)
         call normalized_pines%initialize(gravfile,n,n,status_ok)
         call check(status_ok,'geopotential: normalized_pines')
-        call normalized_pines%get_acc(r,n,n,a)
-        call compare('geopotential: high degree: normalized_pines',a,a_expected,1.0e-15_wp)
         call lear%initialize(gravfile,n,n,status_ok)
         call check(status_ok,'geopotential: lear')
-        call lear%get_acc(r,n,n,a)
-        call compare('geopotential: high degree: lear',a,a_expected,1.0e-15_wp)
         call pines%initialize(gravfile,n,n,status_ok)
         call check(status_ok,'geopotential: pines')
-        call pines%get_acc(r,n,n,a)
-        call compare('geopotential: high degree: pines',a,a_expected,1.0e-15_wp)
+
+        do j = 1, size(lats)
+
+            if (abs(lats(j))==90.0_wp) then
+                r = [0.0_wp,0.0_wp,sign(6420.0_wp,lats(j))]
+            else
+                r = 6420.0_wp * [cos(lats(j)*deg2rad)*cos(lon),cos(lats(j)*deg2rad)*sin(lon),sin(lats(j)*deg2rad)]
+            end if
+
+            call normalized_pines%get_acc(r,n,n,a_expected)
+            if (abs(lats(j))/=90.0_wp) then ! not defined at the poles
+                call kuga%get_acc(r,n,n,a)
+                call compare('geopotential: high degree: kuga',a,a_expected,1.0e-15_wp)
+            end if
+            call lear%get_acc(r,n,n,a)
+            call compare('geopotential: high degree: lear',a,a_expected,1.0e-15_wp)
+            call pines%get_acc(r,n,n,a)
+            call compare('geopotential: high degree: pines',a,a_expected,1.0e-15_wp)
+            call pines_gravity(r,n,n,pines%re,pines%mu,pines%cnm,pines%snm,a)
+            call compare('geopotential: high degree: pines_gravity',a,a_expected,1.0e-15_wp)
+
+        end do
     end do
 
     end subroutine test_geopotential_high_degree
