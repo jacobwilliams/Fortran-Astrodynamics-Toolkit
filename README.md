@@ -4,7 +4,7 @@
 [![GitHub release](https://img.shields.io/github/release/jacobwilliams/Fortran-Astrodynamics-Toolkit.svg?style=plastic)](https://github.com/jacobwilliams/Fortran-Astrodynamics-Toolkit/releases/latest)
 [![Build Status](https://github.com/jacobwilliams/Fortran-Astrodynamics-Toolkit/actions/workflows/CI.yml/badge.svg)](https://github.com/jacobwilliams/Fortran-Astrodynamics-Toolkit/actions)
 [![codecov](https://codecov.io/gh/jacobwilliams/Fortran-Astrodynamics-Toolkit/branch/master/graph/badge.svg?token=BHtd51oUTE)](https://codecov.io/gh/jacobwilliams/Fortran-Astrodynamics-Toolkit)
-[![DOI](https://zenodo.org/badge/21782788.svg)](https://zenodo.org/badge/latestdoi/21782788)
+[![DOI](https://zenodo.org/records/25429525.svg)](https://zenodo.org/records/25429525)
 
 ![Image](https://raw.githubusercontent.com/jacobwilliams/Fortran-Astrodynamics-Toolkit/master/test/pork_chop.png)
 
@@ -61,9 +61,9 @@ The Fortran Astrodynamics Toolkit can be used in conjunction with other Fortran 
 
 ## Examples
 
-<a href="https://github.com/jacobwilliams/Fortran-Astrodynamics-Toolkit/tree/master/tests/crtbp"><img src="https://github.com/jacobwilliams/Fortran-Astrodynamics-Toolkit/blob/master/tests/crtbp/crtbp_test.png" align="center" height="300"></a>
-<a href="https://github.com/jacobwilliams/Fortran-Astrodynamics-Toolkit/tree/master/tests/gravity"><img src="https://github.com/jacobwilliams/Fortran-Astrodynamics-Toolkit/blob/master/tests/gravity/trajectory.png" align="center" height="400"></a>
-<a href="https://github.com/jacobwilliams/Fortran-Astrodynamics-Toolkit/tree/master/tests/dro"><img src="https://github.com/jacobwilliams/Fortran-Astrodynamics-Toolkit/blob/master/tests/dro/dros.png" align="center" height="400"></a>
+<a href="https://github.com/jacobwilliams/Fortran-Astrodynamics-Toolkit/blob/master/test/crtbp_test.f90"><img src="https://raw.githubusercontent.com/jacobwilliams/Fortran-Astrodynamics-Toolkit/master/test/crtbp_test.png" align="center" height="300"></a>
+<a href="https://github.com/jacobwilliams/Fortran-Astrodynamics-Toolkit/blob/master/test/gravity_test.f90"><img src="https://raw.githubusercontent.com/jacobwilliams/Fortran-Astrodynamics-Toolkit/master/test/trajectory.png" align="center" height="400"></a>
+<a href="https://github.com/jacobwilliams/Fortran-Astrodynamics-Toolkit/blob/master/test/dro_test.f90"><img src="https://raw.githubusercontent.com/jacobwilliams/Fortran-Astrodynamics-Toolkit/master/test/dros.png" align="center" height="400"></a>
 
 ## Building
 
@@ -123,8 +123,8 @@ The documentation for the latest code in `master` can be found [here](http://jac
 
 ## See also
 
- * [SPICE](http://naif.jpl.nasa.gov/naif/toolkit.html)
- * [NOVAS](http://aa.usno.navy.mil/software/novas/novas_info.php)
+ * [SPICE](https://naif.jpl.nasa.gov/naif/toolkit.html)
+ * [NOVAS](https://aa.usno.navy.mil/software/novas_info)
  * [SOFA](http://www.iausofa.org)
  * [astro-fortran](https://github.com/jacobwilliams/astro-fortran)
  * [LLEA](https://github.com/helgee/LLEA)
