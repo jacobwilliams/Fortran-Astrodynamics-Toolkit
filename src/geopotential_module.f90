@@ -160,6 +160,8 @@
 !*****************************************************************************************
 !>
 !  Wrapper for Pines method.
+!
+!@note Only computes n x n field (m input is ignored).
 
     subroutine compute_gravity_acceleration_pines(me,r,n,m,a)
 
@@ -563,8 +565,8 @@
     integer,intent(in)                         :: nmax  !! degree/order
     real(wp),intent(in)                        :: re    !! body radius
     real(wp),intent(in)                        :: mu    !! grav constant
-    real(wp),dimension(nmax,0:nmax),intent(in) :: c     !! C coefficients
-    real(wp),dimension(nmax,0:nmax),intent(in) :: s     !! S coefficients
+    real(wp),dimension(:,0:),contiguous,intent(in) :: c !! C coefficients (can be larger than `nmax`)
+    real(wp),dimension(:,0:),contiguous,intent(in) :: s !! S coefficients (can be larger than `nmax`)
     real(wp),dimension(3),intent(out)          :: fg    !! grav acceleration
 
     !local variables:
@@ -848,8 +850,8 @@
     real(wp),intent(in)                             :: rbar     !! gravitational scaling radius (generally the equatorial radius)
     integer,intent(in)                              :: nmodel   !! the degree of the gravity model (>=2)
     integer,intent(in)                              :: mmodel   !! the order of the gravity model (>=0, <=nmodel)
-    real(wp),dimension(nmodel,0:nmodel),intent(in)  :: cnm      !! C gravity coefficients
-    real(wp),dimension(nmodel,0:nmodel),intent(in)  :: snm      !! S gravity coefficients
+    real(wp),dimension(:,0:),contiguous,intent(in)  :: cnm      !! C gravity coefficients (can be larger than `nmodel`)
+    real(wp),dimension(:,0:),contiguous,intent(in)  :: snm      !! S gravity coefficients (can be larger than `nmodel`)
     real(wp),dimension(3),intent(out)               :: agr      !! gravitational acceleration vector [body-fixed coordinates]
 
     !local variables:
@@ -1378,6 +1380,17 @@
     if (status_ok) write(*,*) 'All tests passed.'
 
     write(*,*) ''
+    write(*,*) '*** lower degree test ***'
+    write(*,*) ''
+
+    call check_lower_degree(g_mueller)
+    call check_lower_degree(g_lear)
+    call check_lower_degree(g_pines)
+    call check_lower_degree(g_normalized_pines)
+    call check_lower_degree(g_kuga_carrara)
+    write(*,*) 'All tests passed.'
+
+    write(*,*) ''
     write(*,*) '*** speed test ***'
     write(*,*) ''
 
@@ -1427,6 +1440,52 @@
         write(*,'(A10,1X,E30.16,1X,F13.6,1X,A)') trim(name), tmp, tstop-tstart, 'sec'
 
     end do
+
+    contains
+
+        subroutine check_lower_degree(model)
+
+        !! a model can be used with a lower degree than it was initialized with.
+        !! the result must be the same as a model initialized with the lower degree.
+
+        class(geopotential_model),intent(inout) :: model
+
+        integer,parameter :: nmodel = 20 !! degree and order of the full model
+        integer,dimension(5),parameter :: degrees = [2,3,8,19,20] !! degrees to test
+        real(wp),dimension(3,2),parameter :: rtest = reshape([&
+             4000.0_wp, -3000.0_wp,  5000.0_wp, &
+            -1000.0_wp,  6500.0_wp,  -800.0_wp],[3,2]) !! test points [km]
+
+        real(wp),dimension(3,2,size(degrees)) :: acc !! results from the full model
+        real(wp),dimension(3) :: a
+        logical :: ok
+        integer :: id,ir
+
+        call model%initialize(gravfile,nmodel,nmodel,ok)
+        if (.not. ok) error stop 'geopotential_module_test failed: initialize'
+        do id = 1, size(degrees)
+            do ir = 1, size(rtest,2)
+                call model%get_acc(rtest(:,ir),degrees(id),degrees(id),acc(:,ir,id))
+            end do
+        end do
+
+        do id = 1, size(degrees)
+            call model%initialize(gravfile,degrees(id),degrees(id),ok)
+            if (.not. ok) error stop 'geopotential_module_test failed: initialize'
+            do ir = 1, size(rtest,2)
+                call model%get_acc(rtest(:,ir),degrees(id),degrees(id),a)
+                if (.not. (norm2(acc(:,ir,id)-a) <= 1.0e-14_wp*norm2(a))) then
+                    write(*,*) 'degree:              ', degrees(id)
+                    write(*,*) 'full model:          ', acc(:,ir,id)
+                    write(*,*) 'lower degree model:  ', a
+                    error stop 'geopotential_module_test failed: lower degree'
+                end if
+            end do
+        end do
+
+        call model%destroy()
+
+        end subroutine check_lower_degree
 
     end subroutine geopotential_module_test
 !*****************************************************************************************

@@ -9,6 +9,7 @@
     module fortran_astrodynamics_toolkit
 
     use analytical_ephemeris_module
+    use astro_partials_module
     use base_class_module
     use bplane_module
     use brent_module
