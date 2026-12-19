@@ -169,7 +169,7 @@
          fdd = c*eta + s*xi
          f = psi - fdd
          psi = psi - f*fd/(fd*fd - half*f*fdd)
-         if (f*f < testsq) exit
+         if (.not. f*f >= testsq) exit ! converged (or NaN)
 
      end do
 
@@ -282,7 +282,7 @@
         term = term*ee2/(d*(d + one))
         x0 = x
         x = x - term
-        if (x==x0) exit
+        if (.not. abs(x-x0)>zero) exit ! converged (or NaN)
 
     end do
 
@@ -316,7 +316,7 @@
         term = term*ee2/(d*(d + one))
         x0 = x
         x = x - term
-        if (x==x0) exit
+        if (.not. abs(x-x0)>zero) exit ! converged (or NaN)
 
     end do
 
@@ -413,7 +413,7 @@
         term = term*tsq
         x0 = x
         x = x - term/twoi1
-        if (x==x0) exit
+        if (.not. abs(x-x0)>zero) exit ! converged (or NaN)
 
      end do
 

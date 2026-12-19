@@ -497,6 +497,13 @@
     integer               :: n         !! halo family: 1, 3
     real(wp)              :: t1        !! tau1 [rad]
     real(wp),dimension(6) :: rv        !! normalized state [wrt barycenter]
+    integer                    :: info   !! status code
+    integer                    :: i      !! counter
+    real(wp)                   :: mu     !! CRTBP parameter
+    real(wp)                   :: period !! halo period [normalized]
+    real(wp),dimension(6)      :: rvdot  !! derivative of `rv`
+    real(wp),dimension(6,6)    :: phi    !! monodromy matrix
+    complex(wp),dimension(6)   :: lambda !! eigenvalues of `phi`
 
     write(*,*) ''
     write(*,*) '----------------'
@@ -517,6 +524,23 @@
     write(*,*) 'halo orbit state:'
     write(*,*) rv
     write(*,*) ''
+
+    ! monodromy matrix:
+    mu = compute_crtpb_parameter(mu1,mu2)
+    call halo_to_rv_diffcorr(libpoint,mu1,mu2,dist,Az,n,t1,rv,info,period)
+    if (info/=1) error stop 'halo_orbit_test failed: halo_to_rv_diffcorr'
+    call compute_halo_monodromy_matrix(mu,rv,period,phi)
+    call compute_monodromy_matrix_eigenvalues(phi,lambda)
+    write(*,*) 'eigenvalues of the monodromy matrix:'
+    do i = 1, 6
+        write(*,*) lambda(i)
+    end do
+    write(*,*) ''
+
+    ! for a periodic orbit, a change along the orbit is the same after one period:
+    call crtbp_derivs(mu,rv,rvdot)
+    if (.not. norm2(matmul(phi,rvdot)-rvdot) <= 1.0e-5_wp*norm2(rvdot)) &
+        error stop 'halo_orbit_test failed: monodromy matrix'
 
     end subroutine halo_orbit_test
 !*******************************************************************************

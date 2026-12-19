@@ -573,7 +573,7 @@
 !
 !  Compute the transformation matrices to convert IJK to RSW.
 
-    subroutine from_ijk_to_rsw_mat(mu,r,v,a,c,cdot)
+    pure subroutine from_ijk_to_rsw_mat(mu,r,v,a,c,cdot)
 
     use vector_module, only: unit, cross, uhat_dot
 
