@@ -837,7 +837,7 @@
             do
                 m = m + 1
                 a = a*0.25_wp
-                if (abs(a)<=one) exit
+                if (abs(a)<=one .or. abs(a)>huge(one)) exit ! (avoid an infinite loop if not finite)
             end do
         end if
 

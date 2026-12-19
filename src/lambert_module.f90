@@ -1,13 +1,14 @@
 !*****************************************************************************************
 !> author: Jacob Williams
 !
-!  This module contains the Izzo and Gooding algorithms for solving Lambert's problem.
+!  This module contains the Izzo, Gooding, and Arora/Russell algorithms for solving
+!  Lambert's problem, and the partial derivatives of the solution.
 
     module lambert_module
 
     use kind_module,      only: wp
     use numbers_module
-    use vector_module,    only: cross, unit, ucross
+    use vector_module,    only: cross, unit, ucross, outer_product
 
     implicit none
 
@@ -33,6 +34,7 @@
     public :: solve_lambert_izzo
     public :: solve_lambert_gooding
     public :: solve_lambert_arorarussell
+    public :: lambert_partials
 
     public :: lambert_test
 
@@ -79,13 +81,15 @@
     real(wp),parameter  :: htol_singlerev   = 1e-5_wp    !! for householder iterations
     real(wp),parameter  :: htol_multirev    = 1e-8_wp    !! for householder iterations
 
+    real(wp),parameter  :: battin = 0.01_wp !! use the battin series if `abs(x-1)` is less than this
+
     !======= Begin Algorithm 1 in [1] =======
 
     r1mag = norm2(r1)
     r2mag = norm2(r2)
 
     !check for valid inputs:
-    if (tof<=zero .or. mu<=zero .or. r1mag==zero .or. r2mag==zero) then
+    if (.not. (all([r1mag,r2mag,mu,tof]>zero) .and. all([r1mag,r2mag,mu,tof]<=huge(one)))) then ! (also if NaN)
         write(*,*) 'Error in solve_lambert_izzo: invalid input'
         status_ok = .false.
         return
@@ -143,7 +147,7 @@
 
         do
 
-            call dtdx(dt,d2t,d3t,x_old,t_min)
+            call dtdx(dt,d2t,d3t,x_old,m_nmax,t_min)
             if (dt /= zero) x_new = x_old - dt*d2t/(d2t * d2t - dt * d3t / two)
             err = abs(x_old-x_new)
             if ( (err<halley_tol) .or. (it>max_halley_iters) ) exit
@@ -214,7 +218,8 @@
 
     gamma = sqrt(mu*s/two)
     rho   = (r1mag-r2mag) / cmag
-    sigma = sqrt(one-rho*rho)
+    sigma = sqrt(r1mag*r2mag)*norm2(r1_hat-r2_hat)/cmag  ! = sqrt(1-rho^2), but accurate for small
+                                                         ! angles (where rho^2 can be > 1 due to rounding)
 
     do i=1,n_solutions
 
@@ -232,6 +237,9 @@
     end do
 
     deallocate(x)
+
+    ! make sure all the solutions are valid (no NaN or Infinity):
+    status_ok = all(abs(v1)<=huge(one)) .and. all(abs(v2)<=huge(one))
 
     contains
 !*****************************************************************************************
@@ -256,7 +264,7 @@
         do it = 1, max_iters
 
             call compute_tof(x,n,tof)
-            call dtdx(dt,d2t,d3t,x,tof)
+            call dtdx(dt,d2t,d3t,x,n,tof)
 
             delta = tof-t
             dt2   = dt*dt
@@ -273,7 +281,7 @@
     !*************************************************************************************
 
     !*************************************************************************************
-        subroutine dtdx(dt,d2t,d3t,x,t)
+        subroutine dtdx(dt,d2t,d3t,x,n,t)
 
         !! Compute 1st-3rd derivatives for the Householder iterations.
 
@@ -283,16 +291,44 @@
         real(wp),intent(out)  :: d2t
         real(wp),intent(out)  :: d3t
         real(wp),intent(in)   :: x
+        integer,intent(in)    :: n
         real(wp),intent(in)   :: t
 
         real(wp) :: umx2,y,y2,y3,y5,umx2_inv
+        real(wp) :: eta,e,de,b,db,f,df,d2f
 
         umx2     = one-x*x
-        umx2_inv = one/umx2
         y        = sqrt(one-lambda2*umx2)    !Ref [1], p. 6
         y2       = y*y
         y3       = y2*y
         y5       = y3*y2
+
+        if (n==0 .and. abs(x-one)<battin) then
+
+            ! the equations below are singular for a parabola (x=1), so
+            ! differentiate the battin series instead (Ref. [1], Eqn. 20).
+
+            if (lambda*x>=zero) then
+                eta = (one-lambda2)/(y + lambda*x)
+            else
+                eta = y - lambda*x
+            end if
+            call battin_series((one - lambda - x*eta)/two,f,df,d2f)
+
+            e   = eta/y
+            de  = -lambda*eta*(y + lambda*x)/y3
+            b   = two*lambda*eta**2*f + eta**4*df/three + two*lambda2
+            db  = -e*(four*lambda2*eta*f + seven/three*lambda*eta**3*df + eta**5*d2f/six)
+            dt  = -e*b
+            d2t = -(de*b + e*db)
+            ! this one is only exact at x=1, but it has
+            ! a very small effect on the householder step:
+            d3t = -(15.0_wp*d2t - six*(one-lambda2)*lambda5*(one-five*lambda2*x*x/y2)/y5)/(nine*x)
+            return
+
+        end if
+
+        umx2_inv = one/umx2
 
         !Ref [1], Eqn. 22:
 
@@ -314,10 +350,9 @@
         integer,intent(in)    :: n
         real(wp),intent(out)  :: tof
 
-        real(wp),parameter :: battin   = 0.01_wp
         real(wp),parameter :: lagrange = 0.2_wp
 
-        real(wp) :: dist,k,e,rho,z,eta,s1,q,y,g,d,l,f,a,alpha,beta
+        real(wp) :: dist,k,e,rho,z,eta,s1,q,y,g,d,l,f,df,d2f,a,alpha,beta
 
         dist = abs(x-one)
 
@@ -358,8 +393,10 @@
 
                 eta = z - lambda*x
                 s1  = (one - lambda - x*eta)/two
-                q   = four_third*hypergeo(s1)
-                tof = (eta*eta*eta*q + four*lambda*eta)/two + n*pi / (rho**three_half)
+                call battin_series(s1,f,df,d2f)
+                q   = four_third*f
+                tof = (eta*eta*eta*q + four*lambda*eta)/two
+                if (n>0) tof = tof + n*pi / (rho**three_half)  ! (rho is zero for a parabola)
 
             else  ! use lancaster tof expresion
 
@@ -380,39 +417,6 @@
         end if
 
         end subroutine compute_tof
-    !*************************************************************************************
-
-    !*************************************************************************************
-        pure function hypergeo(x) result(f)
-
-        !!  Evaluate the Gaussian (or ordinary) hypergeometric function: F(3,1,5/2,x)
-        !!  See Ref. [3], p. 34.
-
-        implicit none
-
-        real(wp)             :: f
-        real(wp),intent(in)  :: x
-
-        real(wp) :: term
-        integer  :: i
-
-        real(wp),parameter :: tol = 1e-11_wp
-        integer,parameter  :: max_iters = 10000
-
-        !initialize:
-        f    = one
-        term = one
-
-        !compute the series until the last term is within convergence tolerance:
-        do i = 0, max_iters
-
-            term = term*(three+i)*(one+i) / (five_half+i)*x / (i+one)
-            f = f + term
-            if (abs(term)<=tol) exit
-
-        end do
-
-        end function hypergeo
     !*************************************************************************************
 
     end subroutine solve_lambert_izzo
@@ -447,7 +451,7 @@
     logical,intent(out)                             :: status_ok  !! true if everything is OK
 
     integer                 :: i,j,k,n,n_solutions
-    real(wp)                :: num_revs,pa,ta,r1mag,r2mag,dr,r1r2
+    real(wp)                :: pa,sin_half,cos_half,r1mag,r2mag,dr,r1r2
     real(wp),dimension(3,2) :: vt1,vt2
     real(wp),dimension(3)   :: r1hat,r2hat,r1xr2,rho,r1xr2_hat,etai,etaf
     real(wp),dimension(2)   :: vri,vti,vrf,vtf
@@ -460,7 +464,7 @@
     r1mag = norm2(r1)
     r2mag = norm2(r2)
 
-    if ( r1mag==0.0_wp .or. r2mag==0.0_wp .or. mu<=0.0_wp .or. tof<=0.0_wp ) then
+    if (.not. (all([r1mag,r2mag,mu,tof]>zero) .and. all([r1mag,r2mag,mu,tof]<=huge(one)))) then ! (also if NaN)
         write(*,*) 'Error in solve_lambert_gooding: invalid input'
         status_ok = .false.
         return
@@ -475,6 +479,9 @@
     r1hat    = r1/r1mag
     r2hat    = r2/r2mag
     r1xr2    = cross(r1,r2)
+    pa       = atan2(norm2(r1xr2),dot_product(r1,r2))   ! angle between the vectors. note: acos is
+                                                        ! not accurate near 0 and pi
+    sin_half = sin(pa/2.0_wp)
     if (all(r1xr2==0.0_wp)) then    !the vectors are parallel,
                                     ! so the transfer plane is undefined
         write(*,*) 'Warning: pi transfer in solve_lambert_gooding'
@@ -482,27 +489,22 @@
     end if
     r1xr2_hat = unit(r1xr2)
 
-    !a trick to make sure argument is between [-1 and 1]:
-    pa = acos(max(-1.0_wp,min(1.0_wp,dot_product(r1hat,r2hat))))
-
     do i=0,multi_revs
 
-        num_revs = real(i,wp)    !number of complete revs for this case
-
-        !transfer angle and normal vector:
-        if (long_way) then ! greater than pi
-            ta    =  num_revs * twopi + (twopi - pa)
-            rho   = -r1xr2_hat
-        else ! less than pi
-            ta    = num_revs * twopi + pa
-            rho   = r1xr2_hat
+        !half of the transfer angle (not including complete revs) and normal vector:
+        if (long_way) then ! transfer angle is 2*pi - pa
+            cos_half = -cos(pa/2.0_wp)
+            rho      = -r1xr2_hat
+        else ! transfer angle is pa
+            cos_half = cos(pa/2.0_wp)
+            rho      = r1xr2_hat
         end if
 
         etai = cross(rho,r1hat)
         etaf = cross(rho,r2hat)
 
         !Gooding routine:
-        call vlamb(mu,r1mag,r2mag,ta,tof,n,vri,vti,vrf,vtf)
+        call vlamb(mu,r1mag,r2mag,i,sin_half,cos_half,tof,n,vri,vti,vrf,vtf)
 
         select case (n)    !number of solutions
 
@@ -558,21 +560,29 @@
         end if
     end do
 
+    ! make sure all the solutions are valid (no NaN or Infinity):
+    status_ok = all(abs(v1)<=huge(one)) .and. all(abs(v2)<=huge(one))
+
     contains
 !*****************************************************************************************
 
     !*************************************************************************************
-        subroutine vlamb(gm,r1,r2,th,tdelt,n,vri,vti,vrf,vtf)
+        subroutine vlamb(gm,r1,r2,m,sin_half,cos_half,tdelt,n,vri,vti,vrf,vtf)
 
         !!  Gooding support routine
         !!  Note: this contains the modification from [2]
+        !!
+        !!  Note: the original routine had the total transfer angle as an input, but
+        !!  the number of revs can't be computed from that if it is near a multiple of 2*pi.
 
         implicit none
 
         real(wp),intent(in) :: gm
         real(wp),intent(in) :: r1
         real(wp),intent(in) :: r2
-        real(wp),intent(in) :: th
+        integer,intent(in)  :: m        !! number of complete revs
+        real(wp),intent(in) :: sin_half !! sin of half the transfer angle (not including complete revs)
+        real(wp),intent(in) :: cos_half !! cos of half the transfer angle (not including complete revs)
         real(wp),intent(in) :: tdelt
         integer,intent(out) :: n
         real(wp),dimension(2),intent(out) :: vri
@@ -580,29 +590,19 @@
         real(wp),dimension(2),intent(out) :: vrf
         real(wp),dimension(2),intent(out) :: vtf
 
-        integer :: m,i
-        real(wp) :: thr2,r1r2th,csq,c,s,gms,qsqfm1,q,rho,sig,t,x1,x2,x,unused,&
+        integer :: i
+        real(wp) :: r1r2th,csq,c,s,gms,qsqfm1,q,rho,sig,t,x1,x2,x,unused,&
                     qzminx,qzplx,zplqx,vt2,vr1,vt1,vr2
-
-        !the following yields m = 0 when th = 2 pi exactly
-        ! neither this nor the original code works for th < 0.0
-        thr2 = th
-        m = 0
-        do while (thr2 > twopi)
-            thr2 = thr2 - twopi
-            m = m + 1
-        end do
-        thr2   = thr2 / 2.0_wp
 
         !note: dr and r1r2 are computed in the calling routine
 
-        r1r2th = 4.0_wp*r1r2*sin(thr2)**2
+        r1r2th = 4.0_wp*r1r2*sin_half**2
         csq    = dr*dr + r1r2th
         c      = sqrt(csq)
         s      = (r1 + r2 + c)/2.0_wp
         gms    = sqrt(gm*s/2.0_wp)
         qsqfm1 = c/s
-        q      = sqrt(r1r2)*cos(thr2)/s
+        q      = sqrt(r1r2)*cos_half/s
 
         if (c/=0.0_wp) then
             rho = dr/c
@@ -726,8 +726,7 @@
                       term = term*fg1sq
                       told = t
                       t = t + term/twoi1
-                      if (t/=told) cycle
-                      exit
+                      if (.not. abs(t-told)>0.0_wp) exit  ! converged (or NaN)
                   end do    !(continue looping for inverse tanh)
                 end if
               end if
@@ -778,8 +777,7 @@
                 if (l1) dt = dt + tqterm*u1i
                 if (l2) d2t = d2t + tqterm*u2i*(p - 1.0_wp)
                 if (l3) d3t = d3t + tqterm*u3i*(p - 1.0_wp)*(p - 2.0_wp)
-                if (i<n .or. t/=told) cycle
-                exit
+                if (i>=n .and. .not. abs(t-told)>0.0_wp) exit  ! converged (or NaN)
             end do
 
             if (l3) d3t = 8.0_wp*x*(1.5_wp*d2t - xsq*d3t)
@@ -1079,8 +1077,10 @@
 
     if (tof <= t_parabolic) then !a hyperbolic trajectory is desired
 
-        tof20  = s * sqrt(one - 20.0_wp * tau)  * (tau + 0.04940968903_wp * (one - 20.0_wp * tau))
-        tof100 = s * sqrt(one - 100.0_wp * tau) * (tau + 0.00999209404_wp * (one - 100.0_wp * tau))
+        if (d <= zero) then ! these are only used for the long way (where tau<=0)
+            tof20  = s * sqrt(one - 20.0_wp * tau)  * (tau + 0.04940968903_wp * (one - 20.0_wp * tau))
+            tof100 = s * sqrt(one - 100.0_wp * tau) * (tau + 0.00999209404_wp * (one - 100.0_wp * tau))
+        end if
         if (d > zero) then
             k_n    = sq2
             k_m    = one / tau
@@ -2105,6 +2105,285 @@
     !*****************************************************************************************
 
     end subroutine solve_lambert_arorarussell
+!*****************************************************************************************
+
+!*****************************************************************************************
+!>
+!  Partial derivatives of a solution to Lambert's problem. These are the partials of the
+!  terminal velocities \( \mathbf{v}_1 \) and \( \mathbf{v}_2 \) with respect to the
+!  terminal positions \( \mathbf{r}_1 \) and \( \mathbf{r}_2 \), the time of flight
+!  \( \Delta t \), and the gravity parameter \( \mu \).
+!
+!  This can be used for any solution (short or long way, and any number of revs), from any
+!  of the methods: [[solve_lambert_izzo]], [[solve_lambert_gooding]], or
+!  [[solve_lambert_arorarussell]].
+!
+!### Method
+!
+!  The variables from the Izzo method are used, where the time equation is
+!  \( T = T(x,\lambda) \). \( x \) is computed from the velocities (so it is not necessary
+!  to solve Lambert's problem again), and its partials are from the implicit function theorem:
+!  $$ dx = \left( dT - \frac{\partial T}{\partial \lambda} d\lambda \right) /
+!          \frac{\partial T}{\partial x} $$
+!  where
+!  $$ \frac{\partial T}{\partial \lambda} = -\frac{2 \lambda^2}{y} $$
+!  The partials of the radial and transverse velocity components with respect to
+!  \( ( r_1, r_2, \theta, \Delta t, \mu ) \) are then from the chain rule
+!  (\( \theta \) is the transfer angle). The out-of-plane partials are due to the
+!  rotation of the transfer plane.
+!
+!### Moving endpoints
+!
+!  If `r1` and `r2` are the positions of two bodies (with velocities `vb1` and `vb2`)
+!  at the departure time `t1` and the arrival time `t2`, then the total derivatives
+!  of `[v1,v2]` with respect to the times are:
+!
+!```fortran
+!  dvdt1 = matmul(dvdr(:,1:3),vb1) - dvdt
+!  dvdt2 = matmul(dvdr(:,4:6),vb2) + dvdt
+!```
+!
+!### Singularities
+!
+!  The partials do not exist if:
+!
+!  * the transfer angle is a multiple of \( \pi \) (the transfer plane is undefined,
+!    so the out-of-plane partials are infinite).
+!  * the time of flight is the minimum for a multi-rev transfer (where the two
+!    solutions merge).
+!
+!  Near these cases the partials can be very large, and lose precision.
+!
+!### References
+!  1. D. Izzo, [Revisiting Lambert's Problem](http://arxiv-web3.library.cornell.edu/abs/1403.2705)
+!     [v2] Tue, 24 Jun 2014 13:08:37 GMT (606kb,D)
+!
+!### See also
+!  * R. P. Russell, "Complete Lambert Solver Including Second-Order Sensitivities",
+!    Journal of Guidance, Control, and Dynamics, Vol. 45, No. 2, 2022, p. 196-212.
+
+    subroutine lambert_partials(r1,r2,tof,mu,v1,v2,dvdr,status_ok,dvdt,dvdmu)
+
+    implicit none
+
+    real(wp),dimension(3),intent(in)           :: r1         !! first cartesian position [km]
+    real(wp),dimension(3),intent(in)           :: r2         !! second cartesian position [km]
+    real(wp),intent(in)                        :: tof        !! time of flight [sec]
+    real(wp),intent(in)                        :: mu         !! gravity parameter [km^3/s^2]
+    real(wp),dimension(3),intent(in)           :: v1         !! velocity at `r1` (from the Lambert solution) [km/s]
+    real(wp),dimension(3),intent(in)           :: v2         !! velocity at `r2` (from the Lambert solution) [km/s]
+    real(wp),dimension(6,6),intent(out)        :: dvdr       !! partials of `[v1,v2]` with respect to `[r1,r2]` [1/s]
+    logical,intent(out)                        :: status_ok  !! false if the inputs are not valid or the partials
+                                                             !! are singular (the outputs are then set to zero)
+    real(wp),dimension(6),intent(out),optional :: dvdt       !! partials of `[v1,v2]` with respect to `tof` [km/s^2]
+    real(wp),dimension(6),intent(out),optional :: dvdmu      !! partials of `[v1,v2]` with respect to `mu` [1/(km^2 s)]
+
+    real(wp),parameter :: sin_tol = 10.0_wp*epsilon(one) !! tolerance on `sin(theta)` for the singularity
+
+    real(wp),dimension(3) :: r1_hat,r2_hat,h_hat,t1_hat,t2_hat,r1xr2
+    real(wp) :: r1mag,r2mag,cmag,s,theta,sin_theta,cos_theta,sin_half,sqrt_r1r2
+    real(wp) :: lambda,t,x,y,dtdx,gamma,rho,sigma,w,z,p,q,vr1,vt1,vr2,vt2
+
+    ! the partials of these variables are with respect to: [r1mag,r2mag,theta,tof,mu]
+    real(wp),dimension(5),parameter :: dr1 = [one,zero,zero,zero,zero]
+    real(wp),dimension(5),parameter :: dr2 = [zero,one,zero,zero,zero]
+    real(wp),dimension(5) :: dc,ds,dlambda,dt,dx,dgamma,drho,dsigma,dz,dp,dq
+    real(wp),dimension(5) :: dvr1,dvt1,dvr2,dvt2
+
+    dvdr = zero
+    if (present(dvdt))  dvdt  = zero
+    if (present(dvdmu)) dvdmu = zero
+    status_ok = .false.
+
+    r1mag = norm2(r1)
+    r2mag = norm2(r2)
+    cmag  = norm2(r2-r1)
+    if (tof<=zero .or. mu<=zero .or. r1mag==zero .or. r2mag==zero .or. cmag==zero) return
+
+    ! transfer geometry (the motion is always in the direction of increasing theta):
+    r1_hat    = r1/r1mag
+    r2_hat    = r2/r2mag
+    r1xr2     = cross(r1_hat,r2_hat)
+    sin_theta = norm2(r1xr2)
+    if (.not. sin_theta>sin_tol) return  ! singular
+    h_hat     = r1xr2/sin_theta
+    if (dot_product(h_hat,cross(r1,v1)+cross(r2,v2))<zero) then ! long way
+        h_hat     = -h_hat
+        sin_theta = -sin_theta
+    end if
+    cos_theta = dot_product(r1_hat,r2_hat)
+    theta     = atan2(sin_theta,cos_theta)
+    if (theta<zero) theta = theta + twopi
+    t1_hat    = cross(h_hat,r1_hat)
+    t2_hat    = cross(h_hat,r2_hat)
+
+    sin_half  = sin(theta/two)
+    sqrt_r1r2 = sqrt(r1mag)*sqrt(r2mag)
+    s         = (r1mag + r2mag + cmag)/two
+    lambda    = sqrt_r1r2*cos(theta/two)/s
+    t         = sqrt(two*mu/s)/s*tof
+    gamma     = sqrt(mu*s/two)
+    rho       = (r1mag-r2mag)/cmag
+    sigma     = two*sqrt_r1r2*sin_half/cmag
+
+    ! get x from the velocities:
+    w = (dot_product(r2,v2) - dot_product(r1,v1))/(two*gamma)  ! = x - lambda*y
+    z = dot_product(h_hat,cross(r1,v1))/(gamma*sigma)          ! = y + lambda*x
+    x = (w + lambda*z)/(one+lambda**2)
+    y = sqrt(cmag/s + (lambda*x)**2)                           ! note: 1-lambda^2 = c/s
+
+    p = lambda*y - x
+    q = lambda*y + x
+    if (lambda*x>=zero) then
+        z = y + lambda*x
+    else
+        z = cmag/s/(y - lambda*x)   ! equivalent, without the loss of precision
+    end if
+
+    dtdx = compute_dtdx()
+    if (.not. abs(dtdx)>zero) return   ! singular
+
+    ! partials of the geometry:
+    dc      = ((r1mag-r2mag*cos_theta)*dr1 + (r2mag-r1mag*cos_theta)*dr2 + &
+               [zero,zero,r1mag*r2mag*sin_theta,zero,zero])/cmag
+    ds      = (dr1 + dr2 + dc)/two
+    dlambda = lambda*((dr1/r1mag + dr2/r2mag)/two - ds/s) + &
+              [zero,zero,-sqrt_r1r2*sin_half/(two*s),zero,zero]
+    dt      = t*([zero,zero,zero,one/tof,one/(two*mu)] - three_half*ds/s)
+    dgamma  = gamma*([zero,zero,zero,zero,one/mu] + ds/s)/two
+    drho    = (dr1 - dr2 - rho*dc)/cmag
+    dsigma  = sigma*((dr1/r1mag + dr2/r2mag)/two - dc/cmag) + &
+              [zero,zero,sqrt_r1r2*cos(theta/two)/cmag,zero,zero]
+
+    ! partials of x:
+    dx = (dt + two*lambda**2/y*dlambda)/dtdx
+
+    dz = lambda*z/y*dx + (x*z - lambda)/y*dlambda
+    dq = lambda**3*x/y*dx + (two*y**2 - one)/y*dlambda
+    dp = dq - dx
+    dq = dq + dx
+
+    ! radial and transverse velocity components:
+    vr1 =  gamma*(p - rho*q)/r1mag
+    vr2 = -gamma*(p + rho*q)/r2mag
+    vt1 =  gamma*sigma*z/r1mag
+    vt2 =  gamma*sigma*z/r2mag
+
+    dvr1 = (dgamma*(p - rho*q) + gamma*(dp - drho*q - rho*dq) - vr1*dr1)/r1mag
+    dvr2 = (-dgamma*(p + rho*q) - gamma*(dp + drho*q + rho*dq) - vr2*dr2)/r2mag
+    dvt1 = (dgamma*sigma*z + gamma*(dsigma*z + sigma*dz) - vt1*dr1)/r1mag
+    dvt2 = (dgamma*sigma*z + gamma*(dsigma*z + sigma*dz) - vt2*dr2)/r2mag
+
+    ! velocity vector partials:
+    dvdr(1:3,1:3) = outer_product(r1_hat, dvr1(1)*r1_hat - (dvr1(3) + vt1)/r1mag*t1_hat) + &
+                    outer_product(t1_hat, dvt1(1)*r1_hat - (dvt1(3) - vr1)/r1mag*t1_hat) + &
+                    (vr1 - vt1*cos_theta/sin_theta)/r1mag * outer_product(h_hat,h_hat)
+    dvdr(1:3,4:6) = outer_product(r1_hat, dvr1(2)*r2_hat + dvr1(3)/r2mag*t2_hat) + &
+                    outer_product(t1_hat, dvt1(2)*r2_hat + dvt1(3)/r2mag*t2_hat) + &
+                    vt1/(sin_theta*r2mag) * outer_product(h_hat,h_hat)
+    dvdr(4:6,1:3) = outer_product(r2_hat, dvr2(1)*r1_hat - dvr2(3)/r1mag*t1_hat) + &
+                    outer_product(t2_hat, dvt2(1)*r1_hat - dvt2(3)/r1mag*t1_hat) - &
+                    vt2/(sin_theta*r1mag) * outer_product(h_hat,h_hat)
+    dvdr(4:6,4:6) = outer_product(r2_hat, dvr2(2)*r2_hat + (dvr2(3) - vt2)/r2mag*t2_hat) + &
+                    outer_product(t2_hat, dvt2(2)*r2_hat + (dvt2(3) + vr2)/r2mag*t2_hat) + &
+                    (vr2 + vt2*cos_theta/sin_theta)/r2mag * outer_product(h_hat,h_hat)
+
+    if (present(dvdt)) then
+        dvdt(1:3) = dvr1(4)*r1_hat + dvt1(4)*t1_hat
+        dvdt(4:6) = dvr2(4)*r2_hat + dvt2(4)*t2_hat
+    end if
+
+    if (present(dvdmu)) then
+        dvdmu(1:3) = dvr1(5)*r1_hat + dvt1(5)*t1_hat
+        dvdmu(4:6) = dvr2(5)*r2_hat + dvt2(5)*t2_hat
+    end if
+
+    status_ok = .true.
+
+    contains
+!*****************************************************************************************
+
+    !*************************************************************************************
+        pure function compute_dtdx() result(dtdx)
+
+        !! Compute \( \partial T / \partial x \).
+
+        implicit none
+
+        real(wp) :: dtdx
+
+        real(wp),parameter :: s1_max    = 0.3_wp       !! use the series if `abs(s1)` is less than this
+
+        real(wp) :: u,eta,s1,f,df,d2f,n_revs
+
+        u   = (one-x)*(one+x)
+        eta = cmag/s/z             ! = y - lambda*x
+        s1  = (one - lambda - x*eta)/two
+
+        if (abs(s1)<s1_max) then
+            n_revs = zero
+            if (u>zero) n_revs = anint((t*u*sqrt(u) - p*sqrt(u) - &
+                                        acos(max(-one,min(one,x*y+lambda*u))))/pi)
+            if (n_revs<=zero) then
+                ! Derivative of the Battin series from Ref. [1], Eqn. 20
+                ! (0 revs only). This is not singular for a parabola (x=1).
+                call battin_series(s1,f,df,d2f)
+                dtdx = -eta/y*(two*lambda*eta**2*f + eta**4*df/three + two*lambda**2)
+                return
+            end if
+        end if
+
+        ! Ref. [1], Eqn. 22:
+        dtdx = (three*t*x - two + two*lambda**3*x/y)/u
+
+        end function compute_dtdx
+    !*************************************************************************************
+
+    end subroutine lambert_partials
+!*****************************************************************************************
+
+!*****************************************************************************************
+!>
+!  The Gaussian (or ordinary) hypergeometric function \( F(3,1,5/2,x) \),
+!  and its first two derivatives. This is used for the time of flight of
+!  near-parabolic transfers. The series is only used for small values of `x`.
+!
+!### Reference
+!  * R. A. Battin, "An Introduction to the Mathematics and Methods of
+!    Astrodynamics (Revised Edition)", AIAA Education Series, 1999. p. 34.
+
+    pure subroutine battin_series(x,f,df,d2f)
+
+    implicit none
+
+    real(wp),intent(in)  :: x
+    real(wp),intent(out) :: f    !! function value
+    real(wp),intent(out) :: df   !! first derivative
+    real(wp),intent(out) :: d2f  !! second derivative
+
+    integer,parameter :: max_iters = 1000  !! max number of terms in the series
+
+    real(wp) :: c,t0,t1,t2
+    integer  :: i
+
+    f   = one
+    df  = zero
+    d2f = zero
+    t0  = one   ! a(i)*x**i  (where a(i) is the series coefficient)
+    t1  = zero  ! a(i)*x**(i-1)
+
+    do i = 1, max_iters
+        c   = (two+i)/(three_half+i)   ! a(i)/a(i-1)
+        t2  = c*t1                     ! a(i)*x**(i-2)
+        t1  = c*t0
+        t0  = t1*x
+        f   = f   + t0
+        df  = df  + i*t1
+        d2f = d2f + i*(i-1)*t2
+        if (i>2 .and. i*i*abs(t2)<=epsilon(one)) exit
+    end do
+
+    end subroutine battin_series
 !*****************************************************************************************
 
 !*****************************************************************************************
