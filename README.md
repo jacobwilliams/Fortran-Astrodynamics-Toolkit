@@ -1,4 +1,4 @@
-![Fortran Astrodynamics Toolkit](media/logo.png)
+![Fortran Astrodynamics Toolkit](media/logo_icon.svg)
 ============
 
 [![GitHub release](https://img.shields.io/github/release/jacobwilliams/Fortran-Astrodynamics-Toolkit.svg?style=plastic)](https://github.com/jacobwilliams/Fortran-Astrodynamics-Toolkit/releases/latest)
@@ -6,11 +6,9 @@
 [![codecov](https://codecov.io/gh/jacobwilliams/Fortran-Astrodynamics-Toolkit/branch/master/graph/badge.svg?token=BHtd51oUTE)](https://codecov.io/gh/jacobwilliams/Fortran-Astrodynamics-Toolkit)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.4047137.svg)](https://doi.org/10.5281/zenodo.4047137)
 
-![Image](https://raw.githubusercontent.com/jacobwilliams/Fortran-Astrodynamics-Toolkit/master/test/pork_chop.png)
-
 ## Overview
 
-The goal of the Fortran Astrodynamics Toolkit is to produce a comprehensive library, written in modern Fortran (Fortran 2008+), of all the standard orbital mechanics algorithms.  This is a work in progress.  Currently-implemented and proposed capabilities include:
+The goal of the **Fortran Astrodynamics Toolkit** is to produce a comprehensive library, written in modern Fortran (Fortran 2008+), of all the standard orbital mechanics algorithms.  This is a work in progress.  Currently-implemented and proposed capabilities include:
 
  * Lambert solvers
    - [x] Gooding
@@ -61,6 +59,7 @@ The Fortran Astrodynamics Toolkit can be used in conjunction with other Fortran 
 
 ## Examples
 
+![Image](https://raw.githubusercontent.com/jacobwilliams/Fortran-Astrodynamics-Toolkit/master/test/pork_chop.png)
 <a href="https://github.com/jacobwilliams/Fortran-Astrodynamics-Toolkit/blob/master/test/crtbp_test.f90"><img src="https://raw.githubusercontent.com/jacobwilliams/Fortran-Astrodynamics-Toolkit/master/test/crtbp_test.png" align="center" height="300"></a>
 <a href="https://github.com/jacobwilliams/Fortran-Astrodynamics-Toolkit/blob/master/test/gravity_test.f90"><img src="https://raw.githubusercontent.com/jacobwilliams/Fortran-Astrodynamics-Toolkit/master/test/trajectory.png" align="center" height="400"></a>
 <a href="https://github.com/jacobwilliams/Fortran-Astrodynamics-Toolkit/blob/master/test/dro_test.f90"><img src="https://raw.githubusercontent.com/jacobwilliams/Fortran-Astrodynamics-Toolkit/master/test/dros.png" align="center" height="400"></a>
