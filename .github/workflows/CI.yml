@@ -1,90 +1,100 @@
 name: CI
-on: [push]
-jobs:
 
-  Build:
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+# All the tools (gfortran, fpm, gcovr, ford, ...) come from pixi: see pixi.toml
+jobs:
+  test:
+    name: test / ${{ matrix.os }}
     runs-on: ${{ matrix.os }}
-    permissions:
-      contents: write
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest]
-        gcc_v: [10] # Version of GFortran we want to use.
-        python-version: [3.9]
-    env:
-      FC: gfortran-${{ matrix.gcc_v }}
-      GCC_V: ${{ matrix.gcc_v }}
-
+        include:
+          - { os: ubuntu-latest, coverage: true }
+          - { os: macos-latest }
     steps:
-    - name: Checkout code
-      uses: actions/checkout@v3
-      with:
-        submodules: recursive
+      - uses: actions/checkout@v7
 
-    - name: Install Python
-      uses: actions/setup-python@v4 # Use pip to install latest CMake, & FORD/Jin2For, etc.
-      with:
-        python-version: ${{ matrix.python-version }}
+      - uses: prefix-dev/setup-pixi@v0.11.4
+        with:
+          pixi-version: v0.80.0
+          environments: default${{ matrix.coverage && ' coverage' || '' }}
+          locked: true
+          cache: true
 
-    - name: Setup Graphviz
-      uses: ts-graphviz/setup-graphviz@v1
+      # The ephemeris and gravity files never change, so only get them if the script does.
+      - name: Cache third-party data
+        id: data
+        uses: actions/cache@v6
+        with:
+          path: |
+            eph
+            grav
+          key: third-party-data-${{ runner.os }}-${{ hashFiles('get_third_party.sh') }}
 
-    - name: Setup Fortran Package Manager
-      uses: fortran-lang/setup-fpm@v7
-      with:
-        github-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Get third-party data
+        if: steps.data.outputs.cache-hit != 'true'
+        run: pixi run data
 
-    - name: Install Python dependencies
-      if: contains( matrix.os, 'ubuntu')
-      run: |
-        python -m pip install --upgrade pip
-        pip install numpy matplotlib ford
-        if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
+      # Debug build, instrumented; only src/ is reported.
+      - name: Test (debug, coverage)
+        if: matrix.coverage
+        run: pixi run -e coverage coverage-test
 
-    - name: Install GFortran Linux
-      if: contains( matrix.os, 'ubuntu')
-      run: |
-        sudo apt-get install lcov
-        sudo add-apt-repository ppa:ubuntu-toolchain-r/test
-        sudo apt-get update
-        sudo apt-get install -y gcc-${{ matrix.gcc_v }} gfortran-${{ matrix.gcc_v }}
-        sudo update-alternatives \
-           --install /usr/bin/gcc gcc /usr/bin/gcc-${{ matrix.gcc_v }} 100 \
-           --slave /usr/bin/gfortran gfortran /usr/bin/gfortran-${{ matrix.gcc_v }} \
-           --slave /usr/bin/gcov gcov /usr/bin/gcov-${{ matrix.gcc_v }}
+      - name: Coverage report
+        if: matrix.coverage
+        run: pixi run -e coverage coverage-report
 
-    - name: Get third party data
-      run: ./get_third_party.sh
+      - name: Upload coverage to Codecov
+        if: matrix.coverage
+        uses: codecov/codecov-action@v7.1.1
+        with:
+          files: build/coverage.xml
+          disable_search: true
+          token: ${{ secrets.CODECOV_TOKEN }}
+          fail_ci_if_error: false
 
-    # - name: Compile
-    #   run: fpm build --profile release
+      # run even if the debug tests failed
+      - name: Test (release)
+        if: ${{ !cancelled() }}
+        run: pixi run test
 
-    - name: Run tests
-      run: fpm test --profile debug --flag -coverage
+  docs:
+    name: API reference (FORD)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write   # push to gh-pages
+    steps:
+      - uses: actions/checkout@v7
 
-    # - name: Create coverage report
-    #   run: |
-    #     mkdir -p ${{ env.COV_DIR }}
-    #     mv ./build/gfortran_*/*/* ${{ env.COV_DIR }}
-    #     lcov --capture --initial --base-directory . --directory ${{ env.COV_DIR }} --output-file ${{ env.COV_DIR }}/coverage.base
-    #     lcov --capture           --base-directory . --directory ${{ env.COV_DIR }} --output-file ${{ env.COV_DIR }}/coverage.capture
-    #     lcov --add-tracefile ${{ env.COV_DIR }}/coverage.base --add-tracefile ${{ env.COV_DIR }}/coverage.capture --output-file ${{ env.COV_DIR }}/coverage.info
-    #   env:
-    #     COV_DIR: build/coverage
+      - uses: prefix-dev/setup-pixi@v0.11.4
+        with:
+          pixi-version: v0.80.0
+          environments: docs
+          locked: true
+          cache: true
 
-    # - name: Upload coverage report
-    #   uses: codecov/codecov-action@v3
-    #   with:
-    #     files: build/coverage/coverage.info
+      - name: Build
+        run: pixi run -e docs docs
 
-    - name: Build documentation
-      run: ford ./ford.md --externalize
-
-    - name: Deploy Documentation
-      if: github.ref == 'refs/heads/master'
-      uses: JamesIves/github-pages-deploy-action@v4.7.3
-      with:
-        branch: gh-pages # The branch the action should deploy to.
-        folder: doc  # The folder the action should deploy.
-        single-commit: true
+      - name: Deploy to GitHub Pages
+        if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+        uses: JamesIves/github-pages-deploy-action@v4.9.0
+        with:
+          branch: gh-pages
+          folder: doc
+          single-commit: true
