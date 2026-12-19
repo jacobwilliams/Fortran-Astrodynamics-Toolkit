@@ -28,7 +28,7 @@ The goal of the Fortran Astrodynamics Toolkit is to produce a comprehensive libr
    - [ ] point mass gravity field
    - [x] geopotential gravity
    - [x] solar radiation pressure
-   - [ ] atmospheric drag
+   - [x] atmospheric drag
    - [ ] relativistic effects
  * Reference frames
    - [x] IAU_EARTH
@@ -48,6 +48,16 @@ The goal of the Fortran Astrodynamics Toolkit is to produce a comprehensive libr
    - [x] solar eclipsing
    - [ ] targeting and optimization
    - [ ] spacecraft engine models
+
+## Other Libraries
+
+The Fortran Astrodynamics Toolkit can be used in conjunction with other Fortran libraries for astrodynamics and space mission analysis. Examples include:
+
+* [rklib](https://github.com/jacobwilliams/rklib): A library for Runge-Kutta ODE solvers in Fortran.
+* [ddeabm](https://github.com/jacobwilliams/ddeabm): Adams-Bashforth algorithm.
+* [brouwer-elements](https://github.com/jacobwilliams/brouwer-elements): Brouwer-Lyddane mean orbital elements.
+* [vkframes](https://github.com/jacobwilliams/vkframes): Advanced 3D trajectory simulation with VulkanSceneGraph.
+* [pepper](https://github.com/jacobwilliams/pepper): Planetary Ephemerides, Positions, Pointing, Events & Rotations. A modern Fortran reimagining of SPICELIB.
 
 ## Examples
 

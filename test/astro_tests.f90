@@ -44,6 +44,7 @@ program astro_tests
     call test_time()
     call test_obliquity()
     call test_drag()
+    call test_exponential_atmosphere()
     call test_third_body()
     call test_gravity_j2_j3_j4()
     call test_geopotential_high_degree()
@@ -213,6 +214,65 @@ program astro_tests
                                          [-0.6_wp,0.0_wp,0.8_wp],1.0e-22_wp)
 
     end subroutine test_drag
+!*****************************************************************************************
+
+!*****************************************************************************************
+!>
+!  Tests for [[exponential_atmosphere]], using values for the Earth.
+!
+!### Reference
+!  * D.A. Vallado, "Fundamentals of Astrodynamics and Applications", Table 8-4.
+
+    subroutine test_exponential_atmosphere()
+
+    real(wp),parameter :: kg_m3 = 1.0e9_wp !! kg/m^3 to kg/km^3
+    integer,parameter  :: n = 4            !! number of test cases
+
+    ! base altitude, density, and scale height of some of the layers in the table:
+    real(wp),dimension(n),parameter :: h0   = [0.0_wp,    200.0_wp,     400.0_wp,     450.0_wp]     !! km
+    real(wp),dimension(n),parameter :: rho0 = [1.225_wp,  2.789e-10_wp, 3.725e-12_wp, 1.585e-12_wp] !! kg/m^3
+    real(wp),dimension(n),parameter :: hs   = [7.249_wp,  37.105_wp,    58.515_wp,    60.828_wp]    !! km
+    ! and the base of the layer above each one:
+    real(wp),dimension(n),parameter :: h1   = [25.0_wp,   250.0_wp,     450.0_wp,     500.0_wp]     !! km
+    real(wp),dimension(n),parameter :: rho1 = [3.899e-2_wp,7.248e-11_wp,1.585e-12_wp, 6.967e-13_wp] !! kg/m^3
+
+    real(wp),parameter :: dh = 1.0e-3_wp !! finite difference step [km]
+
+    real(wp),dimension(n) :: rho,drho_dh,rho_p,rho_m
+    real(wp),dimension(3) :: r,v,acc
+    real(wp) :: accmag,rho_sc
+
+    ! at the reference altitude, and one scale height above and below it:
+    call exponential_atmosphere(h0,rho0*kg_m3,h0,hs,rho)
+    call compare('exponential_atmosphere: h0',rho/(rho0*kg_m3),spread(1.0_wp,1,n),1.0e-15_wp)
+    call exponential_atmosphere(h0+hs,rho0*kg_m3,h0,hs,rho)
+    call compare('exponential_atmosphere: h0+H',rho/(rho0*kg_m3),spread(exp(-1.0_wp),1,n),1.0e-14_wp)
+    call exponential_atmosphere(h0-hs,rho0*kg_m3,h0,hs,rho)
+    call compare('exponential_atmosphere: h0-H',rho/(rho0*kg_m3),spread(exp(1.0_wp),1,n),1.0e-14_wp)
+
+    ! each layer must give the density in the table at the base of the next one:
+    call exponential_atmosphere(h1,rho0*kg_m3,h0,hs,rho,drho_dh)
+    call compare('exponential_atmosphere: earth',rho/(rho1*kg_m3),spread(1.0_wp,1,n),2.0e-3_wp)
+
+    ! compare the partial to a central difference, and check
+    ! that the density is the same without it:
+    call exponential_atmosphere(h1+dh,rho0*kg_m3,h0,hs,rho_p)
+    call exponential_atmosphere(h1-dh,rho0*kg_m3,h0,hs,rho_m)
+    call compare('exponential_atmosphere: drho_dh',drho_dh*2.0_wp*dh/(rho_p-rho_m),spread(1.0_wp,1,n),1.0e-7_wp)
+    call exponential_atmosphere(h1,rho0*kg_m3,h0,hs,rho_p)
+    call compare('exponential_atmosphere: without partial',rho_p/rho,spread(1.0_wp,1,n),1.0e-15_wp)
+
+    ! drag for a 1000 kg, 10 m^2 spacecraft in a 400 km circular orbit
+    ! (neglecting the rotation of the atmosphere). It is about 2.4e-6 m/s^2:
+    r = [6778.137_wp,0.0_wp,0.0_wp]
+    v = [0.0_wp,sqrt(mu_earth/norm2(r)),0.0_wp]
+    call exponential_atmosphere(norm2(r)-6378.137_wp,rho0(3)*kg_m3,h0(3),hs(3),rho_sc)
+    call drag_acceleration(v,2.2_wp,10.0e-6_wp,1000.0_wp,rho_sc,acc)
+    accmag = norm2(acc)*1000.0_wp ! m/s^2
+    call compare('earth drag',[accmag/2.41e-6_wp],[1.0_wp],1.0e-2_wp)
+    call check(acc(2)<0.0_wp,'earth drag: direction')
+
+    end subroutine test_exponential_atmosphere
 !*****************************************************************************************
 
 !*****************************************************************************************
