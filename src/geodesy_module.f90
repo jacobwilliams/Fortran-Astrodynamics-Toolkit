@@ -1351,7 +1351,8 @@ end subroutine CartesianIntoGeodeticII
     ! outputs:
     phi = atan(zo*omee2/(one-ex2)/sqrt(omee2**2*xo**2+yo**2))
     lambda = atan2(yo, omee2*xo)
-    h = sign(one,z-zo)*sign(one,zo)*sqrt((x-xo)**2+(y-yo)**2+(z-zo)**2)
+    ! the sign is from the direction of the surface normal, which also works when z=0:
+    h = sign(one,(x-xo)*xo*E+(y-yo)*yo*F+(z-zo)*zo*G)*sqrt((x-xo)**2+(y-yo)**2+(z-zo)**2)
 
     contains
 

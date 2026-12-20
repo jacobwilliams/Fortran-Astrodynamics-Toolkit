@@ -22,6 +22,8 @@ program geodetic_test
     real(wp),parameter :: tol = 1.0e-15_wp !! tolerance
     real(wp),parameter :: test_tol = 1.0e-6_wp !! tolerance for a failed test
     real(wp),parameter :: recon_tol = 1.0e-4_wp !! tolerance for cartesian reconstruction (m)
+    real(wp),dimension(*),parameter :: h_equator = [4.0e5_wp, 0.0_wp, -1.0e6_wp, -3.0e6_wp, &
+                                                    -5.0e6_wp, -6.3e6_wp, -6.35e6_wp] !! altitudes for the equatorial plane tests (m)
 
     real(wp) :: h, tmp, phi, lambda, phi_, lambda_, h_
     real(wp) :: phi_error, lambda_error, h_error
@@ -30,7 +32,7 @@ program geodetic_test
     real(wp),dimension(3) :: r !! cartesian position vector
     real(wp),dimension(3) :: r2 !! cartesian position vector from the computed geodetic coordinates
     real(wp) :: h_min !! lower bound on altitude for the round-trip tests
-    integer :: ih, ilat, ilon !! counters
+    integer :: ih, ilat, ilon, iz !! counters
     integer :: isize !! size if `iseed`
     integer,dimension(:),allocatable :: iseed !! for random number generator
     integer :: icase, imethod
@@ -196,8 +198,8 @@ program geodetic_test
         case(4); method = 'CartesianIntoGeodeticII'
         end select
         tmp = zero
-        call check_deep_interior(icase, [19525.515788707926_wp, 9363.124803847831_wp, 3393.8605193824314_wp], &
-                                 -6356751.751340983_wp, tmp)
+        call check_reconstruction(icase, [19525.515788707926_wp, 9363.124803847831_wp, 3393.8605193824314_wp], &
+                                  -6356751.751340983_wp, tmp)
         do ih = 1, 3
             select case (ih)
             case(1); h = -6356751.0_wp
@@ -207,11 +209,33 @@ program geodetic_test
             do ilat = -80, 80, 20
                 do ilon = -170, 170, 20
                     call geodetic_to_cartesian_triaxial(ax, ay, b, ilat*deg2rad, ilon*deg2rad, h, r)
-                    call check_deep_interior(icase, r, h, tmp)
+                    call check_reconstruction(icase, r, h, tmp)
                 end do
             end do
         end do
         write(*,'(A40,1X,E30.16,1X,A)') method//' : Deep interior', tmp, 'm (max reconstruction error)'
+    end do
+
+    ! Points on the equatorial plane (z=0), and just off of it, inside and outside the body.
+    ! (the points on the x and y axes are special cases, and are tested above)
+    do icase = 1, 4
+        select case (icase)
+        case(1); method = 'Panou'
+        case(2); method = 'Bektas'
+        case(3); method = 'CartesianIntoGeodeticI'
+        case(4); method = 'CartesianIntoGeodeticII'
+        end select
+        tmp = zero
+        do ih = 1, size(h_equator)
+            do ilon = -170, 170, 20
+                do iz = -1, 1
+                    call geodetic_to_cartesian_triaxial(ax, ay, b, zero, ilon*deg2rad, h_equator(ih), r)
+                    r(3) = iz * 1.0e-9_wp
+                    call check_reconstruction(icase, r, h_equator(ih), tmp)
+                end do
+            end do
+        end do
+        write(*,'(A40,1X,E30.16,1X,A)') method//' : Equator', tmp, 'm (max reconstruction error)'
     end do
 
     write(*,*) ''
@@ -570,8 +594,8 @@ program geodetic_test
 
     contains
 
-    subroutine check_deep_interior(icase, r, h, max_err)
-        !! Check a point where the geodetic coordinates are not unique.
+    subroutine check_reconstruction(icase, r, h, max_err)
+        !! Check a point where the geodetic coordinates may not be unique.
         !! The result must reproduce the cartesian point. It must also be at least as
         !! close to the surface as the known solution, since the routines return the
         !! nearest point on the ellipsoid (except for Bektas, which does not always do this).
@@ -598,7 +622,7 @@ program geodetic_test
         if (icase/=2) ok = ok .and. abs(h_) <= abs(h) + recon_tol
         if (.not. ok) then
             write(*,*) ''
-            write(*,*) 'error for '//method//', deep interior point'
+            write(*,*) 'error for '//method//', cartesian reconstruction'
             write(*,*) 'r      = ', r
             write(*,*) 'r_     = ', r_
             write(*,*) 'h      = ', h, h_
@@ -609,7 +633,7 @@ program geodetic_test
         end if
         max_err = max(max_err, e)
 
-    end subroutine check_deep_interior
+    end subroutine check_reconstruction
 
     pure real(wp) function rel_error(r1,r2,angle) result(e)
         !! compute the relative error
