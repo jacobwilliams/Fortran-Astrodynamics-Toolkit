@@ -344,6 +344,7 @@ program force_model_tests
     call zonal_tests()
     call geopotential_tests()
     call third_body_tests()
+    call relativity_tests()
     call drag_tests()
     call srp_tests()
     call combined_tests()
@@ -535,6 +536,85 @@ program force_model_tests
         call start(.false.); call fm%add(f)
         call check_partials('sun',fm,et,rv,10000.0_wp,0.1_wp,1.0e-9_wp,0.0_wp)
     end subroutine third_body_tests
+
+    subroutine relativity_tests()
+        !! Compared to analytic results from general relativity.
+        type(relativistic_force) :: f
+        real(wp),parameter :: mu_sun = body_sun%mu
+        real(wp),parameter :: sma = 57909050.0_wp, ecc = 0.205630_wp !! orbit of Mercury [km]
+        real(wp),parameter :: period = twopi*sqrt(sma**3/mu_sun)     !! [sec]
+        real(wp),parameter :: arcsec = 3600.0_wp*180.0_wp/pi
+        real(wp),dimension(6) :: x,x0,xf
+        real(wp),dimension(3) :: r,e_vec
+        real(wp),dimension(2) :: energy,h,energy_newton
+        real(wp) :: rmag,vmag,angle
+        integer  :: i
+
+        call f%initialize()
+        call start(.false.)
+        call fm%add(f)
+        r = rv(1:3); rmag = norm2(r)
+
+        ! circular orbit: the angular rate squared is mu/(r+mu/c^2)^3, or
+        ! mu/r^3*(1-3*mu/(r*c^2)) to this order. So, it is outward, and 3*mu^2/(c^2*r^3):
+        x = [r, sqrt(body_earth%mu/rmag)*unit(cross(r,[1.0_wp,2.0_wp,3.0_wp]))]
+        call fm%get_acc(et,x,acc,ok)
+        a = 3.0_wp*body_earth%mu**2/(c_light**2*rmag**4) * r
+        call check('relativity, circular orbit',acc,a,1.0e-14_wp)
+
+        ! radial motion (inward or outward): outward, and mu/(c^2*r^2)*(4*mu/r+3*v^2)
+        do i = -1, 1, 2
+            x = [r, i*7.0_wp*r/rmag]
+            call fm%get_acc(et,x,acc,ok)
+            a = body_earth%mu/(c_light*rmag)**2 * (4.0_wp*body_earth%mu/rmag + 3.0_wp*49.0_wp) * r/rmag
+            call check('relativity, radial motion',acc,a,1.0e-14_wp)
+        end do
+
+        call check_partials('relativity',fm,et,rv,10.0_wp,0.1_wp,1.0e-10_wp,1.0e-10_wp)
+
+        ! specify mu:
+        call fm%get_acc(et,rv,acc,ok)
+        call f%initialize(mu=body_earth%mu/2.0_wp)
+        call fm%initialize(body_sun)
+        call fm%add(f)
+        call fm%get_acc(et,rv,a,ok)
+        call relativistic_acceleration(rv(1:3),rv(4:6),body_earth%mu/2.0_wp,a1)
+        call check('relativity with mu',a,a1,0.0_wp)
+        call check_true('relativity with mu',norm2(a-acc)>0.1_wp*norm2(acc))
+
+        ! orbit of Mercury, starting at perihelion:
+        x0 = 0.0_wp
+        x0(1) = sma*(1.0_wp-ecc)
+        x0(5) = sqrt(mu_sun/sma*(1.0_wp+ecc)/(1.0_wp-ecc))
+        call f%initialize()
+        call fm%initialize(body_sun)
+        call fm%add(pointmass)
+        call fm%add(f)
+
+        ! the post-Newtonian energy and angular momentum are constant:
+        call propagate_fm(fm,et,0.3_wp*period,x0,xf,86400.0_wp)
+        do i = 1, 2
+            x = x0; if (i==2) x = xf
+            rmag = norm2(x(1:3)); vmag = norm2(x(4:6))
+            energy_newton(i) = vmag**2/2.0_wp - mu_sun/rmag
+            energy(i) = energy_newton(i) + (3.0_wp/8.0_wp*vmag**4 + 1.5_wp*mu_sun*vmag**2/rmag + &
+                                            0.5_wp*(mu_sun/rmag)**2)/c_light**2
+            h(i) = norm2(cross(x(1:3),x(4:6)))*(1.0_wp + (vmag**2/2.0_wp + 3.0_wp*mu_sun/rmag)/c_light**2)
+        end do
+        call check('relativity, energy',energy(2:2),energy(1:1),1.0e-12_wp)
+        call check('relativity, angular momentum',h(2:2),h(1:1),1.0e-12_wp)
+        call check_true('Newtonian energy is not constant',&
+                        abs(energy_newton(2)/energy_newton(1)-1.0_wp)>1.0e-9_wp)
+
+        ! perihelion precession for one revolution (it is about 43 arcsec per century):
+        call propagate_fm(fm,et,period,x0,xf,86400.0_wp)
+        e_vec = cross(xf(4:6),cross(xf(1:3),xf(4:6)))/mu_sun - unit(xf(1:3))
+        angle = atan2(e_vec(2),e_vec(1))
+        call check('perihelion precession of Mercury',[angle],&
+                   [6.0_wp*pi*mu_sun/(c_light**2*sma*(1.0_wp-ecc**2))],1.0e-5_wp)
+        call check('perihelion precession of Mercury [arcsec/century]',&
+                   [angle*arcsec*36525.0_wp*86400.0_wp/period],[42.98_wp],1.0e-4_wp)
+    end subroutine relativity_tests
 
     subroutine drag_tests()
         type(exponential_atmosphere_model) :: atm

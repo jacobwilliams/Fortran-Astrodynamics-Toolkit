@@ -22,6 +22,7 @@
 !  | [[zonal_gravity_force]]      | central body J2, J3, J4        | [[gravity_j2_j3_j4]]    | [[pines_gravity]]               |
 !  | [[geopotential_force]]       | central body spherical harmonics | any [[geopotential_model]] | [[pines_gravity]]          |
 !  | [[third_body_force]]         | third-body point mass          | [[third_body_gravity_alt]] or [[third_body_gravity]] | [[third_body_gravity_gradient]] |
+!  | [[relativistic_force]]       | relativistic correction to the central body gravity | [[relativistic_acceleration]] | [[relativistic_acceleration]] |
 !  | [[drag_force]]               | atmospheric drag               | [[drag_acceleration]], with any [[atmosphere_class]] | [[drag_acceleration]] |
 !  | [[solar_radiation_force]]    | solar radiation pressure, with eclipses | [[solar_radiation_pressure]] | [[pointmass_gravity_gradient]], [[solar_fraction_alt]] |
 !  | [[maneuver_force]]           | finite burn (see [[maneuver_module]]) | any [[engine_class]] and [[control_law_class]] | [[maneuver_force]] |
@@ -120,7 +121,8 @@
     use ephemeris_module,      only: ephemeris_class
     use vector_module,         only: cross,cross_matrix,outer_product,unit
     use geodesy_module,        only: heikkinen
-    use gravity_module,        only: third_body_gravity,third_body_gravity_alt,gravity_j2_j3_j4
+    use gravity_module,        only: third_body_gravity,third_body_gravity_alt,gravity_j2_j3_j4,&
+                                     relativistic_acceleration
     use geopotential_module,   only: geopotential_model,geopotential_model_matrix_coeff
     use drag_module,           only: drag_acceleration,exponential_atmosphere
     use lighting_module,       only: solar_radiation_pressure,solar_fraction,&
@@ -217,6 +219,18 @@
         procedure,public :: initialize => initialize_third_body
         procedure,public :: get_acc    => third_body_acc
     end type third_body_force
+
+    type,extends(force_class),public :: relativistic_force
+        !! Relativistic correction to the point mass gravity of the central body
+        !! (see [[relativistic_acceleration]]). This doesn't include the Newtonian gravity,
+        !! so it is used along with one of the forces that does.
+        real(wp) :: mu = zero !! gravitational parameter [km^3/s^2].
+                              !! If zero, the value from the central body of the
+                              !! [[force_model_class]] is used.
+    contains
+        procedure,public :: initialize => initialize_relativistic
+        procedure,public :: get_acc    => relativistic_acc
+    end type relativistic_force
 
     type,abstract,public :: atmosphere_class
         !! The base abstract class for an atmospheric density model.
@@ -1358,6 +1372,56 @@
     if (present(drho_dr)) drho_dr = drho_dh * up
 
     end subroutine exponential_atmosphere_density
+!*****************************************************************************************
+
+!*****************************************************************************************
+!>
+!  Initialize a [[relativistic_force]].
+
+    subroutine initialize_relativistic(me,mu)
+
+    implicit none
+
+    class(relativistic_force),intent(out) :: me
+    real(wp),intent(in),optional :: mu !! gravitational parameter [km^3/s^2]. If not present, the
+                                       !! value from the central body of the force model is used.
+
+    me%name = 'relativistic correction'
+    if (present(mu)) me%mu = mu
+
+    end subroutine initialize_relativistic
+!*****************************************************************************************
+
+!*****************************************************************************************
+!>
+!  Acceleration due to a [[relativistic_force]].
+
+    subroutine relativistic_acc(me,et,rv,mass,central_body,eph,acc,status_ok,dadr,dadv,dadm)
+
+    implicit none
+
+    class(relativistic_force),intent(inout)      :: me
+    real(wp),intent(in)                          :: et
+    real(wp),dimension(6),intent(in)             :: rv
+    real(wp),intent(in)                          :: mass
+    type(celestial_body),intent(in)              :: central_body
+    class(ephemeris_class),pointer,intent(in)    :: eph
+    real(wp),dimension(3),intent(out)            :: acc
+    logical,intent(out)                          :: status_ok
+    real(wp),dimension(3,3),intent(out),optional :: dadr
+    real(wp),dimension(3,3),intent(out),optional :: dadv
+    real(wp),dimension(3),intent(out),optional   :: dadm
+
+    real(wp) :: mu !! gravitational parameter
+
+    mu = me%mu
+    if (mu==zero) mu = central_body%mu
+
+    status_ok = .true.
+    call relativistic_acceleration(rv(1:3),rv(4:6),mu,acc,dadr,dadv)
+    if (present(dadm)) dadm = zero
+
+    end subroutine relativistic_acc
 !*****************************************************************************************
 
 !*****************************************************************************************

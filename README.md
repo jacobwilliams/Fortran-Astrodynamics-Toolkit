@@ -26,7 +26,7 @@ The **Fortran Astrodynamics Toolkit** is a comprehensive library, written in mod
    - [x] solar radiation pressure
    - [x] atmospheric drag
    - [x] finite burn maneuvers (with partials)
-   - [ ] relativistic effects
+   - [x] relativistic correction (with partials)
  * Reference frames
    - [x] IAU_EARTH
    - [x] IAU_MOON
@@ -55,6 +55,7 @@ The Fortran Astrodynamics Toolkit can be used in conjunction with other Fortran 
 * [brouwer-elements](https://github.com/jacobwilliams/brouwer-elements): Brouwer-Lyddane mean orbital elements.
 * [vkframes](https://github.com/jacobwilliams/vkframes): Advanced 3D trajectory simulation with VulkanSceneGraph.
 * [pepper](https://github.com/jacobwilliams/pepper): Planetary Ephemerides, Positions, Pointing, Events & Rotations. A modern Fortran reimagining of SPICELIB.
+* [nlesolver-fortran](https://github.com/jacobwilliams/nlesolver-fortran): Nonlinear Equation Solver with Modern Fortran.
 
 ## Examples
 

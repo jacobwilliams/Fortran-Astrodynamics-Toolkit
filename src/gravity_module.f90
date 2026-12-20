@@ -9,6 +9,7 @@
 
     use kind_module
     use numbers_module
+    use vector_module,   only: outer_product
     use iso_fortran_env, only: output_unit
 
     implicit none
@@ -18,6 +19,7 @@
     public :: third_body_gravity
     public :: third_body_gravity_alt
     public :: gravity_j2_j3_j4
+    public :: relativistic_acceleration
 
     contains
 !*****************************************************************************************
@@ -128,6 +130,69 @@
     end if
 
     end subroutine gravity_J2_J3_J4
+!*****************************************************************************************
+
+!*****************************************************************************************
+!>
+!  Relativistic correction to the point mass gravitational acceleration
+!  (the Schwarzschild term of the post-Newtonian equations of motion):
+!
+!  $$ \mathbf{a} = \frac{\mu}{c^2 r^3} \left[ \left( \frac{4 \mu}{r} - v^2 \right) \mathbf{r} +
+!     4 (\mathbf{r} \cdot \mathbf{v}) \mathbf{v} \right] $$
+!
+!  and, optionally, its partial derivatives:
+!
+!  $$ \frac{\partial \mathbf{a}}{\partial \mathbf{r}} =
+!     \frac{\mu}{c^2 r^3} \left[ \left( \frac{4 \mu}{r} - v^2 \right) \mathbf{I} -
+!     \frac{4 \mu}{r^3} \mathbf{r} \mathbf{r}^T + 4 \mathbf{v} \mathbf{v}^T \right] -
+!     \frac{3}{r^2} \mathbf{a} \mathbf{r}^T $$
+!
+!  $$ \frac{\partial \mathbf{a}}{\partial \mathbf{v}} =
+!     \frac{\mu}{c^2 r^3} \left[ 4 \mathbf{v} \mathbf{r}^T - 2 \mathbf{r} \mathbf{v}^T +
+!     4 (\mathbf{r} \cdot \mathbf{v}) \mathbf{I} \right] $$
+!
+!  This is for general relativity (the PPN parameters \( \beta \) and \( \gamma \) are 1).
+!  It is to be added to the Newtonian acceleration. The main effect
+!  is a precession of the periapsis by \( 6 \pi \mu / (c^2 a (1-e^2)) \) per revolution.
+!
+!@note The smaller effects of the rotation of the central body (Lense-Thirring)
+!      and its motion around the Sun (de Sitter) are not included.
+!
+!### Reference
+!  * G. Petit and B. Luzum (eds.), "IERS Conventions (2010)", IERS Technical Note 36,
+!    Section 10.3 (the first term of Equation 10.12).
+
+    pure subroutine relativistic_acceleration(r,v,mu,acc,dadr,dadv)
+
+    implicit none
+
+    real(wp),dimension(3),intent(in)  :: r   !! position vector w.r.t. the body [km]
+    real(wp),dimension(3),intent(in)  :: v   !! velocity vector w.r.t. the body (inertial) [km/s]
+    real(wp),intent(in)               :: mu  !! gravitational parameter of the body [km^3/s^2]
+    real(wp),dimension(3),intent(out) :: acc !! relativistic acceleration vector [km/s^2]
+    real(wp),dimension(3,3),intent(out),optional :: dadr !! partial of `acc` w.r.t. `r` [1/s^2]
+    real(wp),dimension(3,3),intent(out),optional :: dadv !! partial of `acc` w.r.t. `v` [1/s]
+
+    real(wp) :: r2    !! square of the position magnitude [km^2]
+    real(wp) :: rmag  !! position magnitude [km]
+    real(wp) :: rdotv !! dot product of `r` and `v` [km^2/s]
+    real(wp) :: k     !! common factor [1/km^2]
+    real(wp) :: f     !! coefficient of `r` [km^2/s^2]
+
+    r2    = dot_product(r,r)
+    rmag  = sqrt(r2)
+    rdotv = dot_product(r,v)
+    k     = mu / (c_light**2 * rmag * r2)
+    f     = four*mu/rmag - dot_product(v,v)
+
+    acc = k * (f*r + four*rdotv*v)
+
+    if (present(dadr)) dadr = k * (f*identity_3x3 - (four*mu/(rmag*r2))*outer_product(r,r) + &
+                                   four*outer_product(v,v)) - (three/r2)*outer_product(acc,r)
+    if (present(dadv)) dadv = k * (four*outer_product(v,r) - two*outer_product(r,v) + &
+                                   four*rdotv*identity_3x3)
+
+    end subroutine relativistic_acceleration
 !*****************************************************************************************
 
 !*****************************************************************************************
