@@ -44,7 +44,7 @@ The **Fortran Astrodynamics Toolkit** is a comprehensive library, written in mod
    - [x] halo orbits
    - [x] solar eclipsing
    - [ ] targeting and optimization
-   - [ ] spacecraft engine models
+   - [x] spacecraft engine models
 
 ## Other Libraries
 
@@ -62,6 +62,145 @@ The Fortran Astrodynamics Toolkit can be used in conjunction with other Fortran 
 <a href="https://github.com/jacobwilliams/Fortran-Astrodynamics-Toolkit/blob/master/test/crtbp_test.f90"><img src="https://raw.githubusercontent.com/jacobwilliams/Fortran-Astrodynamics-Toolkit/master/test/crtbp_test.png" align="center" height="300"></a>
 <a href="https://github.com/jacobwilliams/Fortran-Astrodynamics-Toolkit/blob/master/test/gravity_test.f90"><img src="https://raw.githubusercontent.com/jacobwilliams/Fortran-Astrodynamics-Toolkit/master/test/trajectory.png" align="center" height="400"></a>
 <a href="https://github.com/jacobwilliams/Fortran-Astrodynamics-Toolkit/blob/master/test/dro_test.f90"><img src="https://raw.githubusercontent.com/jacobwilliams/Fortran-Astrodynamics-Toolkit/master/test/dros.png" align="center" height="400"></a>
+
+### Simulating a burn to the Moon
+
+This example uses the force model classes to simulate a spacecraft leaving a low Earth orbit with a finite burn, and then coasting past the Moon. The forces are the Earth's gravity field (8x8 spherical harmonics), the point mass gravity of the Moon and Sun, and the engine. The mass is integrated along with the position and velocity. It requires an [ephemeris file](#ephemeris-files) and a [geopotential file](#geopotential-files).
+
+```fortran
+module propagator_module
+
+    use fortran_astrodynamics_toolkit, wp => fat_wp
+
+    implicit none
+
+    type,extends(rkf78_class) :: propagator
+        !! an integrator that contains a force model
+        type(force_model_class) :: forces
+    end type propagator
+
+contains
+
+    subroutine derivs(me,t,x,xdot)
+        !! derivatives of the state: [position, velocity, mass]
+        class(rk_variable_step_class),intent(inout) :: me
+        real(wp),intent(in)               :: t
+        real(wp),dimension(:),intent(in)  :: x
+        real(wp),dimension(:),intent(out) :: xdot
+        logical :: status_ok
+        select type (me)
+        class is (propagator)
+            call me%forces%derivs(t,x,xdot,status_ok)
+            if (.not. status_ok) error stop me%forces%error_message
+        end select
+    end subroutine derivs
+
+end module propagator_module
+
+program translunar_injection
+
+    use propagator_module
+
+    implicit none
+
+    real(wp),parameter :: burn_time = 449.0_wp !! duration of the burn [sec]
+
+    type(propagator)               :: prop
+    type(stepsize_class)           :: step
+    type(jpl_ephemeris),target     :: eph
+    type(geopotential_model_pines) :: gravity_model
+    type(geopotential_force)       :: earth
+    type(third_body_force)         :: moon, sun
+    type(constant_thrust_engine)   :: engine
+    type(quadratic_control_law)    :: control
+    type(maneuver_force)           :: burn
+    real(wp),dimension(7) :: x, xf  !! position [km], velocity [km/s], mass [kg]
+    real(wp) :: et                  !! ephemeris time [sec]
+    logical  :: status_ok
+    integer  :: i
+
+    ! initialize the integrator (do this first, since it also clears the force model):
+    call step%initialize(hmax=3600.0_wp)
+    call prop%initialize(n=7, f=derivs, rtol=[1.0e-10_wp], atol=[1.0e-10_wp], stepsize_method=step)
+
+    ! Earth 8x8 gravity field, and the Moon and Sun:
+    call eph%initialize('eph/JPLEPH.421', status_ok=status_ok)
+    if (.not. status_ok) error stop 'error reading the ephemeris file'
+    call gravity_model%initialize('grav/GGM03C.GEO', 8, 8, status_ok)
+    if (.not. status_ok) error stop 'error reading the gravity file'
+    call earth%initialize(gravity_model, status_ok, icrf_to_body=icrf_to_iau_earth)
+    call moon%initialize(body_moon)
+    call sun%initialize(body_sun)
+
+    ! 100 kN engine, thrusting along the velocity vector (the x-axis of the J2000-Earth-VUW frame):
+    et = jd_to_et(julian_date(2026,1,1,0,0,0.0_wp))
+    call engine%initialize(thrust=100.0e3_wp, isp=450.0_wp)
+    call control%initialize(t0=et, alpha0=0.0_wp, beta0=0.0_wp)
+    call burn%initialize(engine, control, maneuver_frame(body_earth, vuw_axes))
+
+    ! build the force model:
+    call prop%forces%initialize(body_earth, eph=eph)
+    call prop%forces%add(earth)
+    call prop%forces%add(moon)
+    call prop%forces%add(sun)
+    call prop%forces%add(burn)  ! this is forces(4)
+
+    ! 20,000 kg spacecraft in a 300 km circular parking orbit:
+    call orbital_elements_to_rv(mu=body_earth%mu, p=6678.0_wp, ecc=0.0_wp, inc=28.5_wp*deg2rad, &
+                                raan=355.0_wp*deg2rad, aop=0.0_wp, tru=290.0_wp*deg2rad, &
+                                r=x(1:3), v=x(4:6))
+    x(7) = 20000.0_wp
+
+    write(*,'(A)') 'Time (days)   Earth dist (km)    Moon dist (km)   Speed (km/s)   Mass (kg)'
+    call print_state()
+
+    ! burn, and then turn off the engine and coast to the Moon:
+    call advance(burn_time)
+    prop%forces%forces(4)%f%enabled = .false.
+    do i = 1, 8
+        call advance(0.5_wp*day2sec)
+    end do
+
+contains
+
+    subroutine advance(dt)
+        !! integrate for `dt` seconds
+        real(wp),intent(in) :: dt
+        integer :: ierr
+        call prop%integrate(et, x, 10.0_wp, et+dt, xf, ierr)
+        if (ierr/=0) error stop 'integration error'
+        et = et + dt
+        x  = xf
+        call print_state()
+    end subroutine advance
+
+    subroutine print_state()
+        real(wp),dimension(3) :: r_moon
+        call eph%get_r(et, body_moon, body_earth, r_moon, status_ok)
+        write(*,'(F11.4,2F18.1,F15.4,F12.1)') (et-control%t0)*sec2day, norm2(x(1:3)), &
+                                              norm2(x(1:3)-r_moon), norm2(x(4:6)), x(7)
+    end subroutine print_state
+
+end program translunar_injection
+```
+
+The output is:
+
+```
+Time (days)   Earth dist (km)    Moon dist (km)   Speed (km/s)   Mass (kg)
+     0.0000            6678.0          366227.5         7.7258     20000.0
+     0.0052            6911.1          363032.3        10.6577      9825.5
+     0.5052          133086.9          247074.2         2.0471      9825.5
+     1.0052          204436.1          193635.0         1.4510      9825.5
+     1.5052          258225.0          148342.8         1.1396      9825.5
+     2.0052          301351.8          104865.1         0.9291      9825.5
+     2.5052          336879.4           60980.6         0.7700      9825.5
+     3.0052          366819.5           15755.3         0.6315      9825.5
+     3.5052          366262.0           37809.4         0.3171      9825.5
+     4.0052          349899.8           82214.9         0.4541      9825.5
+```
+
+The closest approach to the Moon is about 8,000 km from the center, 3.1 days after the start.
 
 ## Building
 
