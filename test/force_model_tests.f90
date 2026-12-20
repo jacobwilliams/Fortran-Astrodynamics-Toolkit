@@ -1,6 +1,6 @@
 !*****************************************************************************************
 !>
-!  Unit tests for the [[force_model_module]].
+!  Unit tests for the [[force_model_module]] and [[maneuver_module]].
 !
 !  * Each force is compared to the low-level routines.
 !  * The partials are compared to finite differences.
@@ -37,6 +37,27 @@ module force_model_tests_module
     contains
         procedure :: get_density => failed_atmosphere_density
     end type failed_atmosphere
+
+    type,extends(engine_class) :: variable_engine
+        !! A user-defined engine, where the thrust and mass rate depend on the position,
+        !! velocity, and mass (this isn't realistic, it's to test all the partials).
+        !! It doesn't have any parameters.
+    contains
+        procedure :: get_thrust => variable_engine_thrust
+    end type variable_engine
+
+    type,extends(constant_thrust_engine) :: bad_engine
+        !! An engine where the parameter partials always fail.
+    contains
+        procedure :: get_param_partials => bad_engine_param_partials
+    end type bad_engine
+
+    type,extends(control_law_class) :: fixed_control_law
+        !! A user-defined control law without any parameters.
+        logical :: fail = .false. !! to test a failure
+    contains
+        procedure :: get_direction => fixed_direction
+    end type fixed_control_law
 
     type,extends(rkf78_class) :: propagator
         !! An integrator that uses a force model.
@@ -76,11 +97,24 @@ module force_model_tests_module
         type(celestial_body),intent(in)         :: obs
         real(wp),dimension(6),intent(out)       :: rv
         logical,intent(out)                     :: status_ok
-        rv = 0.0_wp ! [the force model doesn't need the velocity]
+        real(wp) :: t
+        rv = 0.0_wp
         call me%get_r(et,targ,obs,rv(1:3),status_ok)
+        if (status_ok .and. targ==body_moon) then
+            t = 1.0_wp + et*2.66e-6_wp
+            rv(4:6) = 2.66e-6_wp * 384400.0_wp * [-sin(t),cos(t)*0.9_wp,cos(t)*0.43_wp]
+        end if
     end subroutine circular_ephemeris_rv
 
-    subroutine velocity_force_acc(me,et,rv,mass,central_body,eph,acc,status_ok,dadr,dadv)
+    function fast_rotation(et) result(rotmat)
+        !! a body that rotates quickly about a tilted axis
+        real(wp),intent(in)     :: et
+        real(wp),dimension(3,3) :: rotmat
+        rotmat = matmul(rotation_matrix(x_axis,0.5_wp),rotation_matrix(z_axis,1.0e-3_wp*(et-6.3e8_wp)))
+        rotmat = matmul(rotation_matrix(y_axis,1.0e-3_wp*(et-6.3e8_wp)),rotmat)
+    end function fast_rotation
+
+    subroutine velocity_force_acc(me,et,rv,mass,central_body,eph,acc,status_ok,dadr,dadv,dadm)
         class(velocity_force),intent(inout)          :: me
         real(wp),intent(in)                          :: et
         real(wp),dimension(6),intent(in)             :: rv
@@ -91,13 +125,63 @@ module force_model_tests_module
         logical,intent(out)                          :: status_ok
         real(wp),dimension(3,3),intent(out),optional :: dadr
         real(wp),dimension(3,3),intent(out),optional :: dadv
+        real(wp),dimension(3),intent(out),optional   :: dadm
         real(wp),dimension(3) :: u
         u = unit(rv(4:6))
         acc = (me%thrust/mass) * u
         status_ok = .true.
         if (present(dadr)) dadr = 0.0_wp
         if (present(dadv)) dadv = (me%thrust/mass/norm2(rv(4:6))) * (identity_3x3 - outer_product(u,u))
+        if (present(dadm)) dadm = -acc/mass
     end subroutine velocity_force_acc
+
+    subroutine variable_engine_thrust(me,et,rv,mass,central_body,eph,thrust,mdot,status_ok,dthrust,dmdot)
+        class(variable_engine),intent(inout)       :: me
+        real(wp),intent(in)                        :: et
+        real(wp),dimension(6),intent(in)           :: rv
+        real(wp),intent(in)                        :: mass
+        type(celestial_body),intent(in)            :: central_body
+        class(ephemeris_class),pointer,intent(in)  :: eph
+        real(wp),intent(out)                       :: thrust
+        real(wp),intent(out)                       :: mdot
+        logical,intent(out)                        :: status_ok
+        real(wp),dimension(7),intent(out),optional :: dthrust
+        real(wp),dimension(7),intent(out),optional :: dmdot
+        real(wp),dimension(7) :: dt
+        real(wp) :: r
+        ! thrust = 100 (7000/r)^2 + 3 vx + 0.1 m
+        r      = norm2(rv(1:3))
+        thrust = 100.0_wp*(7000.0_wp/r)**2 + 3.0_wp*rv(4) + 0.1_wp*mass
+        dt     = [-200.0_wp*7000.0_wp**2/r**4*rv(1:3), 3.0_wp, 0.0_wp, 0.0_wp, 0.1_wp]
+        mdot   = -1.0e-3_wp*thrust - 1.0e-6_wp*thrust**2
+        status_ok = .true.
+        if (present(dthrust)) dthrust = dt
+        if (present(dmdot))   dmdot   = -(1.0e-3_wp + 2.0e-6_wp*thrust)*dt
+    end subroutine variable_engine_thrust
+
+    subroutine bad_engine_param_partials(me,et,rv,mass,central_body,eph,dthrust,dmdot,status_ok)
+        class(bad_engine),intent(inout)           :: me
+        real(wp),intent(in)                       :: et
+        real(wp),dimension(6),intent(in)          :: rv
+        real(wp),intent(in)                       :: mass
+        type(celestial_body),intent(in)           :: central_body
+        class(ephemeris_class),pointer,intent(in) :: eph
+        real(wp),dimension(:),intent(out)         :: dthrust
+        real(wp),dimension(:),intent(out)         :: dmdot
+        logical,intent(out)                       :: status_ok
+        dthrust   = 1.0_wp
+        dmdot     = 1.0_wp
+        status_ok = .false.
+    end subroutine bad_engine_param_partials
+
+    subroutine fixed_direction(me,et,u,status_ok)
+        class(fixed_control_law),intent(inout) :: me
+        real(wp),intent(in)                    :: et
+        real(wp),dimension(3),intent(out)      :: u
+        logical,intent(out)                    :: status_ok
+        u = unit([0.3_wp,-0.5_wp,0.7_wp])
+        status_ok = .not. me%fail
+    end subroutine fixed_direction
 
     subroutine failed_atmosphere_density(me,et,r,rho,status_ok,drho_dr)
         class(failed_atmosphere),intent(inout)     :: me
@@ -148,14 +232,18 @@ module force_model_tests_module
         if (idid<0) error stop 'integration error'
     end subroutine propagate_fm
 
-    subroutine check(what,x,x_true,tol)
+    subroutine check(what,x,x_true,tol,abs_tol)
         !! check the relative error of an array
         character(len=*),intent(in)      :: what
         real(wp),dimension(:),intent(in) :: x
         real(wp),dimension(:),intent(in) :: x_true
         real(wp),intent(in)              :: tol
+        real(wp),intent(in),optional     :: abs_tol !! also accept this absolute error
         real(wp) :: err
         err = norm2(x-x_true)
+        if (present(abs_tol)) then
+            if (err<=abs_tol) return
+        end if
         if (norm2(x_true)>0.0_wp) err = err / norm2(x_true)
         write(*,'(A60,1X,ES10.2)') what,err
         if (.not. err<=tol) error stop 'test failed: '//what
@@ -181,11 +269,12 @@ module force_model_tests_module
         real(wp),dimension(3,3) :: dadr,dadv
         real(wp),dimension(3,6) :: fd
         real(wp),dimension(6)   :: x
+        real(wp),dimension(3)   :: dadm,fdm
         real(wp) :: h
         integer  :: i,k
         logical  :: ok
 
-        call fm%get_acc(et,rv,acc,ok,dadr,dadv)
+        call fm%get_acc(et,rv,acc,ok,dadr,dadv,dadm=dadm)
         call check_true(what//': status',ok)
         call fm%get_acc(et,rv,acc2,ok)
         call check_true(what//': acceleration with partials',ok .and. all(acc==acc2))
@@ -201,6 +290,14 @@ module force_model_tests_module
                 fd(:,i) = fd(:,i) + coeffs(k)*(ap-am)/h
             end do
         end do
+        fdm = 0.0_wp
+        h = 0.01_wp*fm%mass
+        do k = 1, 3
+            call fm%get_acc(et,rv,ap,ok,mass=fm%mass+k*h); call check_true(what,ok)
+            call fm%get_acc(et,rv,am,ok,mass=fm%mass-k*h); call check_true(what,ok)
+            fdm = fdm + coeffs(k)*(ap-am)/h
+        end do
+        call check(what//': da/dm',dadm,fdm,1.0e-9_wp,abs_tol=1.0e-16_wp*norm2(acc))
         call check(what//': da/dr',reshape(dadr,[9]),reshape(fd(:,1:3),[9]),tol_r)
         call check(what//': da/dv',reshape(dadv,[9]),reshape(fd(:,4:6),[9]),tol_v)
     end subroutine check_partials
@@ -223,6 +320,9 @@ program force_model_tests
     real(wp),parameter :: mass = 500.0_wp     !! [kg]
     real(wp),parameter :: et = 6.3e8_wp       !! epoch [sec]
     real(wp),dimension(6),parameter :: rv = [4000.0_wp,-4500.0_wp,3000.0_wp,5.0_wp,5.5_wp,1.5_wp]
+
+    real(wp),dimension(4),parameter :: segment_times = [0.0_wp,300.0_wp,1200.0_wp,1400.0_wp]
+        !! times for the trajectory with two maneuvers [sec from `et`]
 
     type(circular_ephemeris),target :: eph
     type(force_model_class) :: fm
@@ -247,6 +347,11 @@ program force_model_tests
     call drag_tests()
     call srp_tests()
     call combined_tests()
+    call maneuver_tests()
+    call maneuver_propagation_tests()
+    call maneuver_sensitivity_tests()
+    call segment_time_tests()
+    call maneuver_error_tests()
     call error_tests()
     call stm_tests()
     call orekit_test()
@@ -649,6 +754,568 @@ program force_model_tests
         call fm%get_acc(et,rv,a,ok)
         call check_true('no forces',ok .and. all(a==0.0_wp))
     end subroutine combined_tests
+
+    subroutine build_maneuver(burn,frame)
+        !! a maneuver with all of the parameters
+        type(maneuver_force),intent(out) :: burn
+        type(maneuver_frame),intent(in)  :: frame
+        type(constant_thrust_engine) :: engine
+        type(quadratic_control_law)  :: control
+        call engine%initialize(thrust=400.0_wp,isp=320.0_wp)
+        call control%initialize(t0=et-100.0_wp,alpha0=0.4_wp,beta0=-0.3_wp,alphadot=1.0e-3_wp,&
+                                betadot=2.0e-3_wp,alphaddot=-2.0e-6_wp,betaddot=3.0e-6_wp)
+        call burn%initialize(engine,control,frame)
+    end subroutine build_maneuver
+
+    subroutine maneuver_tests()
+        type(constant_thrust_engine) :: engine
+        type(variable_engine)        :: engine2
+        type(quadratic_control_law)  :: control
+        type(fixed_control_law)      :: fixed
+        type(maneuver_force) :: burn
+        type(maneuver_frame) :: frame
+        type(velocity_force) :: thrust
+        real(wp),dimension(3,3) :: rot,dadr,dadv
+        real(wp),dimension(7) :: dmdot
+        real(wp),dimension(6) :: rvb,rv_moon
+        real(wp),dimension(3) :: u,w,r,v
+        real(wp) :: alpha,beta,mdot
+        integer :: i
+
+        ! control law, 200 sec after t0:
+        call control%initialize(t0=et-200.0_wp,alpha0=0.1_wp,beta0=0.2_wp,alphadot=1.0e-3_wp,&
+                                betadot=2.0e-3_wp,alphaddot=1.0e-5_wp,betaddot=-3.0e-5_wp)
+        call control%get_angles(et,alpha,beta)
+        call check('control law angles',[alpha,beta],[0.1_wp+0.2_wp+0.2_wp,0.2_wp+0.4_wp-0.6_wp],1.0e-14_wp)
+        call control%get_direction(et,u,ok)
+        call check('control law direction',u,[cos(alpha)*cos(beta),sin(alpha)*cos(beta),sin(beta)],1.0e-15_wp)
+        call control%initialize(t0=et,beta0=halfpi)
+        call control%get_direction(et,u,ok)
+        call check('control law: +90 deg declination',u,[0.0_wp,0.0_wp,1.0_wp],1.0e-15_wp)
+
+        ! all the frames, using the earth and moon:
+        call eph%get_rv(et,body_moon,body_earth,rvb,ok)
+        rv_moon = rvb + [1500.0_wp,-900.0_wp,700.0_wp,0.6_wp,1.1_wp,-0.8_wp]
+        call check_true('frame name',frame%name()=='J2000')
+        do i = 0, 7
+            frame = maneuver_frame(merge(body_earth,body_moon,i<4),mod(i,4))
+            call build_maneuver(burn,frame)
+            call start(.false.); call fm%add(burn)
+            associate (x => merge(rv,rv_moon,i<4))
+                call fm%get_acc(et,x,acc,ok)
+                call check_true('maneuver status',ok)
+                r = x(1:3); v = x(4:6)
+                if (i>=4) then
+                    r = r - rvb(1:3); v = v - rvb(4:6)
+                end if
+                select case (mod(i,4))
+                case(0); rot = identity_3x3
+                case(1); call from_lvlh_to_ijk(0.0_wp,r,v,c=rot)
+                case(2); call from_rsw_to_ijk( 0.0_wp,r,v,c=rot)
+                case(3); call from_vuw_to_ijk( 0.0_wp,r,v,c=rot)
+                end select
+                call burn%control_law%get_direction(et,u,ok)
+                call check(frame%name(),acc,400.0_wp/mass/1000.0_wp*matmul(rot,u),1.0e-15_wp)
+                call check_partials(frame%name(),fm,et,x,merge(10.0_wp,2.0_wp,i<4),&
+                                    merge(0.01_wp,0.002_wp,i<4),1.0e-9_wp,1.0e-9_wp)
+                call check_param_partials(frame%name(),x)
+            end associate
+        end do
+        call check_true('maneuver name',fm%forces(1)%f%name=='maneuver (J2000-Moon-VUW)')
+
+        ! along the velocity vector:
+        call engine%initialize(thrust=400.0_wp,isp=320.0_wp)
+        call control%initialize(t0=et)
+        call burn%initialize(engine,control,maneuver_frame(body_earth,vuw_axes))
+        call start(.false.); call fm%add(burn)
+        call fm%get_acc(et,rv,acc,ok,dadr,dadv,mdot=mdot,dmdot=dmdot)
+        call check('thrust along the velocity',acc,0.4_wp/mass*unit(rv(4:6)),1.0e-15_wp)
+        call check('mass rate',[mdot],[-400.0_wp/(9.80665_wp*320.0_wp)],1.0e-15_wp)
+        call check_true('mass rate partials',all(dmdot==0.0_wp))
+        thrust%thrust = 0.4_wp
+        call start(.false.); call fm%add(thrust)
+        call fm%get_acc(et,rv,a,ok,mdot=mdot)
+        call check('thrust along the velocity',acc,a,1.0e-15_wp)
+        call check_true('no mass rate',mdot==0.0_wp)
+
+        ! the velocity direction for a circular orbit in the other frames:
+        r = [7000.0_wp,0.0_wp,0.0_wp]; v = [0.0_wp,4.5_wp,6.0_wp]
+        call burn%initialize(engine,control,maneuver_frame(body_earth,lvlh_axes))
+        call start(.false.); call fm%add(burn)
+        call fm%get_acc(et,[r,v],acc,ok)
+        call check('circular orbit, lvlh',acc,0.4_wp/mass*unit(v),1.0e-15_wp)
+        call control%initialize(t0=et,alpha0=halfpi)
+        call burn%initialize(engine,control,maneuver_frame(body_earth,rsw_axes))
+        call start(.false.); call fm%add(burn)
+        call fm%get_acc(et,[r,v],acc,ok)
+        call check('circular orbit, rsw',acc,0.4_wp/mass*unit(v),1.0e-15_wp)
+
+        ! user-defined engine and control law, with no parameters:
+        call burn%initialize(engine2,fixed,maneuver_frame(body_earth,lvlh_axes))
+        call start(.true.); call fm%add(burn)
+        call check_true('no parameters',fm%n_params()==0)
+        call fm%get_acc(et,rv,acc,ok,mdot=mdot)
+        call fixed%get_direction(et,u,ok)
+        call burn%frame%rotate(et,rv,body_earth,fm%eph,u,w,ok)
+        a = 100.0_wp*(7000.0_wp/norm2(rv(1:3)))**2 + 3.0_wp*rv(4) + 0.1_wp*mass ! thrust
+        call check('user-defined engine',acc,-body_earth%mu*rv(1:3)/norm2(rv(1:3))**3 + &
+                                         a(1)/mass/1000.0_wp*w,1.0e-14_wp)
+        call check('user-defined engine, mass rate',[mdot],[-1.0e-3_wp*a(1)-1.0e-6_wp*a(1)**2],1.0e-14_wp)
+        call start(.false.); call fm%add(burn)
+        call check_partials('user-defined engine',fm,et,rv,10.0_wp,0.01_wp,1.0e-9_wp,1.0e-9_wp)
+        call check_mass_rate_partials()
+        call check_derivs_partials()
+    end subroutine maneuver_tests
+
+    subroutine check_mass_rate_partials()
+        !! compare the partials of the mass rate to finite differences
+        real(wp),dimension(3),parameter :: coeffs = [45.0_wp,-9.0_wp,1.0_wp]/60.0_wp
+        real(wp),dimension(7) :: dmdot,fd,x,h
+        real(wp) :: mdot,mp,mm
+        integer :: i,k
+        call fm%get_acc(et,rv,acc,ok,mdot=mdot,dmdot=dmdot)
+        h = [10.0_wp,10.0_wp,10.0_wp,0.01_wp,0.01_wp,0.01_wp,1.0_wp]
+        fd = 0.0_wp
+        do i = 1, 7
+            do k = 1, 3
+                x = [rv,mass]; x(i) = x(i) + k*h(i)
+                call fm%get_acc(et,x(1:6),a,ok,mass=x(7),mdot=mp)
+                x = [rv,mass]; x(i) = x(i) - k*h(i)
+                call fm%get_acc(et,x(1:6),a,ok,mass=x(7),mdot=mm)
+                fd(i) = fd(i) + coeffs(k)*(mp-mm)/h(i)
+            end do
+        end do
+        do i = 1, 7, 3 ! position, velocity, mass
+            k = min(i+2,7)
+            call check('partials of the mass rate',dmdot(i:k),fd(i:k),1.0e-10_wp)
+        end do
+    end subroutine check_mass_rate_partials
+
+    subroutine check_derivs_partials()
+        !! compare the derivative of the 7x7 STM (when it is the identity matrix, this is the
+        !! partials of the state derivative) to finite differences
+        real(wp),dimension(3),parameter :: coeffs = [45.0_wp,-9.0_wp,1.0_wp]/60.0_wp
+        real(wp),dimension(7),parameter :: h = [10.0_wp,10.0_wp,10.0_wp,0.01_wp,0.01_wp,0.01_wp,1.0_wp]
+        real(wp),dimension(56) :: x0,xdot
+        real(wp),dimension(7,7) :: a,fd
+        real(wp),dimension(7) :: x,xp,xm
+        integer :: i,k
+        x0 = 0.0_wp
+        x0(1:7) = [rv,mass]
+        fd = 0.0_wp
+        do i = 1, 7
+            x0(7+(i-1)*7+i) = 1.0_wp
+            do k = 1, 3
+                x = x0(1:7); x(i) = x(i) + k*h(i)
+                call fm%derivs(et,x,xp,ok); call check_true('derivs status',ok)
+                x = x0(1:7); x(i) = x(i) - k*h(i)
+                call fm%derivs(et,x,xm,ok); call check_true('derivs status',ok)
+                fd(:,i) = fd(:,i) + coeffs(k)*(xp-xm)/h(i)
+            end do
+        end do
+        call fm%derivs(et,x0,xdot,ok)
+        call check_true('derivs status',ok)
+        a = reshape(xdot(8:56),[7,7])
+        ! (compare the rows separately, since they have different units)
+        do i = 1, 7
+            call check('derivs: position partials',a(i,1:3),fd(i,1:3),1.0e-8_wp)
+            call check('derivs: velocity partials',a(i,4:6),fd(i,4:6),1.0e-8_wp)
+            call check('derivs: mass partials',a(i,7:7),fd(i,7:7),1.0e-8_wp)
+        end do
+    end subroutine check_derivs_partials
+
+    subroutine perturb(fmod,i,iparam,dp)
+        !! change one of the parameters of a maneuver that uses
+        !! [[quadratic_control_law]] and [[constant_thrust_engine]]
+        type(force_model_class),intent(inout) :: fmod
+        integer,intent(in)  :: i      !! index of the maneuver in the list of forces
+        integer,intent(in)  :: iparam !! parameter number
+        real(wp),intent(in) :: dp     !! amount to add to it
+        select type (f => fmod%forces(i)%f)
+        type is (maneuver_force)
+            select type (c => f%control_law)
+            type is (quadratic_control_law)
+                select case (iparam)
+                case(1); c%t0        = c%t0        + dp
+                case(2); c%alpha0    = c%alpha0    + dp
+                case(3); c%alphadot  = c%alphadot  + dp
+                case(4); c%alphaddot = c%alphaddot + dp
+                case(5); c%beta0     = c%beta0     + dp
+                case(6); c%betadot   = c%betadot   + dp
+                case(7); c%betaddot  = c%betaddot  + dp
+                end select
+            end select
+            select type (e => f%engine)
+            type is (constant_thrust_engine)
+                select case (iparam)
+                case(8); e%thrust = e%thrust + dp
+                case(9); e%isp    = e%isp    + dp
+                end select
+            end select
+        class default
+            error stop 'test failed: not a maneuver'
+        end select
+    end subroutine perturb
+
+    subroutine check_param_partials(what,x)
+        !! compare the parameter partials for one maneuver to finite differences
+        character(len=*),intent(in) :: what
+        real(wp),dimension(6),intent(in) :: x
+        real(wp),dimension(3),parameter :: coeffs = [45.0_wp,-9.0_wp,1.0_wp]/60.0_wp
+        real(wp),dimension(9),parameter :: h = [4.0_wp,1.0e-2_wp,1.0e-4_wp,1.0e-6_wp,1.0e-2_wp,&
+                                                1.0e-4_wp,1.0e-6_wp,1.0_wp,1.0_wp] !! steps
+        character(len=1),dimension(9),parameter :: num = ['1','2','3','4','5','6','7','8','9']
+        type(force_model_class) :: fp,fmm
+        real(wp),dimension(3,9) :: dadp
+        real(wp),dimension(9) :: dmdotdp
+        real(wp),dimension(3) :: ap,am
+        real(wp),dimension(4) :: fd
+        real(wp) :: mp,mm
+        integer :: i,k
+        call check_true('number of parameters',fm%n_params()==9)
+        call fm%get_param_partials(et,x,dadp,dmdotdp,ok)
+        call check_true('parameter partials status',ok)
+        do i = 1, 9
+            fd = 0.0_wp
+            do k = 1, 3
+                fp  = fm; call perturb(fp, 1,i, k*h(i))
+                fmm = fm; call perturb(fmm,1,i,-k*h(i))
+                call fp%get_acc( et,x,ap,ok,mdot=mp)
+                call fmm%get_acc(et,x,am,ok,mdot=mm)
+                fd = fd + coeffs(k)*([ap,mp]-[am,mm])/h(i)
+            end do
+            call check(what//': da/dp'//num(i),dadp(:,i),fd(1:3),1.0e-9_wp)
+            call check(what//': dmdot/dp'//num(i),dmdotdp(i:i),fd(4:4),1.0e-9_wp)
+        end do
+    end subroutine check_param_partials
+
+    subroutine maneuver_propagation_tests()
+        !! compare to the rocket equation
+        type(constant_thrust_engine) :: engine
+        type(quadratic_control_law)  :: control
+        type(maneuver_force) :: burn
+        real(wp),dimension(7) :: x0,xf
+        real(wp),dimension(6) :: x6
+        real(wp),dimension(3) :: u
+        real(wp) :: mf,ve,mdot,dr
+        real(wp),parameter :: dt = 600.0_wp
+
+        ! constant inertial direction, with no gravity:
+        call engine%initialize(thrust=1000.0_wp,isp=300.0_wp)
+        call control%initialize(t0=et,alpha0=0.5_wp,beta0=0.6_wp)
+        call burn%initialize(engine,control,maneuver_frame(body_earth,inertial_axes))
+        call start(.false.); call fm%add(burn)
+        x0 = [rv,mass]
+        call propagate_fm(fm,et,dt,x0,xf,60.0_wp)
+        call control%get_direction(et,u,ok)
+        ve   = 300.0_wp*9.80665_wp/1000.0_wp ! exhaust velocity [km/s]
+        mdot = 1.0_wp/ve
+        mf   = mass - mdot*dt
+        dr   = ve*(dt - (mf/mdot)*log(mass/mf))
+        call check('rocket equation: mass',xf(7:7),[mf],1.0e-13_wp)
+        call check('rocket equation: velocity',xf(4:6)-rv(4:6),ve*log(mass/mf)*u,1.0e-11_wp)
+        call check('rocket equation: position',xf(1:3)-rv(1:3)-rv(4:6)*dt,dr*u,1.0e-9_wp)
+
+        ! the mass is constant if it isn't in the state:
+        call propagate_fm(fm,et,dt,x0(1:6),x6,60.0_wp)
+        call check('constant mass',x6(4:6)-rv(4:6),1.0_wp/mass*dt*u,1.0e-11_wp)
+
+        ! with the maneuver disabled:
+        fm%forces(1)%f%enabled = .false.
+        call propagate_fm(fm,et,dt,x0,xf,60.0_wp)
+        call check('no maneuver',xf,[rv(1:3)+rv(4:6)*dt,rv(4:6),mass],1.0e-13_wp)
+    end subroutine maneuver_propagation_tests
+
+    subroutine propagate_burns(fmod,x0,xf,times)
+        !! burn 1, coast, and then burn 2. The maneuvers are forces 7 and 8.
+        !! If `x0` includes the segment time partials, they are also computed.
+        type(force_model_class),intent(inout) :: fmod
+        real(wp),dimension(:),intent(in) :: x0
+        real(wp),dimension(size(x0)),intent(out) :: xf
+        real(wp),dimension(4),intent(in),optional :: times !! segment times [sec from `et`]
+        real(wp),dimension(4) :: t
+        real(wp),dimension(size(x0)) :: x
+        logical :: time_partials
+        integer :: i
+        t = segment_times
+        if (present(times)) t = times
+        time_partials = size(x0)>56+7*fmod%n_params()
+        x = x0
+        do i = 1, 3
+            fmod%forces(7)%f%enabled = i==1
+            fmod%forces(8)%f%enabled = i==3
+            if (time_partials) then
+                call fmod%start_segment(et+t(i),x,i,ok)
+                call check_true('start_segment',ok)
+            end if
+            call propagate_fm(fmod,et+t(i),t(i+1)-t(i),x,xf,30.0_wp)
+            x = xf
+            if (time_partials) then
+                call fmod%end_segment(et+t(i+1),x,i+1,ok)
+                call check_true('end_segment',ok)
+            end if
+        end do
+        xf = x
+    end subroutine propagate_burns
+
+    subroutine maneuver_sensitivity_tests()
+        !! compare the 7x7 STM, the parameter partials, and the segment time partials to finite
+        !! differences of a trajectory with two maneuvers, and all the other forces.
+        integer,parameter :: np = 18 !! number of parameters
+        integer,parameter :: nt = 4  !! number of segment times
+        real(wp),dimension(56+7*(np+nt)) :: x0,xf
+        real(wp),dimension(56+7*np) :: xfp
+        real(wp),dimension(56) :: xf56
+        real(wp),dimension(7)  :: x,xp,xm,total
+        real(wp),dimension(7,7+np+nt) :: partials,fd
+        real(wp),dimension(4) :: t
+        real(wp),dimension(3),parameter :: coeffs = [45.0_wp,-9.0_wp,1.0_wp]/60.0_wp
+        real(wp),dimension(7),parameter :: h = [1.0_wp,1.0_wp,1.0_wp,1.0e-3_wp,1.0e-3_wp,1.0e-3_wp,0.5_wp]
+        real(wp),dimension(9),parameter :: hp = [2.0_wp,1.0e-2_wp,1.0e-5_wp,3.0e-8_wp,1.0e-2_wp,&
+                                                 1.0e-5_wp,3.0e-8_wp,1.0_wp,1.0_wp]
+        real(wp),parameter :: ht = 1.0_wp !! step for the segment times [sec]
+        type(maneuver_force) :: burn1,burn2
+        type(force_model_class) :: fp
+        character(len=5) :: str
+        integer :: i,k,m
+
+        call build_all(fm)
+        fm%forces(5)%f%enabled = .false. ! (srp, since the integrator isn't stopped at the shadow crossings)
+        call build_maneuver(burn1,maneuver_frame(body_earth,lvlh_axes))
+        call build_maneuver(burn2,maneuver_frame(body_moon,vuw_axes))
+        call fm%add(burn1)
+        call fm%add(burn2)
+        call check_true('two maneuvers',fm%n_params()==np)
+
+        x0 = 0.0_wp
+        x0(1:7) = [rv(1:5),1.6_wp,mass]
+        do i = 1, 7
+            x0(7+(i-1)*7+i) = 1.0_wp
+        end do
+        call propagate_burns(fm,x0,xf)
+        call propagate_burns(fm,x0(1:7),x)
+        call check('state with and without the partials',xf(1:7),x,1.0e-11_wp)
+        call propagate_burns(fm,x0(1:56),xf56)
+        call check('stm with and without the parameters',xf(1:56),xf56,1.0e-10_wp)
+        call propagate_burns(fm,x0(1:56+7*np),xfp)
+        call check('partials with and without the times',xf(1:56+7*np),xfp,1.0e-10_wp)
+        partials = reshape(xf(8:),[7,7+np+nt])
+
+        fd = 0.0_wp
+        do i = 1, 7+np+nt
+            do k = 1, 3
+                if (i<=7) then
+                    x = x0(1:7); x(i) = x(i) + k*h(i)
+                    call propagate_burns(fm,x,xp)
+                    x = x0(1:7); x(i) = x(i) - k*h(i)
+                    call propagate_burns(fm,x,xm)
+                    fd(:,i) = fd(:,i) + coeffs(k)*(xp-xm)/h(i)
+                else if (i<=7+np) then
+                    m = mod(i-8,9) + 1 ! parameter number in the maneuver
+                    fp = fm; call perturb(fp,7+(i-8)/9,m,k*hp(m))
+                    call propagate_burns(fp,x0(1:7),xp)
+                    fp = fm; call perturb(fp,7+(i-8)/9,m,-k*hp(m))
+                    call propagate_burns(fp,x0(1:7),xm)
+                    fd(:,i) = fd(:,i) + coeffs(k)*(xp-xm)/hp(m)
+                else
+                    m = i - 7 - np ! segment time number
+                    t = segment_times; t(m) = t(m) + k*ht
+                    call propagate_burns(fm,x0(1:7),xp,times=t)
+                    t = segment_times; t(m) = t(m) - k*ht
+                    call propagate_burns(fm,x0(1:7),xm,times=t)
+                    fd(:,i) = fd(:,i) + coeffs(k)*(xp-xm)/ht
+                end if
+            end do
+            write(str,'(I0)') i
+            call check('sensitivity: dr/dx '//str,partials(1:3,i),fd(1:3,i),1.0e-8_wp)
+            call check('sensitivity: dv/dx '//str,partials(4:6,i),fd(4:6,i),1.0e-8_wp)
+            call check('sensitivity: dm/dx '//str,partials(7:7,i),fd(7:7,i),1.0e-8_wp,abs_tol=1.0e-9_wp)
+        end do
+
+        ! move the second maneuver, without changing the duration or the control law
+        ! relative to the start time:
+        associate (d => partials(:,7+np+1:), s => partials(:,8:7+np))
+            total = d(:,3) + d(:,4) + s(:,10)
+        end associate
+        x = 0.0_wp
+        do k = 1, 3
+            t = segment_times; t(3:4) = t(3:4) + k*ht
+            fp = fm; call perturb(fp,8,1,k*ht)
+            call propagate_burns(fp,x0(1:7),xp,times=t)
+            t = segment_times; t(3:4) = t(3:4) - k*ht
+            fp = fm; call perturb(fp,8,1,-k*ht)
+            call propagate_burns(fp,x0(1:7),xm,times=t)
+            x = x + coeffs(k)*(xp-xm)/ht
+        end do
+        call check('move a maneuver: dr/dt',total(1:3),x(1:3),1.0e-8_wp)
+        call check('move a maneuver: dv/dt',total(4:6),x(4:6),1.0e-8_wp)
+        call check('move a maneuver: dm/dt',total(7:7),x(7:7),0.0_wp,abs_tol=1.0e-9_wp)
+    end subroutine maneuver_sensitivity_tests
+
+    subroutine segment_time_tests()
+        !! segment times for a coast, with forces that are functions of time
+        real(wp),dimension(56+7*3) :: x0,x,xf
+        real(wp),dimension(42) :: xbad
+        real(wp),dimension(7) :: x1,xp,xm,fd
+        real(wp),dimension(7,3) :: d
+        real(wp),dimension(3),parameter :: coeffs = [45.0_wp,-9.0_wp,1.0_wp]/60.0_wp
+        type(zonal_gravity_force) :: zonal
+        type(third_body_force) :: moon
+        integer :: i,k
+        real(wp),parameter :: dt = 4000.0_wp, h = 5.0_wp
+
+        ! exaggerate the time dependence:
+        call zonal%initialize(body_earth%mu,req,0.1_wp,0.1_wp,0.1_wp,icrf_to_body=fast_rotation)
+        call moon%initialize(body_moon)
+        call start(.false.); call fm%add(zonal); call fm%add(moon)
+        call check_true('no parameters',fm%n_params()==0)
+
+        x0 = 0.0_wp
+        x0(1:7) = [12000.0_wp,-9000.0_wp,5000.0_wp,2.0_wp,3.5_wp,2.5_wp,mass]
+        do i = 1, 7
+            x0(7+(i-1)*7+i) = 1.0_wp
+        end do
+        x = x0
+        do i = 1, 2
+            call fm%start_segment(et+(i-1)*dt/2.0_wp,x,i,ok);   call check_true('start_segment',ok)
+            call propagate_fm(fm,et+(i-1)*dt/2.0_wp,dt/2.0_wp,x,xf,60.0_wp)
+            x = xf
+            call fm%end_segment(et+i*dt/2.0_wp,x,i+1,ok); call check_true('end_segment',ok)
+        end do
+        d = reshape(x(57:),[7,3])
+
+        ! nothing happens at the time in the middle:
+        call check('coast: middle time',d(1:6,2),[(0.0_wp,i=1,6)],1.0e-9_wp)
+
+        ! the start time, the end time, and both (a change in the epoch):
+        do i = 1, 3
+            fd = 0.0_wp
+            do k = 1, 3
+                x1 = x0(1:7)
+                call propagate_fm(fm,et+k*h*merge(0,1,i==2),dt+k*h*merge(-1,merge(1,0,i==2),i==1),x1,xp,60.0_wp)
+                call propagate_fm(fm,et-k*h*merge(0,1,i==2),dt-k*h*merge(-1,merge(1,0,i==2),i==1),x1,xm,60.0_wp)
+                fd = fd + coeffs(k)*(xp-xm)/h
+            end do
+            select case (i)
+            case(1); x1 = d(:,1)
+            case(2); x1 = d(:,3)
+            case(3); x1 = d(:,1) + d(:,3)
+            end select
+            call check('coast: dr/dt',x1(1:3),fd(1:3),1.0e-8_wp)
+            call check('coast: dv/dt',x1(4:6),fd(4:6),1.0e-8_wp)
+        end do
+        call check_true('coast: the epoch matters',norm2(x1(1:3))>0.01_wp*norm2(d(1:3,3)))
+        call check_true('coast: mass',all(d(7,:)==0.0_wp))
+
+        ! errors:
+        x = x0
+        call fm%start_segment(et,x,0,ok);       call check_true('invalid time number',.not. ok)
+        call fm%end_segment(et,x,4,ok);         call check_true('invalid time number',.not. ok)
+        call fm%start_segment(et,x(1:56),1,ok); call check_true('no time partials',.not. ok)
+        call fm%start_segment(et,x(1:76),1,ok); call check_true('invalid size',.not. ok)
+        xbad = 1.0_wp
+        call fm%start_segment(et,xbad,1,ok);    call check_true('invalid size',.not. ok)
+        call fm%derivs(et,x(1:76),xf(1:76),ok); call check_true('derivs: invalid size',.not. ok)
+        nullify(fm%eph)
+        call fm%start_segment(et,x,1,ok);       call check_true('no ephemeris',.not. ok)
+        call check_true('x is not changed after an error',all(x==x0))
+        write(*,*) 'segment time error tests passed'
+    end subroutine segment_time_tests
+
+    subroutine maneuver_error_tests()
+        type(constant_thrust_engine) :: engine
+        type(bad_engine)             :: engine2
+        type(quadratic_control_law)  :: control
+        type(fixed_control_law)      :: fixed
+        type(maneuver_force)         :: burn,not_initialized
+        real(wp),dimension(:,:),allocatable :: dadp
+        real(wp),dimension(:),allocatable   :: dmdotdp
+        real(wp),dimension(6) :: x
+        real(wp),dimension(7) :: x7,xdot7
+        real(wp),dimension(63) :: x63,xdot63
+        integer :: i
+
+        call engine%initialize(thrust=400.0_wp,isp=320.0_wp)
+        call control%initialize(t0=et)
+        call expect_failure(not_initialized,'maneuver not initialized')
+        call build_maneuver(burn,maneuver_frame(body_earth,lvlh_axes))
+        call expect_failure(burn,'maneuver: no mass',no_mass=.true.)
+        call check_param_failure()
+        burn%frame%axes = 4
+        call expect_failure(burn,'maneuver: invalid axes')
+        call check_param_failure()
+        call check_true('invalid frame name',burn%frame%name()=='J2000-Earth-INVALID')
+        burn%frame = maneuver_frame(body_moon,lvlh_axes)
+        call expect_failure(burn,'maneuver: no ephemeris',no_eph=.true.)
+        burn%frame = maneuver_frame(body_mars,lvlh_axes)
+        call expect_failure(burn,'maneuver: body not in the ephemeris')
+        call engine%initialize(thrust=400.0_wp,isp=0.0_wp)
+        call burn%initialize(engine,control,maneuver_frame(body_earth,lvlh_axes))
+        call expect_failure(burn,'maneuver: zero isp')
+        call check_param_failure()
+        call fm%derivs(et,[rv,mass],xdot7,ok)
+        call check_true('maneuver: derivs',.not. ok .and. all(xdot7==0.0_wp))
+        call engine%initialize(thrust=-1.0_wp,isp=320.0_wp)
+        call burn%initialize(engine,control,maneuver_frame(body_earth,lvlh_axes))
+        call expect_failure(burn,'maneuver: negative thrust')
+        call engine%initialize(thrust=400.0_wp,isp=320.0_wp)
+        fixed%fail = .true.
+        call burn%initialize(engine,fixed,maneuver_frame(body_earth,lvlh_axes))
+        call expect_failure(burn,'maneuver: control law failure')
+        call check_param_failure()
+
+        ! the partials fail, but not the acceleration:
+        call engine2%initialize(thrust=400.0_wp,isp=320.0_wp)
+        call burn%initialize(engine2,control,maneuver_frame(body_earth,lvlh_axes))
+        call start(.false.); call fm%add(burn)
+        call fm%get_acc(et,rv,acc,ok)
+        call check_true('bad engine: acceleration',ok)
+        call check_param_failure()
+        call check_true('bad engine: error message',&
+            fm%error_message=='Error computing parameter partials: maneuver (J2000-Earth-LVLH)')
+
+        ! radial velocity:
+        x = [rv(1:3),0.001_wp*rv(1:3)]
+        x(1:3) = [7000.0_wp,0.0_wp,0.0_wp]; x(4:6) = [1.0_wp,0.0_wp,0.0_wp]
+        do i = inertial_axes, vuw_axes
+            call build_maneuver(burn,maneuver_frame(body_earth,i))
+            call start(.false.); call fm%add(burn)
+            call fm%get_acc(et,x,acc,ok)
+            call check_true('maneuver: radial velocity',ok .eqv. i==inertial_axes)
+        end do
+
+        ! the mass is in the state, so the one in the class isn't used:
+        fm%mass = 0.0_wp
+        x7 = [rv,mass]
+        call fm%derivs(et,x7,xdot7,ok)
+        call check_true('mass in the state',ok .and. xdot7(7)<0.0_wp)
+        x7(7) = 0.0_wp
+        fm%mass = mass
+        call fm%derivs(et,x7,xdot7,ok)
+        call check_true('zero mass in the state',.not. ok .and. all(xdot7==0.0_wp))
+
+        ! wrong sizes:
+        call start(.true.); call fm%add(burn)
+        allocate(dadp(3,7),dmdotdp(7))
+        call fm%get_param_partials(et,rv,dadp,dmdotdp,ok)
+        call check_true('wrong number of parameters',.not. ok)
+        x63      = 0.0_wp
+        x63(1:7) = [rv,mass]
+        call fm%derivs(et,x63,xdot63,ok) ! room for only one of the parameters
+        call check_true('derivs: wrong number of parameters',.not. ok .and. all(xdot63==0.0_wp))
+        call start(.true.)
+        call fm%get_param_partials(et,rv,dadp(:,1:0),dmdotdp(1:0),ok)
+        call check_true('no parameters',ok)
+        write(*,*) 'maneuver error tests passed'
+    end subroutine maneuver_error_tests
+
+    subroutine check_param_failure()
+        !! for the current force model
+        real(wp),dimension(3,fm%n_params()) :: p
+        real(wp),dimension(fm%n_params()) :: q
+        call fm%get_param_partials(et,rv,p,q,ok)
+        call check_true('parameter partials failure',.not. ok .and. all(p==0.0_wp) .and. all(q==0.0_wp))
+    end subroutine check_param_failure
 
     subroutine error_tests()
         type(zonal_gravity_force) :: zonal

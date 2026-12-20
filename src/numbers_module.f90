@@ -29,6 +29,8 @@
     real(wp),parameter,public :: universal_grav_constant = 6.67408e-20_wp !! CODATA-recommended universal gravitational
                                                                           !! constant \( km^3/kg-s^2  \)
 
+    real(wp),parameter,public :: standard_gravity = 9.80665_wp !! standard gravity, for specific impulse (m/s^2)
+
     real(wp),parameter,public :: c_light = 299792.458_wp !! speed of light in km/s
     real(wp),parameter,public :: solar_luminosity = 3.828e+26_wp !! nominal solar luminosity (W)
         !! see: "Resolution B3 on recommended nominal conversion constants for selected solar and planetary properties". IAU. 2015

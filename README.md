@@ -25,6 +25,7 @@ The **Fortran Astrodynamics Toolkit** is a comprehensive library, written in mod
    - [x] geopotential gravity
    - [x] solar radiation pressure
    - [x] atmospheric drag
+   - [x] finite burn maneuvers (with partials)
    - [ ] relativistic effects
  * Reference frames
    - [x] IAU_EARTH

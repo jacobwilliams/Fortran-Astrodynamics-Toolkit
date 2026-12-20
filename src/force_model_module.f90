@@ -4,9 +4,15 @@
 !
 !  A [[force_model_class]] is a list of forces. Each one adds its part to the total
 !  acceleration of the spacecraft, and (optionally) its part to the partial derivatives
-!  of the acceleration with respect to the position and velocity. The partials can be used
+!  of the acceleration with respect to the position, velocity, and mass. The partials can be used
 !  to integrate the state transition matrix along with the state
 !  (see the `derivs` method of [[force_model_class]]).
+!
+!  A force can also change the mass of the spacecraft, and can have parameters that the partials
+!  are computed for (for example, the thrust and control law coefficients of a [[maneuver_force]]).
+!
+!  The partials with respect to the times where a trajectory starts and ends, and where
+!  maneuvers start and stop, can also be computed (see [[start_segment]]).
 !
 !  The forces are computed with the lower-level routines in this library:
 !
@@ -18,6 +24,7 @@
 !  | [[third_body_force]]         | third-body point mass          | [[third_body_gravity_alt]] or [[third_body_gravity]] | [[third_body_gravity_gradient]] |
 !  | [[drag_force]]               | atmospheric drag               | [[drag_acceleration]], with any [[atmosphere_class]] | [[drag_acceleration]] |
 !  | [[solar_radiation_force]]    | solar radiation pressure, with eclipses | [[solar_radiation_pressure]] | [[pointmass_gravity_gradient]], [[solar_fraction_alt]] |
+!  | [[maneuver_force]]           | finite burn (see [[maneuver_module]]) | any [[engine_class]] and [[control_law_class]] | [[maneuver_force]] |
 !
 !  New forces can be created by extending [[force_class]], and new
 !  atmosphere models by extending [[atmosphere_class]].
@@ -97,6 +104,7 @@
 !```
 !
 !### See also
+!  * [[maneuver_module]]
 !  * [[astro_partials_module]]
 !  * [[gravity_module]]
 !  * [[geopotential_module]]
@@ -106,7 +114,7 @@
     module force_model_module
 
     use kind_module,           only: wp
-    use numbers_module,        only: zero,one,identity_3x3,identity_6x6
+    use numbers_module,        only: zero,one,identity_3x3
     use conversion_module,     only: m2km
     use celestial_body_module, only: celestial_body,body_sun
     use ephemeris_module,      only: ephemeris_class
@@ -143,6 +151,13 @@
                                                  !! a [[force_model_class]] can have this.
     contains
         procedure(force_acc_func),deferred,public :: get_acc !! compute the acceleration and the partials
+        procedure,public :: get_mass_rate      => default_mass_rate      !! compute the time derivative of the mass
+                                                                         !! (zero unless overridden)
+        procedure,public :: n_params           => default_n_params       !! the number of parameters
+                                                                         !! (zero unless overridden)
+        procedure,public :: get_param_partials => default_param_partials !! compute the partials with respect to
+                                                                         !! the parameters (must be overridden
+                                                                         !! if there are any)
     end type force_class
 
     type,abstract,extends(force_class),public :: body_fixed_force_class
@@ -262,7 +277,8 @@
         !! A force model, which is a list of forces that are added together.
         type(celestial_body) :: central_body !! the central body
         real(wp) :: mass = zero !! spacecraft mass [kg]
-                                !! (required for drag and solar radiation pressure)
+                                !! (required for drag, solar radiation pressure, and maneuvers,
+                                !! unless it is an input or part of the state)
         class(ephemeris_class),pointer :: eph => null() !! the ephemeris
                                 !! (required for third bodies and solar radiation pressure)
         type(force_container),dimension(:),allocatable :: forces !! the list of forces, in the order
@@ -272,13 +288,17 @@
         procedure,public :: initialize => initialize_force_model
         procedure,public :: add        => add_force
         procedure,public :: get_acc    => force_model_acc
+        procedure,public :: n_params   => force_model_n_params
+        procedure,public :: get_param_partials => force_model_param_partials
         procedure,public :: derivs     => force_model_derivs
+        procedure,public :: start_segment
+        procedure,public :: end_segment
         procedure,public :: destroy    => destroy_force_model
     end type force_model_class
 
     abstract interface
 
-        subroutine force_acc_func(me,et,rv,mass,central_body,eph,acc,status_ok,dadr,dadv)
+        subroutine force_acc_func(me,et,rv,mass,central_body,eph,acc,status_ok,dadr,dadv,dadm)
         !! Compute the acceleration of the spacecraft due to a force,
         !! and optionally its partial derivatives.
         import :: wp,force_class,celestial_body,ephemeris_class
@@ -294,6 +314,7 @@
         logical,intent(out)                           :: status_ok    !! true if there were no problems
         real(wp),dimension(3,3),intent(out),optional  :: dadr         !! \( \partial \mathbf{a}/\partial \mathbf{r} \) [1/s^2]
         real(wp),dimension(3,3),intent(out),optional  :: dadv         !! \( \partial \mathbf{a}/\partial \mathbf{v} \) [1/s]
+        real(wp),dimension(3),intent(out),optional    :: dadm         !! \( \partial \mathbf{a}/\partial m \) [km/s^2/kg]
         end subroutine force_acc_func
 
         subroutine density_func(me,et,r,rho,status_ok,drho_dr)
@@ -444,7 +465,7 @@
 !>
 !  Compute the total acceleration of the spacecraft, and optionally its partials.
 
-    subroutine force_model_acc(me,et,rv,acc,status_ok,dadr,dadv,mass,contributions)
+    subroutine force_model_acc(me,et,rv,acc,status_ok,dadr,dadv,mass,contributions,dadm,mdot,dmdot)
 
     implicit none
 
@@ -462,16 +483,24 @@
     real(wp),dimension(:,:),allocatable,intent(out),optional :: contributions
         !! the acceleration due to each force: `contributions(:,i)` is for `forces(i)`.
         !! (zero for the ones that are not enabled) [km/s^2]
+    real(wp),dimension(3),intent(out),optional   :: dadm      !! \( \partial \mathbf{a}/\partial m \) [km/s^2/kg]
+    real(wp),intent(out),optional                :: mdot      !! time derivative of the mass (negative if
+                                                              !! mass is being used) [kg/s]
+    real(wp),dimension(7),intent(out),optional   :: dmdot     !! partials of `mdot` with respect
+                                                              !! to \([\mathbf{r},\mathbf{v},m]\)
 
     real(wp),dimension(3)   :: a  !! acceleration due to one force
     real(wp),dimension(3,3) :: ar !! partial of `a` w.r.t. position
     real(wp),dimension(3,3) :: av !! partial of `a` w.r.t. velocity
+    real(wp),dimension(3)   :: am !! partial of `a` w.r.t. mass
+    real(wp),dimension(7)   :: dmd !! partials of `md`
+    real(wp) :: md       !! mass rate due to one force
     real(wp) :: m        !! spacecraft mass
     logical  :: partials !! if the partials are to be computed
     integer  :: i        !! counter
     integer  :: n        !! number of forces
 
-    partials = present(dadr) .or. present(dadv)
+    partials = present(dadr) .or. present(dadv) .or. present(dadm)
     m = me%mass
     if (present(mass)) m = mass
     n = 0
@@ -489,10 +518,12 @@
     do i = 1, n
         if (.not. me%forces(i)%f%enabled) cycle
         if (partials) then
-            call me%forces(i)%f%get_acc(et,rv,m,me%central_body,me%eph,a,status_ok,ar,av)
+            call me%forces(i)%f%get_acc(et,rv,m,me%central_body,me%eph,a,status_ok,ar,av,am)
         else
             call me%forces(i)%f%get_acc(et,rv,m,me%central_body,me%eph,a,status_ok)
         end if
+        if (status_ok .and. (present(mdot) .or. present(dmdot))) &
+            call me%forces(i)%f%get_mass_rate(et,rv,m,me%central_body,me%eph,md,status_ok,dmd)
         if (.not. status_ok) then
             me%error_message = 'Error computing force: '//force_name(me%forces(i)%f)
             call zero_outputs()
@@ -502,6 +533,9 @@
         acc = acc + a
         if (present(dadr)) dadr = dadr + ar
         if (present(dadv)) dadv = dadv + av
+        if (present(dadm)) dadm = dadm + am
+        if (present(mdot)) mdot = mdot + md
+        if (present(dmdot)) dmdot = dmdot + dmd
         if (present(contributions)) contributions(:,i) = a
     end do
 
@@ -511,6 +545,9 @@
             acc = zero
             if (present(dadr)) dadr = zero
             if (present(dadv)) dadv = zero
+            if (present(dadm)) dadm = zero
+            if (present(mdot)) mdot = zero
+            if (present(dmdot)) dmdot = zero
         end subroutine zero_outputs
 
     end subroutine force_model_acc
@@ -518,16 +555,130 @@
 
 !*****************************************************************************************
 !>
-!  Derivatives of the state, or the state and the state transition matrix,
-!  for use with the integrators. The size of `x` determines which:
+!  The total number of parameters of all the forces.
 !
-!  * 6: \([\mathbf{r},\mathbf{v}]\)
-!  * 42: \([\mathbf{r},\mathbf{v},\mathbf{\Phi}]\), where \(\mathbf{\Phi}\) is the 6x6 state transition
-!    matrix, stored by columns (the same as in [[crtbp_derivs_with_stm]]):
+!  The forces that are not enabled are included in this (their partials are
+!  zero), so that a maneuver can be turned on and off without changing
+!  the size of the state vector used in `derivs`.
+
+    pure function force_model_n_params(me) result(n)
+
+    implicit none
+
+    class(force_model_class),intent(in) :: me
+    integer :: n !! number of parameters
+
+    integer :: i !! counter
+
+    n = 0
+    if (.not. allocated(me%forces)) return
+    do i = 1, size(me%forces)
+        n = n + me%forces(i)%f%n_params()
+    end do
+
+    end function force_model_n_params
+!*****************************************************************************************
+
+!*****************************************************************************************
+!>
+!  Compute the partials of the total acceleration and the mass rate with respect
+!  to the parameters of all the forces. They are in the order that the forces were added.
+
+    subroutine force_model_param_partials(me,et,rv,dadp,dmdotdp,status_ok,mass)
+
+    implicit none
+
+    class(force_model_class),intent(inout) :: me
+    real(wp),intent(in)                    :: et        !! ephemeris time [sec]
+    real(wp),dimension(6),intent(in)       :: rv        !! state of the spacecraft w.r.t. the
+                                                        !! central body (ICRF) [km, km/s]
+    real(wp),dimension(:,:),intent(out)    :: dadp      !! \( \partial \mathbf{a}/\partial \mathbf{p} \)
+                                                        !! (the size is `3 x n_params()`)
+    real(wp),dimension(:),intent(out)      :: dmdotdp   !! \( \partial \dot{m}/\partial \mathbf{p} \)
+                                                        !! (the size is `n_params()`)
+    logical,intent(out)                    :: status_ok !! true if there were no problems. If false, the
+                                                        !! outputs are zero, and see `error_message`.
+    real(wp),intent(in),optional           :: mass      !! spacecraft mass [kg]
+                                                        !! (if not present, the one in the class is used)
+
+    real(wp) :: m !! spacecraft mass
+    integer  :: i !! counter
+    integer  :: j !! number of parameters in the previous forces
+    integer  :: n !! number of parameters in one force
+
+    dadp    = zero
+    dmdotdp = zero
+    m = me%mass
+    if (present(mass)) m = mass
+
+    n = me%n_params()
+    status_ok = size(dadp,1)==3 .and. size(dadp,2)==n .and. size(dmdotdp)==n
+    if (.not. status_ok) then
+        me%error_message = 'Error in force model: wrong size of the parameter partials'
+        return
+    end if
+    if (n==0) return
+
+    j = 0
+    do i = 1, size(me%forces)
+        n = me%forces(i)%f%n_params()
+        if (n>0 .and. me%forces(i)%f%enabled) then
+            call me%forces(i)%f%get_param_partials(et,rv,m,me%central_body,me%eph,&
+                                                   dadp(:,j+1:j+n),dmdotdp(j+1:j+n),status_ok)
+            if (.not. status_ok) then
+                me%error_message = 'Error computing parameter partials: '//force_name(me%forces(i)%f)
+                dadp    = zero
+                dmdotdp = zero
+                return
+            end if
+        end if
+        j = j + n
+    end do
+
+    end subroutine force_model_param_partials
+!*****************************************************************************************
+
+!*****************************************************************************************
+!>
+!  Derivatives of the state, and optionally the mass, the state transition matrix, and the
+!  partials with respect to the parameters and the segment times, for use with the
+!  integrators. The size of `x` determines which:
 !
-!  $$ \dot{\mathbf{\Phi}} = \left[ \begin{array}{cc} \mathbf{0} & \mathbf{I} \\
+!  | Size              | `x`                                                                |
+!  |-------------------|--------------------------------------------------------------------|
+!  | 6                 | \([\mathbf{r},\mathbf{v}]\)                                        |
+!  | 42                | \([\mathbf{r},\mathbf{v},\mathbf{\Phi}]\)                          |
+!  | 7                 | \([\mathbf{r},\mathbf{v},m]\)                                      |
+!  | 56                | \([\mathbf{r},\mathbf{v},m,\mathbf{\Phi}]\)                        |
+!  | 56 + 7`n_params()` | \([\mathbf{r},\mathbf{v},m,\mathbf{\Phi},\mathbf{S}]\)            |
+!  | 56 + 7(`n_params()` + `nt`) | \([\mathbf{r},\mathbf{v},m,\mathbf{\Phi},\mathbf{S},\mathbf{D}]\) |
+!
+!  If the mass is not in the state, then it is constant. So, for a maneuver where
+!  propellant is being used, the mass should be included.
+!
+!  The state transition matrix \(\mathbf{\Phi}\) is 6x6, or 7x7 if the mass is included. It is stored
+!  by columns (the same as in [[crtbp_derivs_with_stm]]). The initial value is the identity matrix:
+!
+!  $$ \dot{\mathbf{\Phi}} = \mathbf{A} \mathbf{\Phi}, ~~~
+!     \mathbf{A} = \left[ \begin{array}{ccc} \mathbf{0} & \mathbf{I} & \mathbf{0} \\
 !     \partial \mathbf{a}/\partial \mathbf{r} &
-!     \partial \mathbf{a}/\partial \mathbf{v} \end{array} \right] \mathbf{\Phi} $$
+!     \partial \mathbf{a}/\partial \mathbf{v} &
+!     \partial \mathbf{a}/\partial m \\
+!     \partial \dot{m}/\partial \mathbf{r} &
+!     \partial \dot{m}/\partial \mathbf{v} &
+!     \partial \dot{m}/\partial m \end{array} \right] $$
+!
+!  \(\mathbf{S}\) is the partials of \([\mathbf{r},\mathbf{v},m]\) with respect to the
+!  parameters \(\mathbf{p}\) of all the forces (see `get_param_partials` for the order). It is
+!  7 x `n_params()`, and is also stored by columns. The initial value is normally zero:
+!
+!  $$ \dot{\mathbf{S}} = \mathbf{A} \mathbf{S} + \left[ \begin{array}{c} \mathbf{0} \\
+!     \partial \mathbf{a}/\partial \mathbf{p} \\
+!     \partial \dot{m}/\partial \mathbf{p} \end{array} \right] $$
+!
+!  \(\mathbf{D}\) is the partials of \([\mathbf{r},\mathbf{v},m]\) with respect to `nt` segment
+!  times, and is 7 x `nt`. The derivative is \( \dot{\mathbf{D}} = \mathbf{A} \mathbf{D} \), and
+!  the initial value is zero. See [[start_segment]] for how to use it.
 
     subroutine force_model_derivs(me,et,x,xdot,status_ok,mass)
 
@@ -535,43 +686,286 @@
 
     class(force_model_class),intent(inout) :: me
     real(wp),intent(in)                    :: et        !! ephemeris time [sec]
-    real(wp),dimension(:),intent(in)       :: x         !! state, or state and STM
+    real(wp),dimension(:),intent(in)       :: x         !! state, and optionally the mass, STM, parameter
+                                                        !! partials, and segment time partials
     real(wp),dimension(:),intent(out)      :: xdot      !! time derivative of `x` (same size as `x`)
     logical,intent(out)                    :: status_ok !! true if there were no problems. If false, `xdot`
                                                         !! is zero, and see `error_message`.
     real(wp),intent(in),optional           :: mass      !! spacecraft mass [kg]
-                                                        !! (if not present, the one in the class is used)
+                                                        !! (if not present, the one in the class is used.
+                                                        !! this is ignored if the mass is in `x`)
 
-    real(wp),dimension(3)   :: acc
+    real(wp),dimension(3)   :: acc,dadm
     real(wp),dimension(3,3) :: dadr,dadv
-    real(wp),dimension(6,6) :: phi,phi_dot
+    real(wp),dimension(7)   :: dmdot
+    real(wp),dimension(7,7) :: a     !! partials of the state derivative w.r.t. the state
+    real(wp),dimension(:,:),allocatable :: dadp    !! partials of `acc` w.r.t. the parameters
+    real(wp),dimension(:),allocatable   :: dmdotdp !! partials of `mdot` w.r.t. the parameters
+    real(wp) :: m    !! spacecraft mass
+    real(wp) :: mdot !! time derivative of the mass
+    integer  :: n    !! number of state variables: 6 or 7
+    integer  :: np   !! number of parameters in `x`
+    integer  :: i    !! counter
+    integer  :: j    !! index in `x`
 
     xdot = zero
 
-    if ((size(x)/=6 .and. size(x)/=42) .or. size(xdot)/=size(x)) then
-        status_ok = .false.
-        me%error_message = 'Error in force model: the size of the state vector must be 6 or 42'
+    n  = 0
+    np = 0
+    select case (size(x))
+    case(6,42); n = 6
+    case(7,56); n = 7
+    case default
+        np = me%n_params()
+        if (mod(size(x),7)==0 .and. size(x)>=56+7*np) n = 7
+    end select
+    status_ok = n>0 .and. size(xdot)==size(x)
+    if (.not. status_ok) then
+        me%error_message = 'Error in force model: the size of the state vector must be '//&
+                           '6, 42, 7, 56, or 56 + 7*(n_params() + number of segment times)'
         return
     end if
 
-    if (size(x)==6) then
-        call me%get_acc(et,x(1:6),acc,status_ok,mass=mass)
+    m = me%mass
+    if (present(mass)) m = mass
+    if (n==7) m = x(7)
+
+    if (size(x)==n) then
+        call me%get_acc(et,x(1:6),acc,status_ok,mass=m,mdot=mdot)
     else
-        call me%get_acc(et,x(1:6),acc,status_ok,dadr,dadv,mass=mass)
+        call me%get_acc(et,x(1:6),acc,status_ok,dadr,dadv,mass=m,dadm=dadm,mdot=mdot,dmdot=dmdot)
+        a = zero
+        a(1:3,4:6) = identity_3x3
+        a(4:6,1:3) = dadr
+        a(4:6,4:6) = dadv
+        a(4:6,7)   = dadm
+        a(7,:)     = dmdot
     end if
     if (.not. status_ok) return
+    if (np>0) then
+        allocate(dadp(3,np),dmdotdp(np))
+        call me%get_param_partials(et,x(1:6),dadp,dmdotdp,status_ok,mass=m)
+        if (.not. status_ok) return
+    end if
 
     xdot(1:3) = x(4:6)
     xdot(4:6) = acc
+    if (n==7) xdot(7) = mdot
 
-    if (size(x)==42) then
-        phi = reshape(x(7:42), [6,6])
-        phi_dot(1:3,:) = phi(4:6,:)
-        phi_dot(4:6,:) = matmul(dadr,phi(1:3,:)) + matmul(dadv,phi(4:6,:))
-        xdot(7:42) = reshape(phi_dot, [36])
-    end if
+    ! the columns of the state transition matrix, the parameter partials, and then the segment time partials:
+    do i = 1, size(x)/n - 1
+        j = i*n
+        xdot(j+1:j+n) = matmul(a(1:n,1:n),x(j+1:j+n))
+        if (i>n .and. i<=n+np) then
+            xdot(j+4:j+6) = xdot(j+4:j+6) + dadp(:,i-n)
+            xdot(j+7)     = xdot(j+7)     + dmdotdp(i-n)
+        end if
+    end do
 
     end subroutine force_model_derivs
+!*****************************************************************************************
+
+!*****************************************************************************************
+!>
+!  Start a segment of a trajectory. This and [[end_segment]] are used to compute the partials
+!  of the state with respect to the times of the segment boundaries.
+!
+!  A trajectory is divided into segments at the times where the acceleration is discontinuous (for
+!  example, where a maneuver is turned on or off). For `n` segments, there are `n+1` times: the start
+!  time, the times between the segments, and the end time. The partials with respect to
+!  these are the columns of the matrix \(\mathbf{D}\), which is at the end
+!  of the state vector used in `derivs`.
+!
+!  If a segment starts at \(t_i\), and the state is \(\mathbf{x}\), then the state at a later time \(t\)
+!  depends on the start time as:
+!
+!  $$ \frac{\partial \mathbf{x}(t)}{\partial t_i} = - \mathbf{\Phi}(t,t_i) \dot{\mathbf{x}}(t_i) $$
+!
+!  This is exact, even if the forces are explicit functions of time (such as
+!  third bodies, or a rotating gravity field). And, the partial with respect to the end time of a segment
+!  is \(\dot{\mathbf{x}}\). So, this routine subtracts \(\dot{\mathbf{x}}\) from column `itime` at the start
+!  of a segment, and [[end_segment]] adds it at the end. Where two segments meet, the result
+!  is the difference of the two, and so is zero if the forces are the same.
+!  The integrator does the rest.
+!
+!### Example
+!
+!  A coast, a burn, and another coast, where the burn is `forces(2)`. There are four
+!  times, so the number of state variables is `56+7*(fm%n_params()+4)`:
+!
+!```fortran
+!    x       = 0.0_wp
+!    x(1:7)  = [rv, mass]
+!    x(8:56) = reshape(phi0, [49])  ! 7x7 identity matrix
+!    do i = 1, 3
+!        fm%forces(2)%f%enabled = i==2
+!        call fm%start_segment(et(i), x, i, status_ok)
+!        ! ... integrate x from et(i) to et(i+1) using fm%derivs ...
+!        call fm%end_segment(et(i+1), x, i+1, status_ok)
+!    end do
+!    d = reshape(x(56+7*fm%n_params()+1:), [7,4])  ! partials of the final [r,v,m] w.r.t. et(1:4)
+!```
+!
+!### Notes
+!  * The forces that are enabled when these are called must be the
+!    ones that are used for the segment.
+!  * These are the partials for each time with all of the other times, the initial state, and the
+!    parameters held constant. The other dependencies have to be added. For example:
+!     * To move a burn without changing its duration, add the columns for the start and stop times.
+!     * If the reference time of a [[quadratic_control_law]] is the start time of the
+!       burn, add the column of \(\mathbf{S}\) for that parameter.
+!     * If the initial state is a function of the start time, add
+!       \(\mathbf{\Phi} \, \partial \mathbf{x}_0 / \partial t_0 \).
+!  * If there is an impulsive maneuver between two segments, then the state is changed after [[end_segment]] and
+!    before [[start_segment]]. If the change is a function of the state (for example, the
+!    propellant used is a function of the mass), then \(\mathbf{\Phi}\), \(\mathbf{S}\), and \(\mathbf{D}\)
+!    also have to be updated.
+
+    subroutine start_segment(me,et,x,itime,status_ok)
+
+    implicit none
+
+    class(force_model_class),intent(inout) :: me
+    real(wp),intent(in)                    :: et        !! ephemeris time of the start of the segment [sec]
+    real(wp),dimension(:),intent(inout)    :: x         !! the state vector used in `derivs`
+                                                        !! (the size is `56 + 7*(n_params() + nt)`)
+    integer,intent(in)                     :: itime     !! the segment time number (1 to `nt`)
+    logical,intent(out)                    :: status_ok !! true if there were no problems. If false, `x`
+                                                        !! isn't changed, and see `error_message`.
+
+    call add_to_time_partials(me,et,x,itime,-one,status_ok)
+
+    end subroutine start_segment
+!*****************************************************************************************
+
+!*****************************************************************************************
+!>
+!  End a segment of a trajectory. See [[start_segment]] for details.
+
+    subroutine end_segment(me,et,x,itime,status_ok)
+
+    implicit none
+
+    class(force_model_class),intent(inout) :: me
+    real(wp),intent(in)                    :: et        !! ephemeris time of the end of the segment [sec]
+    real(wp),dimension(:),intent(inout)    :: x         !! the state vector used in `derivs`
+                                                        !! (the size is `56 + 7*(n_params() + nt)`)
+    integer,intent(in)                     :: itime     !! the segment time number (1 to `nt`)
+    logical,intent(out)                    :: status_ok !! true if there were no problems. If false, `x`
+                                                        !! isn't changed, and see `error_message`.
+
+    call add_to_time_partials(me,et,x,itime,one,status_ok)
+
+    end subroutine end_segment
+!*****************************************************************************************
+
+!*****************************************************************************************
+!>
+!  Add the derivative of the state, multiplied by a scale factor, to one
+!  of the columns of the segment time partials.
+
+    subroutine add_to_time_partials(me,et,x,itime,s,status_ok)
+
+    implicit none
+
+    class(force_model_class),intent(inout) :: me
+    real(wp),intent(in)                    :: et        !! ephemeris time [sec]
+    real(wp),dimension(:),intent(inout)    :: x         !! the state vector used in `derivs`
+    integer,intent(in)                     :: itime     !! the segment time number
+    real(wp),intent(in)                    :: s         !! scale factor
+    logical,intent(out)                    :: status_ok !! true if there were no problems
+
+    real(wp),dimension(7) :: xdot !! derivative of `[r,v,m]`
+    integer :: j  !! index in `x`
+    integer :: nt !! number of segment times
+
+    nt = size(x)/7 - 8 - me%n_params()
+    status_ok = mod(size(x),7)==0 .and. itime>=1 .and. itime<=nt
+    if (.not. status_ok) then
+        me%error_message = 'Error in force model: invalid segment time number, or size of the state vector'
+        return
+    end if
+
+    call me%derivs(et,x(1:7),xdot,status_ok)
+    if (.not. status_ok) return
+
+    j = 56 + 7*(me%n_params() + itime - 1)
+    x(j+1:j+7) = x(j+1:j+7) + s*xdot
+
+    end subroutine add_to_time_partials
+!*****************************************************************************************
+
+!*****************************************************************************************
+!>
+!  The default mass rate of a force, which is zero.
+
+    subroutine default_mass_rate(me,et,rv,mass,central_body,eph,mdot,status_ok,dmdot)
+
+    implicit none
+
+    class(force_class),intent(inout)           :: me
+    real(wp),intent(in)                        :: et           !! ephemeris time [sec]
+    real(wp),dimension(6),intent(in)           :: rv           !! state of the spacecraft w.r.t. the
+                                                               !! central body (ICRF) [km, km/s]
+    real(wp),intent(in)                        :: mass         !! spacecraft mass [kg]
+    type(celestial_body),intent(in)            :: central_body !! the central body
+    class(ephemeris_class),pointer,intent(in)  :: eph          !! the ephemeris (may not be associated)
+    real(wp),intent(out)                       :: mdot         !! time derivative of the spacecraft mass
+                                                               !! (negative if mass is being used) [kg/s]
+    logical,intent(out)                        :: status_ok    !! true if there were no problems
+    real(wp),dimension(7),intent(out),optional :: dmdot        !! partials of `mdot` with respect
+                                                               !! to \([\mathbf{r},\mathbf{v},m]\)
+
+    mdot = zero
+    if (present(dmdot)) dmdot = zero
+    status_ok = .true.
+
+    end subroutine default_mass_rate
+!*****************************************************************************************
+
+!*****************************************************************************************
+!>
+!  The default number of parameters of a force, which is zero.
+
+    pure function default_n_params(me) result(n)
+
+    implicit none
+
+    class(force_class),intent(in) :: me
+    integer :: n !! number of parameters
+
+    n = 0
+
+    end function default_n_params
+!*****************************************************************************************
+
+!*****************************************************************************************
+!>
+!  The default partials with respect to the parameters of a force. This is only valid
+!  for a force that doesn't have any.
+
+    subroutine default_param_partials(me,et,rv,mass,central_body,eph,dadp,dmdotdp,status_ok)
+
+    implicit none
+
+    class(force_class),intent(inout)          :: me
+    real(wp),intent(in)                       :: et           !! ephemeris time [sec]
+    real(wp),dimension(6),intent(in)          :: rv           !! state of the spacecraft w.r.t. the
+                                                              !! central body (ICRF) [km, km/s]
+    real(wp),intent(in)                       :: mass         !! spacecraft mass [kg]
+    type(celestial_body),intent(in)           :: central_body !! the central body
+    class(ephemeris_class),pointer,intent(in) :: eph          !! the ephemeris (may not be associated)
+    real(wp),dimension(:,:),intent(out)       :: dadp         !! \( \partial \mathbf{a}/\partial \mathbf{p} \)
+                                                              !! (the size is `3 x n_params()`)
+    real(wp),dimension(:),intent(out)         :: dmdotdp      !! \( \partial \dot{m}/\partial \mathbf{p} \)
+                                                              !! (the size is `n_params()`)
+    logical,intent(out)                       :: status_ok    !! true if there were no problems
+
+    dadp      = zero
+    dmdotdp   = zero
+    status_ok = me%n_params()==0
+
+    end subroutine default_param_partials
 !*****************************************************************************************
 
 !*****************************************************************************************
@@ -635,7 +1029,7 @@
 !>
 !  Acceleration due to a [[pointmass_gravity_force]].
 
-    subroutine pointmass_acc(me,et,rv,mass,central_body,eph,acc,status_ok,dadr,dadv)
+    subroutine pointmass_acc(me,et,rv,mass,central_body,eph,acc,status_ok,dadr,dadv,dadm)
 
     implicit none
 
@@ -649,6 +1043,7 @@
     logical,intent(out)                          :: status_ok
     real(wp),dimension(3,3),intent(out),optional :: dadr
     real(wp),dimension(3,3),intent(out),optional :: dadv
+    real(wp),dimension(3),intent(out),optional   :: dadm
 
     real(wp) :: mu !! gravitational parameter
 
@@ -659,6 +1054,7 @@
     acc = -(mu/norm2(rv(1:3))**3) * rv(1:3)
     if (present(dadr)) dadr = pointmass_gravity_gradient(rv(1:3),mu)
     if (present(dadv)) dadv = zero
+    if (present(dadm)) dadm = zero
 
     end subroutine pointmass_acc
 !*****************************************************************************************
@@ -695,7 +1091,7 @@
 !>
 !  Acceleration due to a [[zonal_gravity_force]].
 
-    subroutine zonal_acc(me,et,rv,mass,central_body,eph,acc,status_ok,dadr,dadv)
+    subroutine zonal_acc(me,et,rv,mass,central_body,eph,acc,status_ok,dadr,dadv,dadm)
 
     implicit none
 
@@ -709,6 +1105,7 @@
     logical,intent(out)                          :: status_ok
     real(wp),dimension(3,3),intent(out),optional :: dadr
     real(wp),dimension(3,3),intent(out),optional :: dadv
+    real(wp),dimension(3),intent(out),optional   :: dadm
 
     real(wp),dimension(3,3)   :: rotmat  !! ICRF to body-fixed
     real(wp),dimension(3,3)   :: grad    !! gradient in the body-fixed frame
@@ -729,6 +1126,7 @@
         dadr = rotate_gradient(rotmat,grad)
     end if
     if (present(dadv)) dadv = zero
+    if (present(dadm)) dadm = zero
 
     end subroutine zonal_acc
 !*****************************************************************************************
@@ -793,7 +1191,7 @@
 !>
 !  Acceleration due to a [[geopotential_force]].
 
-    subroutine geopotential_acc(me,et,rv,mass,central_body,eph,acc,status_ok,dadr,dadv)
+    subroutine geopotential_acc(me,et,rv,mass,central_body,eph,acc,status_ok,dadr,dadv,dadm)
 
     implicit none
 
@@ -807,6 +1205,7 @@
     logical,intent(out)                          :: status_ok
     real(wp),dimension(3,3),intent(out),optional :: dadr
     real(wp),dimension(3,3),intent(out),optional :: dadv
+    real(wp),dimension(3),intent(out),optional   :: dadm
 
     real(wp),dimension(3,3) :: rotmat !! ICRF to body-fixed
     real(wp),dimension(3,3) :: grad   !! gradient in the body-fixed frame
@@ -815,6 +1214,7 @@
     acc = zero
     if (present(dadr)) dadr = zero
     if (present(dadv)) dadv = zero
+    if (present(dadm)) dadm = zero
 
     status_ok = allocated(me%model)
     if (.not. status_ok) return
@@ -857,7 +1257,7 @@
 !>
 !  Acceleration due to a [[third_body_force]].
 
-    subroutine third_body_acc(me,et,rv,mass,central_body,eph,acc,status_ok,dadr,dadv)
+    subroutine third_body_acc(me,et,rv,mass,central_body,eph,acc,status_ok,dadr,dadv,dadm)
 
     implicit none
 
@@ -871,12 +1271,14 @@
     logical,intent(out)                          :: status_ok
     real(wp),dimension(3,3),intent(out),optional :: dadr
     real(wp),dimension(3,3),intent(out),optional :: dadv
+    real(wp),dimension(3),intent(out),optional   :: dadm
 
     real(wp),dimension(3) :: rb !! third body position w.r.t. the central body
 
     acc = zero
     if (present(dadr)) dadr = zero
     if (present(dadv)) dadv = zero
+    if (present(dadm)) dadm = zero
 
     status_ok = associated(eph) .and. me%body/=central_body
     if (.not. status_ok) return
@@ -989,7 +1391,7 @@
 !>
 !  Acceleration due to a [[drag_force]].
 
-    subroutine drag_acc(me,et,rv,mass,central_body,eph,acc,status_ok,dadr,dadv)
+    subroutine drag_acc(me,et,rv,mass,central_body,eph,acc,status_ok,dadr,dadv,dadm)
 
     implicit none
 
@@ -1003,6 +1405,7 @@
     logical,intent(out)                          :: status_ok
     real(wp),dimension(3,3),intent(out),optional :: dadr
     real(wp),dimension(3,3),intent(out),optional :: dadv
+    real(wp),dimension(3),intent(out),optional   :: dadm
 
     real(wp),dimension(3,3) :: rotmat  !! ICRF to body-fixed
     real(wp),dimension(3,3) :: av      !! partial of acceleration w.r.t. velocity
@@ -1016,6 +1419,7 @@
     acc = zero
     if (present(dadr)) dadr = zero
     if (present(dadv)) dadv = zero
+    if (present(dadm)) dadm = zero
 
     status_ok = allocated(me%atmosphere) .and. mass>zero
     if (.not. status_ok) return
@@ -1033,6 +1437,7 @@
     if (present(dadr)) dadr = outer_product(dadrho,matmul(transpose(rotmat),drho_dr)) - &
                               matmul(av,cross_matrix(omega))
     if (present(dadv)) dadv = av
+    if (present(dadm)) dadm = -acc / mass
 
     end subroutine drag_acc
 !*****************************************************************************************
@@ -1084,7 +1489,7 @@
 !  It is an error if the shadow model isn't valid, or if the
 !  number of eclipsing bodies and radii are different.
 
-    subroutine srp_acc(me,et,rv,mass,central_body,eph,acc,status_ok,dadr,dadv)
+    subroutine srp_acc(me,et,rv,mass,central_body,eph,acc,status_ok,dadr,dadv,dadm)
 
     implicit none
 
@@ -1098,6 +1503,7 @@
     logical,intent(out)                          :: status_ok
     real(wp),dimension(3,3),intent(out),optional :: dadr
     real(wp),dimension(3,3),intent(out),optional :: dadv
+    real(wp),dimension(3),intent(out),optional   :: dadm
 
     real(wp),dimension(3) :: r_sun    !! vector from the spacecraft to the Sun [km]
     real(wp),dimension(3) :: a        !! acceleration in full sunlight [km/s^2]
@@ -1108,6 +1514,7 @@
     acc = zero
     if (present(dadr)) dadr = zero
     if (present(dadv)) dadv = zero
+    if (present(dadm)) dadm = zero
 
     status_ok = associated(eph) .and. mass>zero
     if (.not. status_ok) return
@@ -1118,6 +1525,7 @@
 
     a   = solar_radiation_pressure(me%area,me%cr,r_sun,one) / mass * m2km
     acc = phi * a
+    if (present(dadm)) dadm = -acc / mass
 
     if (present(dadr)) then
         ! in full sunlight, it has the same form as a (repulsive) point mass
