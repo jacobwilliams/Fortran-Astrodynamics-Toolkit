@@ -33,7 +33,7 @@
 
     use kind_module,      only: wp
     use numbers_module
-    use vector_module,    only: unit,cross
+    use vector_module,    only: unit,cross,cross_matrix,outer_product
 
     implicit none
 
@@ -52,15 +52,22 @@
 !>
 !  Convert Cartesian coordinates to modified equinoctial elements (posigrade formulation).
 !
+!  The optional `jac` output is the matrix of the partial derivatives of the
+!  elements with respect to the state.
+!
 !@note This is singular when the inclination is exactly 180 deg.
+!
+!### See also
+!  * [[equinoctial_to_cartesian]], which also has the inverse Jacobian.
 
-    subroutine cartesian_to_equinoctial(mu,rv,evec)
+    subroutine cartesian_to_equinoctial(mu,rv,evec,jac)
 
     implicit none
 
     real(wp),intent(in)               :: mu    !! central body gravitational parameter (\(km^3/s^2\))
     real(wp),dimension(6),intent(in)  :: rv    !! Cartesian state vector
     real(wp),dimension(6),intent(out) :: evec  !! Modified equinoctial element vector
+    real(wp),dimension(6,6),intent(out),optional :: jac !! partials of `evec` w.r.t. `rv`
 
     real(wp),dimension(3) :: r,v,hvec,hhat,ecc,fhat,ghat,rhat
     real(wp) :: hmag,p,f,g,h,k,L,kk,hh,s2,tkh,d
@@ -103,24 +110,77 @@
 
     evec = [p,f,g,h,k,L]
 
+    if (present(jac)) call compute_jacobian()
+
+    contains
+
+        subroutine compute_jacobian()
+            !! the partials of the elements w.r.t. the state.
+
+            real(wp),dimension(3,6) :: dhvec,dhhat,de,dfhat,dghat
+            real(wp),dimension(6)   :: dd,dh,dk,dx,dy
+            real(wp),dimension(3)   :: fhat_h,fhat_k,ghat_h,ghat_k
+            real(wp) :: x,y
+
+            dhvec(:,1:3) = -cross_matrix(v)
+            dhvec(:,4:6) = cross_matrix(r)
+            dhhat = matmul(identity_3x3 - outer_product(hhat,hhat),dhvec) / hmag
+            de(:,1:3) = -matmul(cross_matrix(v),cross_matrix(v))/mu - &
+                        (identity_3x3 - outer_product(rhat,rhat))/norm2(r)
+            de(:,4:6) = (matmul(cross_matrix(v),cross_matrix(r)) - cross_matrix(hvec))/mu
+
+            ! h and k (d = 1 + hhat(3), for either form above):
+            dd = dhhat(3,:)
+            dk = (dhhat(1,:) - k*dd)/d
+            dh = (-dhhat(2,:) - h*dd)/d
+
+            ! the f and g unit vectors, as functions of h and k:
+            call fg_partials(h,k,fhat,ghat,fhat_h,fhat_k,ghat_h,ghat_k)
+            dfhat = outer_product(fhat_h,dh) + outer_product(fhat_k,dk)
+            dghat = outer_product(ghat_h,dh) + outer_product(ghat_k,dk)
+
+            jac(1,:) = two*matmul(hvec,dhvec)/mu
+            jac(2,:) = matmul(fhat,de) + matmul(ecc,dfhat)
+            jac(3,:) = matmul(ghat,de) + matmul(ecc,dghat)
+            jac(4,:) = dh
+            jac(5,:) = dk
+
+            ! L = atan2(r.ghat, r.fhat):
+            y = dot_product(r,ghat)
+            x = dot_product(r,fhat)
+            dy = matmul(r,dghat)
+            dx = matmul(r,dfhat)
+            dy(1:3) = dy(1:3) + ghat
+            dx(1:3) = dx(1:3) + fhat
+            jac(6,:) = (x*dy - y*dx) / (x**2 + y**2)
+
+        end subroutine compute_jacobian
+
     end subroutine cartesian_to_equinoctial
 !*****************************************************************************************
 
 !*****************************************************************************************
 !>
 !  Convert modified equinoctial elements (posigrade formulation) to Cartesian coordinates.
+!
+!  The optional `jac` output is the matrix of the partial derivatives of the
+!  state with respect to the elements.
 
-    subroutine equinoctial_to_cartesian(mu,evec,rv)
+    subroutine equinoctial_to_cartesian(mu,evec,rv,jac)
 
     implicit none
 
     real(wp),intent(in)               :: mu   !! central body gravitational parameter (\(km^3/s^2\))
     real(wp),dimension(6),intent(in)  :: evec !! Modified equinoctial element vector
     real(wp),dimension(6),intent(out) :: rv   !! Cartesian state vector
+    real(wp),dimension(6,6),intent(out),optional :: jac !! partials of `rv` w.r.t. `evec`
 
     real(wp) :: p,f,g,h,k,L,s2,r,w,cL,sL,smp,hh,kk,tkh
     real(wp) :: x,y,xdot,ydot
     real(wp),dimension(3) :: fhat,ghat
+    real(wp),dimension(3) :: fhat_h,fhat_k,ghat_h,ghat_k
+    real(wp),dimension(4,6) :: d !! partials of `[x,y,xdot,ydot]` w.r.t. `evec`
+    real(wp) :: drdf,drdg,drdl
 
     p       = evec(1)
     f       = evec(2)
@@ -154,7 +214,60 @@
     rv(1:3) = x*fhat + y*ghat
     rv(4:6) = xdot*fhat + ydot*ghat
 
+    if (present(jac)) then
+
+        ! the in-plane partials:
+        drdf = -r*cL/w
+        drdg = -r*sL/w
+        drdl = -r*(g*cL - f*sL)/w
+        d = zero
+        d(:,1) = [x/p, y/p, -xdot/(two*p), -ydot/(two*p)]
+        d(:,2) = [drdf*cL, drdf*sL, zero, smp]
+        d(:,3) = [drdg*cL, drdg*sL, -smp, zero]
+        d(:,6) = [drdl*cL - y, drdl*sL + x, -smp*cL, -smp*sL]
+
+        ! the f and g unit vectors depend on h and k:
+        call fg_partials(h,k,fhat,ghat,fhat_h,fhat_k,ghat_h,ghat_k)
+
+        jac(1:3,:) = outer_product(fhat,d(1,:)) + outer_product(ghat,d(2,:))
+        jac(4:6,:) = outer_product(fhat,d(3,:)) + outer_product(ghat,d(4,:))
+        jac(1:3,4) = x*fhat_h + y*ghat_h
+        jac(1:3,5) = x*fhat_k + y*ghat_k
+        jac(4:6,4) = xdot*fhat_h + ydot*ghat_h
+        jac(4:6,5) = xdot*fhat_k + ydot*ghat_k
+
+    end if
+
     end subroutine equinoctial_to_cartesian
+!*****************************************************************************************
+
+!*****************************************************************************************
+!>
+!  The partial derivatives of the `f` and `g` unit vectors of the equinoctial
+!  frame with respect to the `h` and `k` elements.
+
+    pure subroutine fg_partials(h,k,fhat,ghat,fhat_h,fhat_k,ghat_h,ghat_k)
+
+    implicit none
+
+    real(wp),intent(in)               :: h
+    real(wp),intent(in)               :: k
+    real(wp),dimension(3),intent(in)  :: fhat   !! the `f` unit vector
+    real(wp),dimension(3),intent(in)  :: ghat   !! the `g` unit vector
+    real(wp),dimension(3),intent(out) :: fhat_h !! partial of `fhat` w.r.t. `h`
+    real(wp),dimension(3),intent(out) :: fhat_k !! partial of `fhat` w.r.t. `k`
+    real(wp),dimension(3),intent(out) :: ghat_h !! partial of `ghat` w.r.t. `h`
+    real(wp),dimension(3),intent(out) :: ghat_k !! partial of `ghat` w.r.t. `k`
+
+    real(wp) :: s2 !! `1 + h^2 + k^2`
+
+    s2 = one + h*h + k*k
+    fhat_h = (two*[h, k, zero]  - two*h*fhat) / s2
+    fhat_k = (two*[-k, h, -one] - two*k*fhat) / s2
+    ghat_h = (two*[k, -h, one]  - two*h*ghat) / s2
+    ghat_k = (two*[h, k, zero]  - two*k*ghat) / s2
+
+    end subroutine fg_partials
 !*****************************************************************************************
 
 !*****************************************************************************************

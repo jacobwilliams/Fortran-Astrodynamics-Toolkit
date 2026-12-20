@@ -40,7 +40,7 @@ The **Fortran Astrodynamics Toolkit** is a comprehensive library, written in mod
    - [x] Clohessy-Wiltshire
    - [x] Modified equinoctial elements
  * Misc
-   - [x] orbital element conversions
+   - [x] orbital element conversions (with partials)
    - [x] halo orbits
    - [x] solar eclipsing
    - [ ] targeting and optimization
