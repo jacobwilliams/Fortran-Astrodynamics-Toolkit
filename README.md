@@ -45,7 +45,6 @@ The **Fortran Astrodynamics Toolkit** is a comprehensive library, written in mod
    - [x] orbital element conversions (with partials)
    - [x] halo orbits
    - [x] solar eclipsing
-   - [ ] targeting and optimization
    - [x] spacecraft engine models
 
 ## Other Libraries
