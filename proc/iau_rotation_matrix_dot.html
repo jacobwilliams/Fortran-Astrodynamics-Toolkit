@@ -1,0 +1,841 @@
+<!-- -*- mode: jinja2 -*- -->
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+      <meta name="description" content="A modern Fortran library for Astrodynamics">
+    <meta name="author" content="Jacob Williams" >
+    <link rel="icon" href="../favicon.png">
+
+    <title>iau_rotation_matrix_dot &ndash; fortran-astrodynamics-toolkit</title>
+
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
+          integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+            integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+    <!-- Font Awesome -->
+    <link href="../css/fontawesome.min.css" rel="stylesheet">
+    <link href="../css/brands.min.css" rel="stylesheet">
+    <link href="../css/regular.min.css" rel="stylesheet">
+    <link href="../css/solid.min.css" rel="stylesheet">
+    <link href="../css/v4-font-face.min.css" rel="stylesheet">
+    <link href="../css/v4-shims.min.css" rel="stylesheet">
+    <!-- MathJax -->
+    <script type="text/x-mathjax-config">
+      MathJax.Hub.Config({
+        TeX: { equationNumbers: { autoNumber: "AMS" } }
+      });
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js?config=TeX-AMS-MML_HTMLorMML" async
+            integrity="sha256-DViIOMYdwlM/axqoGDPeUyf0urLoHMN4QACBKyB58Uw=" crossorigin="anonymous"></script>
+    <!-- Other scripts and stylesheets -->
+    <link href="../css/local.css" rel="stylesheet">
+    <link href="../css/pygments.css" rel="stylesheet">
+    <script src="../js/svg-pan-zoom.min.js"></script>
+  </head>
+
+  <body>
+
+    <!-- Fixed navbar -->
+    <div class="container-fluid mb-sm-4 mb-xl-2">
+      <nav class="navbar navbar-expand-lg navbar-dark bg-dark fixed-top">
+        <div class="container">
+          <a class="navbar-brand" href="../index.html">fortran-astrodynamics-toolkit </a>
+          <button type="button" class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#navbar"
+                  aria-expanded="false" aria-controls="navbar" aria-label="Toggle navigation">
+                  <span class="navbar-toggler-icon">
+          </button>
+
+          <div id="navbar" class="navbar-collapse collapse">
+            <ul class="navbar-nav">
+                  <li class="nav-item">
+                    <a class="nav-link" href="../lists/files.html">Source Files</a>
+                  </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="../lists/modules.html">Modules</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="../lists/procedures.html">Procedures</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="../lists/absint.html">Abstract Interfaces</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="../lists/types.html">Derived Types</a>
+                </li>
+            </ul>
+              <div class="d-flex align-items-end flex-grow-1">
+                <form action="../search.html" role="search" class="ms-auto">
+                  <input type="text" class="form-control" aria-label="Search" placeholder="Search" name="q" id="tipue_search_input" autocomplete="off" required>
+                </form>
+              </div>
+          </div><!--/.nav-collapse -->
+        </div>
+      </nav>
+    </div>
+
+    <div class="container">
+  <div class="row">
+    <h1>iau_rotation_matrix_dot
+      <small>Function</small>
+      
+    </h1>
+      <div class="container p-2 mb-4 bg-light border rounded-3">
+    <div class="row align-items-center justify-content-between" id="info-bar">
+      <div class="col">
+        <ul class="list-inline" style="margin-bottom:0px;display:inline">
+
+            <li class="list-inline-item" id="statements"><i class="fa fa-list-ol"></i>
+              <a data-bs-toggle="tooltip" data-bs-placement="bottom" data-bs-html="true"
+                 title=" 0.1% of total for procedures.">17 statements</a>
+            </li>
+
+            <li class="list-inline-item" id="source-file">
+              <i class="fa fa-code"></i>
+              <a href="../src/iau_orientation_module.f90"> Source File</a>
+            </li>
+        </ul>
+      </div>
+      <div class="col">
+        <nav aria-label="breadcrumb">
+          <ol class="breadcrumb justify-content-end mb-0">
+                <li class="breadcrumb-item"><a href='../sourcefile/iau_orientation_module.f90.html'>iau_orientation_module.f90</a></li>
+                <li class="breadcrumb-item"><a href='../module/iau_orientation_module.html'>iau_orientation_module</a></li>
+            <li class="breadcrumb-item active" aria-current="page">iau_rotation_matrix_dot</li>
+          </ol>
+        </nav>
+      </div>
+    </div>
+  </div>
+  <script>
+    // Enable Bootstrap tooltips
+    (function () {
+      const tooltipTriggerList = document.querySelectorAll('[data-bs-toggle="tooltip"]')
+      const tooltipList = [...tooltipTriggerList].map(tooltipTriggerEl => new bootstrap.Tooltip(tooltipTriggerEl))
+    })();
+  </script>
+
+  </div>
+  
+  <div class="row">
+    <div class="col-md-3 hidden-xs hidden-sm visible-md visible-lg">
+      <div id="sidebar">
+      <h3>Contents</h3>
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+    <div class="card card-primary">
+      <div class="card-header text-left"><h3 class="card-title">Source Code</h3></div>
+      <div class="list-group">
+        <a class="list-group-item" href="../proc/iau_rotation_matrix_dot.html#src">iau_rotation_matrix_dot</a>
+      </div>
+    </div>
+
+
+  </div>
+
+    </div>
+    
+    <div class="col-md-9" id='text'>
+    <h2>public pure function iau_rotation_matrix_dot(w, dec, ra, wdot, decdot, radot) result(rotmatdot)  
+</h2>
+        <div class="card mb-4">
+      <h3 class="card-header card-title bg-light">Uses</h3>
+      <div class="card-body">
+        <ul class="list-group list-group-flush">
+            <li class="list-group-item">
+              <ul class="list-inline">
+                  <li class="list-inline-item"><a href='../module/vector_module.html'>vector_module</a></li>
+              </ul>
+            </li>
+            <li class="list-group-item">
+              <div class="depgraph"><?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+ "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<!-- Generated by graphviz version 14.1.2 (20260126.1125)
+ -->
+<!-- Title: proc~~iau_rotation_matrix_dot~~UsesGraph Pages: 1 -->
+<svg id="prociau_rotation_matrix_dotUsesGraph" width="641pt" height="51pt"
+ viewBox="0.00 0.00 641.00 51.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="proc~~iau_rotation_matrix_dot~~UsesGraph" class="graph" transform="scale(0.975127 0.975127) rotate(0) translate(4 48.27)">
+<title>proc~~iau_rotation_matrix_dot~~UsesGraph</title>
+<polygon fill="white" stroke="none" points="-4,4 -4,-48.27 653.35,-48.27 653.35,4 -4,4"/>
+<!-- proc~iau_rotation_matrix_dot -->
+<g id="proc~~iau_rotation_matrix_dot~~UsesGraph_node1" class="node">
+<title>proc~iau_rotation_matrix_dot</title>
+<polygon fill="none" stroke="black" points="649.35,-44.27 512.58,-44.27 512.58,-20 649.35,-20 649.35,-44.27"/>
+<text xml:space="preserve" text-anchor="middle" x="580.97" y="-28.53" font-family="Helvetica,sans-Serif" font-size="10.50">iau_rotation_matrix_dot</text>
+</g>
+<!-- module~vector_module -->
+<g id="proc~~iau_rotation_matrix_dot~~UsesGraph_node2" class="node">
+<title>module~vector_module</title>
+<g id="a_proc~~iau_rotation_matrix_dot~~UsesGraph_node2"><a xlink:href="../module/vector_module.html" xlink:title="vector_module">
+<polygon fill="#337ab7" stroke="#337ab7" points="476.58,-44.27 385.56,-44.27 385.56,-20 476.58,-20 476.58,-44.27"/>
+<text xml:space="preserve" text-anchor="middle" x="431.07" y="-28.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">vector_module</text>
+</a>
+</g>
+</g>
+<!-- proc~iau_rotation_matrix_dot&#45;&gt;module~vector_module -->
+<g id="proc~~iau_rotation_matrix_dot~~UsesGraph_edge1" class="edge">
+<title>proc~iau_rotation_matrix_dot&#45;&gt;module~vector_module</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M512.51,-32.13C504.42,-32.13 496.23,-32.13 488.33,-32.13"/>
+<polygon fill="#000000" stroke="#000000" points="488.51,-28.64 478.51,-32.14 488.51,-35.64 488.51,-28.64"/>
+</g>
+<!-- module~kind_module -->
+<g id="proc~~iau_rotation_matrix_dot~~UsesGraph_node3" class="node">
+<title>module~kind_module</title>
+<g id="a_proc~~iau_rotation_matrix_dot~~UsesGraph_node3"><a xlink:href="../module/kind_module.html" xlink:title="kind_module">
+<polygon fill="#337ab7" stroke="#337ab7" points="209.04,-44.27 129.27,-44.27 129.27,-20 209.04,-20 209.04,-44.27"/>
+<text xml:space="preserve" text-anchor="middle" x="169.16" y="-28.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">kind_module</text>
+</a>
+</g>
+</g>
+<!-- module~vector_module&#45;&gt;module~kind_module -->
+<g id="proc~~iau_rotation_matrix_dot~~UsesGraph_edge2" class="edge">
+<title>module~vector_module&#45;&gt;module~kind_module</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M385.36,-32.79C373.7,-32.93 361.16,-33.06 349.56,-33.13 303.11,-33.42 291.49,-33.45 245.04,-33.13 237.17,-33.08 228.85,-33 220.71,-32.9"/>
+<polygon fill="#000000" stroke="#000000" points="220.96,-29.41 210.92,-32.78 220.88,-36.4 220.96,-29.41"/>
+</g>
+<!-- module~numbers_module -->
+<g id="proc~~iau_rotation_matrix_dot~~UsesGraph_node4" class="node">
+<title>module~numbers_module</title>
+<g id="a_proc~~iau_rotation_matrix_dot~~UsesGraph_node4"><a xlink:href="../module/numbers_module.html" xlink:title="numbers_module">
+<polygon fill="#337ab7" stroke="#337ab7" points="349.56,-24.27 245.04,-24.27 245.04,0 349.56,0 349.56,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="297.3" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">numbers_module</text>
+</a>
+</g>
+</g>
+<!-- module~vector_module&#45;&gt;module~numbers_module -->
+<g id="proc~~iau_rotation_matrix_dot~~UsesGraph_edge3" class="edge">
+<title>module~vector_module&#45;&gt;module~numbers_module</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M385.09,-25.31C377.39,-24.14 369.26,-22.91 361.19,-21.68"/>
+<polygon fill="#000000" stroke="#000000" points="361.79,-18.23 351.37,-20.19 360.73,-25.15 361.79,-18.23"/>
+</g>
+<!-- iso_fortran_env -->
+<g id="proc~~iau_rotation_matrix_dot~~UsesGraph_node5" class="node">
+<title>iso_fortran_env</title>
+<g id="a_proc~~iau_rotation_matrix_dot~~UsesGraph_node5"><a xlink:href="http://fortranwiki.org/fortran/show/iso_fortran_env" xlink:title="iso_fortran_env">
+<polygon fill="#337ab7" stroke="#337ab7" points="93.27,-44.27 0,-44.27 0,-20 93.27,-20 93.27,-44.27"/>
+<text xml:space="preserve" text-anchor="middle" x="46.63" y="-28.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">iso_fortran_env</text>
+</a>
+</g>
+</g>
+<!-- module~kind_module&#45;&gt;iso_fortran_env -->
+<g id="proc~~iau_rotation_matrix_dot~~UsesGraph_edge4" class="edge">
+<title>module~kind_module&#45;&gt;iso_fortran_env</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M129.03,-32.13C121.36,-32.13 113.18,-32.13 105.07,-32.13"/>
+<polygon fill="#000000" stroke="#000000" points="105.21,-28.64 95.21,-32.14 105.21,-35.64 105.21,-28.64"/>
+</g>
+<!-- module~numbers_module&#45;&gt;module~kind_module -->
+<g id="proc~~iau_rotation_matrix_dot~~UsesGraph_edge5" class="edge">
+<title>module~numbers_module&#45;&gt;module~kind_module</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M244.63,-20.33C236.67,-21.59 228.47,-22.89 220.54,-24.15"/>
+<polygon fill="#000000" stroke="#000000" points="220.02,-20.69 210.69,-25.71 221.11,-27.6 220.02,-20.69"/>
+</g>
+</g>
+</svg>
+</div>                <script>
+                  var panprociau_rotation_matrix_dotUsesGraph = svgPanZoom('#prociau_rotation_matrix_dotUsesGraph',
+                    {zoomEnabled: true, controlIconsEnabled: true, fit: true, center: true,}
+                  );
+                </script>          <div>
+            <a type="button" class="graph-help" data-bs-toggle="modal" href="#UsesGraph-help-text">Help</a>
+          </div>
+          <div class="modal fade" id="UsesGraph-help-text" tabindex="-1" role="dialog">
+            <div class="modal-dialog modal-lg" role="document">
+              <div class="modal-content">
+                <div class="modal-header">
+                  <h4 class="modal-title" id="-graph-help-label">Graph Key</h4>
+                  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+<p>Nodes of different colours represent the following: </p>
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+ "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<!-- Generated by graphviz version 14.1.2 (20260126.1125)
+ -->
+<!-- Title: Graph Key Pages: 1 -->
+<svg width="511pt" height="32pt"
+ viewBox="0.00 0.00 511.00 32.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(4 28.27)">
+<title>Graph Key</title>
+<polygon fill="white" stroke="none" points="-4,4 -4,-28.27 506.88,-28.27 506.88,4 -4,4"/>
+<!-- Module -->
+<g id="node1" class="node">
+<title>Module</title>
+<polygon fill="#337ab7" stroke="#337ab7" points="54,-24.27 0,-24.27 0,0 54,0 54,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="27" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Module</text>
+</g>
+<!-- Submodule -->
+<g id="node2" class="node">
+<title>Submodule</title>
+<polygon fill="#5bc0de" stroke="#5bc0de" points="144.13,-24.27 71.87,-24.27 71.87,0 144.13,0 144.13,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="108" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Submodule</text>
+</g>
+<!-- Subroutine -->
+<g id="node3" class="node">
+<title>Subroutine</title>
+<polygon fill="#d9534f" stroke="#d9534f" points="231.63,-24.27 162.37,-24.27 162.37,0 231.63,0 231.63,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="197" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Subroutine</text>
+</g>
+<!-- Function -->
+<g id="node4" class="node">
+<title>Function</title>
+<polygon fill="#d94e8f" stroke="#d94e8f" points="306.26,-24.27 249.74,-24.27 249.74,0 306.26,0 306.26,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="278" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Function</text>
+</g>
+<!-- Program -->
+<g id="node5" class="node">
+<title>Program</title>
+<polygon fill="#f0ad4e" stroke="#f0ad4e" points="381.26,-24.27 324.74,-24.27 324.74,0 381.26,0 381.26,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="353" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Program</text>
+</g>
+<!-- This Page&#39;s Entity -->
+<g id="node6" class="node">
+<title>This Page&#39;s Entity</title>
+<polygon fill="none" stroke="black" points="502.88,-24.27 399.12,-24.27 399.12,0 502.88,0 502.88,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="451" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50">This Page&#39;s Entity</text>
+</g>
+</g>
+</svg>
+
+<p>Solid arrows point from a submodule to the (sub)module which it is
+descended from. Dashed arrows point from a module or program unit to 
+modules which it uses.
+</p>
+ </div>
+            </div>
+          </div>
+        </div>
+            </li>
+        </ul>
+      </div>
+    </div>
+
+
+    <p>Time derivative of the rotation matrix from <a href="../proc/iau_rotation_matrix.html">iau_rotation_matrix</a>.</p>
+
+
+    <h3>Arguments</h3>
+        <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-w~16"></span>
+              real(kind=wp),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>w</strong></td>
+            <td>
+                <p>prime meridian location [rad]</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-dec~2"></span>
+              real(kind=wp),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>dec</strong></td>
+            <td>
+                <p>declination of the pole [rad]</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-ra~3"></span>
+              real(kind=wp),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>ra</strong></td>
+            <td>
+                <p>right ascension of the pole [rad]</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-wdot"></span>
+              real(kind=wp),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>wdot</strong></td>
+            <td>
+                <p>time derivative of <code>w</code> [rad/s]</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-decdot"></span>
+              real(kind=wp),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>decdot</strong></td>
+            <td>
+                <p>time derivative of <code>dec</code> [rad/s]</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-radot"></span>
+              real(kind=wp),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>radot</strong></td>
+            <td>
+                <p>time derivative of <code>ra</code> [rad/s]</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+      <h3>Return Value
+        <small>
+          <span class="anchor" id="variable-rotmatdot~2"></span>
+          real(kind=wp), dimension(3,3)
+        </small>
+      </h3>
+      <p>time derivative of the rotation matrix [1/s]</p>
+    <br>
+    <div class="card">
+      <div class="card-header">
+  <h3 class="card-title">Calls</h3>
+      </div>
+      <div class="card-body">
+  <div class="depgraph"><?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+ "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<!-- Generated by graphviz version 14.1.2 (20260126.1125)
+ -->
+<!-- Title: proc~~iau_rotation_matrix_dot~~CallsGraph Pages: 1 -->
+<svg id="prociau_rotation_matrix_dotCallsGraph" width="296pt" height="74pt"
+ viewBox="0.00 0.00 296.00 74.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="proc~~iau_rotation_matrix_dot~~CallsGraph" class="graph" transform="scale(1 1) rotate(0) translate(4 70.27)">
+<title>proc~~iau_rotation_matrix_dot~~CallsGraph</title>
+<polygon fill="white" stroke="none" points="-4,4 -4,-70.27 291.79,-70.27 291.79,4 -4,4"/>
+<!-- proc~iau_rotation_matrix_dot -->
+<g id="proc~~iau_rotation_matrix_dot~~CallsGraph_node1" class="node">
+<title>proc~iau_rotation_matrix_dot</title>
+<polygon fill="none" stroke="black" points="136.77,-45.27 0,-45.27 0,-21 136.77,-21 136.77,-45.27"/>
+<text xml:space="preserve" text-anchor="middle" x="68.39" y="-29.53" font-family="Helvetica,sans-Serif" font-size="10.50">iau_rotation_matrix_dot</text>
+</g>
+<!-- proc~rotation_matrix -->
+<g id="proc~~iau_rotation_matrix_dot~~CallsGraph_node2" class="node">
+<title>proc~rotation_matrix</title>
+<g id="a_proc~~iau_rotation_matrix_dot~~CallsGraph_node2"><a xlink:href="../proc/rotation_matrix.html" xlink:title="rotation_matrix">
+<polygon fill="#d94e8f" stroke="#d94e8f" points="276.54,-66.27 184.02,-66.27 184.02,-42 276.54,-42 276.54,-66.27"/>
+<text xml:space="preserve" text-anchor="middle" x="230.28" y="-50.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">rotation_matrix</text>
+</a>
+</g>
+</g>
+<!-- proc~iau_rotation_matrix_dot&#45;&gt;proc~rotation_matrix -->
+<g id="proc~~iau_rotation_matrix_dot~~CallsGraph_edge1" class="edge">
+<title>proc~iau_rotation_matrix_dot&#45;&gt;proc~rotation_matrix</title>
+<path fill="none" stroke="#000000" d="M137.19,-42.04C148.94,-43.58 161.04,-45.17 172.46,-46.67"/>
+<polygon fill="#000000" stroke="#000000" points="171.74,-50.11 182.11,-47.94 172.65,-43.17 171.74,-50.11"/>
+</g>
+<!-- proc~rotation_matrix_dot -->
+<g id="proc~~iau_rotation_matrix_dot~~CallsGraph_node3" class="node">
+<title>proc~rotation_matrix_dot</title>
+<g id="a_proc~~iau_rotation_matrix_dot~~CallsGraph_node3"><a xlink:href="../proc/rotation_matrix_dot.html" xlink:title="rotation_matrix_dot">
+<polygon fill="#d94e8f" stroke="#d94e8f" points="287.79,-24.27 172.77,-24.27 172.77,0 287.79,0 287.79,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="230.28" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">rotation_matrix_dot</text>
+</a>
+</g>
+</g>
+<!-- proc~iau_rotation_matrix_dot&#45;&gt;proc~rotation_matrix_dot -->
+<g id="proc~~iau_rotation_matrix_dot~~CallsGraph_edge2" class="edge">
+<title>proc~iau_rotation_matrix_dot&#45;&gt;proc~rotation_matrix_dot</title>
+<path fill="none" stroke="#000000" d="M137.19,-24.23C145.18,-23.18 153.33,-22.11 161.31,-21.06"/>
+<polygon fill="#000000" stroke="#000000" points="161.5,-24.57 170.96,-19.79 160.59,-17.63 161.5,-24.57"/>
+</g>
+</g>
+</svg>
+</div>          <div>
+            <a type="button" class="graph-help" data-bs-toggle="modal" href="#CallsGraph-help-text">Help</a>
+          </div>
+          <div class="modal fade" id="CallsGraph-help-text" tabindex="-1" role="dialog">
+            <div class="modal-dialog modal-lg" role="document">
+              <div class="modal-content">
+                <div class="modal-header">
+                  <h4 class="modal-title" id="-graph-help-label">Graph Key</h4>
+                  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+<p>Nodes of different colours represent the following: </p>
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+ "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<!-- Generated by graphviz version 14.1.2 (20260126.1125)
+ -->
+<!-- Title: Graph Key Pages: 1 -->
+<svg width="641pt" height="28pt"
+ viewBox="0.00 0.00 641.00 28.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(0.873868 0.873868) rotate(0) translate(4 28.27)">
+<title>Graph Key</title>
+<polygon fill="white" stroke="none" points="-4,4 -4,-28.27 729.52,-28.27 729.52,4 -4,4"/>
+<!-- Subroutine -->
+<g id="node1" class="node">
+<title>Subroutine</title>
+<polygon fill="#d9534f" stroke="#d9534f" points="69.27,-24.27 0,-24.27 0,0 69.27,0 69.27,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="34.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Subroutine</text>
+</g>
+<!-- Function -->
+<g id="node2" class="node">
+<title>Function</title>
+<polygon fill="#d94e8f" stroke="#d94e8f" points="143.89,-24.27 87.38,-24.27 87.38,0 143.89,0 143.89,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="115.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Function</text>
+</g>
+<!-- Interface -->
+<g id="node3" class="node">
+<title>Interface</title>
+<polygon fill="#a7506f" stroke="#a7506f" points="221.39,-24.27 161.88,-24.27 161.88,0 221.39,0 221.39,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="191.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Interface</text>
+</g>
+<!-- Type Bound Procedure -->
+<g id="node4" class="node">
+<title>Type Bound Procedure</title>
+<polygon fill="#a7506f" stroke="#a7506f" points="368.27,-24.27 239,-24.27 239,0 368.27,0 368.27,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="303.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Type Bound Procedure</text>
+</g>
+<!-- Unknown Procedure Type -->
+<g id="node5" class="node">
+<title>Unknown Procedure Type</title>
+<polygon fill="#777777" stroke="#777777" points="529.39,-24.27 385.88,-24.27 385.88,0 529.39,0 529.39,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="457.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Unknown Procedure Type</text>
+</g>
+<!-- Program -->
+<g id="node6" class="node">
+<title>Program</title>
+<polygon fill="#f0ad4e" stroke="#f0ad4e" points="603.89,-24.27 547.38,-24.27 547.38,0 603.89,0 603.89,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="575.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Program</text>
+</g>
+<!-- This Page&#39;s Entity -->
+<g id="node7" class="node">
+<title>This Page&#39;s Entity</title>
+<polygon fill="none" stroke="black" points="725.52,-24.27 621.75,-24.27 621.75,0 725.52,0 725.52,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="673.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50">This Page&#39;s Entity</text>
+</g>
+</g>
+</svg>
+
+<p>Solid arrows point from a procedure to one which it calls. Dashed 
+arrows point from an interface to procedures which implement that interface.
+This could include the module procedures in a generic interface or the
+implementation in a submodule of an interface in a parent module.
+</p>
+ </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header">
+  <h3 class="card-title">Called by</h3>
+      </div>
+      <div class="card-body">
+  <div class="depgraph"><?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+ "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<!-- Generated by graphviz version 14.1.2 (20260126.1125)
+ -->
+<!-- Title: proc~~iau_rotation_matrix_dot~~CalledByGraph Pages: 1 -->
+<svg id="prociau_rotation_matrix_dotCalledByGraph" width="614pt" height="116pt"
+ viewBox="0.00 0.00 614.00 116.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="proc~~iau_rotation_matrix_dot~~CalledByGraph" class="graph" transform="scale(1 1) rotate(0) translate(4 112.27)">
+<title>proc~~iau_rotation_matrix_dot~~CalledByGraph</title>
+<polygon fill="white" stroke="none" points="-4,4 -4,-112.27 610.06,-112.27 610.06,4 -4,4"/>
+<!-- proc~iau_rotation_matrix_dot -->
+<g id="proc~~iau_rotation_matrix_dot~~CalledByGraph_node1" class="node">
+<title>proc~iau_rotation_matrix_dot</title>
+<polygon fill="none" stroke="black" points="606.06,-66.27 469.29,-66.27 469.29,-42 606.06,-42 606.06,-66.27"/>
+<text xml:space="preserve" text-anchor="middle" x="537.67" y="-50.53" font-family="Helvetica,sans-Serif" font-size="10.50">iau_rotation_matrix_dot</text>
+</g>
+<!-- proc~icrf_to_iau_earth_dot -->
+<g id="proc~~iau_rotation_matrix_dot~~CalledByGraph_node2" class="node">
+<title>proc~icrf_to_iau_earth_dot</title>
+<g id="a_proc~~iau_rotation_matrix_dot~~CalledByGraph_node2"><a xlink:href="../proc/icrf_to_iau_earth_dot.html" xlink:title="icrf_to_iau_earth_dot">
+<polygon fill="#d94e8f" stroke="#d94e8f" points="432.16,-87.27 309.64,-87.27 309.64,-63 432.16,-63 432.16,-87.27"/>
+<text xml:space="preserve" text-anchor="middle" x="370.9" y="-71.54" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">icrf_to_iau_earth_dot</text>
+</a>
+</g>
+</g>
+<!-- proc~icrf_to_iau_earth_dot&#45;&gt;proc~iau_rotation_matrix_dot -->
+<g id="proc~~iau_rotation_matrix_dot~~CalledByGraph_edge1" class="edge">
+<title>proc~icrf_to_iau_earth_dot&#45;&gt;proc~iau_rotation_matrix_dot</title>
+<path fill="none" stroke="#000000" d="M432.32,-67.43C440.63,-66.38 449.25,-65.28 457.82,-64.18"/>
+<polygon fill="#000000" stroke="#000000" points="458.05,-67.68 467.53,-62.95 457.17,-60.74 458.05,-67.68"/>
+</g>
+<!-- proc~icrf_to_iau_moon_dot -->
+<g id="proc~~iau_rotation_matrix_dot~~CalledByGraph_node3" class="node">
+<title>proc~icrf_to_iau_moon_dot</title>
+<g id="a_proc~~iau_rotation_matrix_dot~~CalledByGraph_node3"><a xlink:href="../proc/icrf_to_iau_moon_dot.html" xlink:title="icrf_to_iau_moon_dot">
+<polygon fill="#d94e8f" stroke="#d94e8f" points="433.29,-45.27 308.52,-45.27 308.52,-21 433.29,-21 433.29,-45.27"/>
+<text xml:space="preserve" text-anchor="middle" x="370.9" y="-29.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">icrf_to_iau_moon_dot</text>
+</a>
+</g>
+</g>
+<!-- proc~icrf_to_iau_moon_dot&#45;&gt;proc~iau_rotation_matrix_dot -->
+<g id="proc~~iau_rotation_matrix_dot~~CalledByGraph_edge2" class="edge">
+<title>proc~icrf_to_iau_moon_dot&#45;&gt;proc~iau_rotation_matrix_dot</title>
+<path fill="none" stroke="#000000" d="M433.73,-41.01C441.55,-42.01 449.63,-43.04 457.67,-44.07"/>
+<polygon fill="#000000" stroke="#000000" points="457.12,-47.52 467.48,-45.32 458,-40.58 457.12,-47.52"/>
+</g>
+<!-- proc~get_c_cdot_iau_earth -->
+<g id="proc~~iau_rotation_matrix_dot~~CalledByGraph_node4" class="node">
+<title>proc~get_c_cdot_iau_earth</title>
+<g id="a_proc~~iau_rotation_matrix_dot~~CalledByGraph_node4"><a xlink:href="../proc/get_c_cdot_iau_earth.html" xlink:title="iau_earth_rotating_frame%get_c_cdot_iau_earth">
+<polygon fill="#d9534f" stroke="#d9534f" points="270.27,-108.27 2.25,-108.27 2.25,-84 270.27,-84 270.27,-108.27"/>
+<text xml:space="preserve" text-anchor="middle" x="136.26" y="-92.54" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">iau_earth_rotating_frame%get_c_cdot_iau_earth</text>
+</a>
+</g>
+</g>
+<!-- proc~get_c_cdot_iau_earth&#45;&gt;proc~icrf_to_iau_earth_dot -->
+<g id="proc~~iau_rotation_matrix_dot~~CalledByGraph_edge3" class="edge">
+<title>proc~get_c_cdot_iau_earth&#45;&gt;proc~icrf_to_iau_earth_dot</title>
+<path fill="none" stroke="#000000" d="M270.57,-84.1C279.96,-83.25 289.19,-82.42 298.03,-81.62"/>
+<polygon fill="#000000" stroke="#000000" points="298.24,-85.12 307.88,-80.73 297.61,-78.15 298.24,-85.12"/>
+</g>
+<!-- proc~get_c_cdot_iau_moon -->
+<g id="proc~~iau_rotation_matrix_dot~~CalledByGraph_node5" class="node">
+<title>proc~get_c_cdot_iau_moon</title>
+<g id="a_proc~~iau_rotation_matrix_dot~~CalledByGraph_node5"><a xlink:href="../proc/get_c_cdot_iau_moon.html" xlink:title="iau_moon_rotating_frame%get_c_cdot_iau_moon">
+<polygon fill="#d9534f" stroke="#d9534f" points="272.52,-24.27 0,-24.27 0,0 272.52,0 272.52,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="136.26" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">iau_moon_rotating_frame%get_c_cdot_iau_moon</text>
+</a>
+</g>
+</g>
+<!-- proc~get_c_cdot_iau_moon&#45;&gt;proc~icrf_to_iau_moon_dot -->
+<g id="proc~~iau_rotation_matrix_dot~~CalledByGraph_edge5" class="edge">
+<title>proc~get_c_cdot_iau_moon&#45;&gt;proc~icrf_to_iau_moon_dot</title>
+<path fill="none" stroke="#000000" d="M272.93,-24.38C281.07,-25.12 289.08,-25.84 296.8,-26.54"/>
+<polygon fill="#000000" stroke="#000000" points="296.48,-30.02 306.76,-27.43 297.11,-23.05 296.48,-30.02"/>
+</g>
+<!-- proc~iau_test -->
+<g id="proc~~iau_rotation_matrix_dot~~CalledByGraph_node6" class="node">
+<title>proc~iau_test</title>
+<g id="a_proc~~iau_rotation_matrix_dot~~CalledByGraph_node6"><a xlink:href="../proc/iau_test.html" xlink:title="iau_test">
+<polygon fill="#d9534f" stroke="#d9534f" points="163.26,-66.27 109.26,-66.27 109.26,-42 163.26,-42 163.26,-66.27"/>
+<text xml:space="preserve" text-anchor="middle" x="136.26" y="-50.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">iau_test</text>
+</a>
+</g>
+</g>
+<!-- proc~iau_test&#45;&gt;proc~icrf_to_iau_earth_dot -->
+<g id="proc~~iau_rotation_matrix_dot~~CalledByGraph_edge4" class="edge">
+<title>proc~iau_test&#45;&gt;proc~icrf_to_iau_earth_dot</title>
+<path fill="none" stroke="#000000" d="M163.5,-56.5C195.92,-59.43 252.41,-64.53 298.11,-68.65"/>
+<polygon fill="#000000" stroke="#000000" points="297.69,-72.13 307.97,-69.54 298.32,-65.16 297.69,-72.13"/>
+</g>
+<!-- proc~iau_test&#45;&gt;proc~icrf_to_iau_moon_dot -->
+<g id="proc~~iau_rotation_matrix_dot~~CalledByGraph_edge6" class="edge">
+<title>proc~iau_test&#45;&gt;proc~icrf_to_iau_moon_dot</title>
+<path fill="none" stroke="#000000" d="M163.5,-51.77C195.59,-48.87 251.27,-43.84 296.72,-39.74"/>
+<polygon fill="#000000" stroke="#000000" points="296.88,-43.24 306.52,-38.86 296.25,-36.27 296.88,-43.24"/>
+</g>
+</g>
+</svg>
+</div>          <div>
+            <a type="button" class="graph-help" data-bs-toggle="modal" href="#CalledByGraph-help-text">Help</a>
+          </div>
+          <div class="modal fade" id="CalledByGraph-help-text" tabindex="-1" role="dialog">
+            <div class="modal-dialog modal-lg" role="document">
+              <div class="modal-content">
+                <div class="modal-header">
+                  <h4 class="modal-title" id="-graph-help-label">Graph Key</h4>
+                  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+<p>Nodes of different colours represent the following: </p>
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+ "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<!-- Generated by graphviz version 14.1.2 (20260126.1125)
+ -->
+<!-- Title: Graph Key Pages: 1 -->
+<svg width="641pt" height="28pt"
+ viewBox="0.00 0.00 641.00 28.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(0.873868 0.873868) rotate(0) translate(4 28.27)">
+<title>Graph Key</title>
+<polygon fill="white" stroke="none" points="-4,4 -4,-28.27 729.52,-28.27 729.52,4 -4,4"/>
+<!-- Subroutine -->
+<g id="node1" class="node">
+<title>Subroutine</title>
+<polygon fill="#d9534f" stroke="#d9534f" points="69.27,-24.27 0,-24.27 0,0 69.27,0 69.27,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="34.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Subroutine</text>
+</g>
+<!-- Function -->
+<g id="node2" class="node">
+<title>Function</title>
+<polygon fill="#d94e8f" stroke="#d94e8f" points="143.89,-24.27 87.38,-24.27 87.38,0 143.89,0 143.89,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="115.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Function</text>
+</g>
+<!-- Interface -->
+<g id="node3" class="node">
+<title>Interface</title>
+<polygon fill="#a7506f" stroke="#a7506f" points="221.39,-24.27 161.88,-24.27 161.88,0 221.39,0 221.39,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="191.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Interface</text>
+</g>
+<!-- Type Bound Procedure -->
+<g id="node4" class="node">
+<title>Type Bound Procedure</title>
+<polygon fill="#a7506f" stroke="#a7506f" points="368.27,-24.27 239,-24.27 239,0 368.27,0 368.27,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="303.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Type Bound Procedure</text>
+</g>
+<!-- Unknown Procedure Type -->
+<g id="node5" class="node">
+<title>Unknown Procedure Type</title>
+<polygon fill="#777777" stroke="#777777" points="529.39,-24.27 385.88,-24.27 385.88,0 529.39,0 529.39,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="457.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Unknown Procedure Type</text>
+</g>
+<!-- Program -->
+<g id="node6" class="node">
+<title>Program</title>
+<polygon fill="#f0ad4e" stroke="#f0ad4e" points="603.89,-24.27 547.38,-24.27 547.38,0 603.89,0 603.89,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="575.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Program</text>
+</g>
+<!-- This Page&#39;s Entity -->
+<g id="node7" class="node">
+<title>This Page&#39;s Entity</title>
+<polygon fill="none" stroke="black" points="725.52,-24.27 621.75,-24.27 621.75,0 725.52,0 725.52,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="673.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50">This Page&#39;s Entity</text>
+</g>
+</g>
+</svg>
+
+<p>Solid arrows point from a procedure to one which it calls. Dashed 
+arrows point from an interface to procedures which implement that interface.
+This could include the module procedures in a generic interface or the
+implementation in a submodule of an interface in a parent module.
+</p>
+ </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <br>
+
+
+    
+    
+
+    
+    
+
+
+
+    
+    <section>
+    <h2><span class="anchor" id="src"></span>Source Code</h2>
+    <div class="hl codehilite"><pre><span></span><span class="w">    </span><span class="k">pure function </span><span class="n">iau_rotation_matrix_dot</span><span class="p">(</span><span class="n">w</span><span class="p">,</span><span class="n">dec</span><span class="p">,</span><span class="n">ra</span><span class="p">,</span><span class="n">wdot</span><span class="p">,</span><span class="n">decdot</span><span class="p">,</span><span class="n">radot</span><span class="p">)</span><span class="w"> </span><span class="k">result</span><span class="p">(</span><span class="n">rotmatdot</span><span class="p">)</span><span class="w"></span>
+
+<span class="w">    </span><span class="k">use </span><span class="n">vector_module</span><span class="p">,</span><span class="w"> </span><span class="k">only</span><span class="p">:</span><span class="w"> </span><span class="n">rotation_matrix</span><span class="p">,</span><span class="n">rotation_matrix_dot</span><span class="p">,</span><span class="n">x_axis</span><span class="p">,</span><span class="n">z_axis</span><span class="w"></span>
+
+<span class="w">    </span><span class="k">implicit none</span>
+
+<span class="k">    </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">),</span><span class="k">intent</span><span class="p">(</span><span class="n">in</span><span class="p">)</span><span class="w">     </span><span class="kd">::</span><span class="w"> </span><span class="n">w</span><span class="w">         </span><span class="c">!! prime meridian location [rad]</span>
+<span class="w">    </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">),</span><span class="k">intent</span><span class="p">(</span><span class="n">in</span><span class="p">)</span><span class="w">     </span><span class="kd">::</span><span class="w"> </span><span class="n">dec</span><span class="w">       </span><span class="c">!! declination of the pole [rad]</span>
+<span class="w">    </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">),</span><span class="k">intent</span><span class="p">(</span><span class="n">in</span><span class="p">)</span><span class="w">     </span><span class="kd">::</span><span class="w"> </span><span class="n">ra</span><span class="w">        </span><span class="c">!! right ascension of the pole [rad]</span>
+<span class="w">    </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">),</span><span class="k">intent</span><span class="p">(</span><span class="n">in</span><span class="p">)</span><span class="w">     </span><span class="kd">::</span><span class="w"> </span><span class="n">wdot</span><span class="w">      </span><span class="c">!! time derivative of `w` [rad/s]</span>
+<span class="w">    </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">),</span><span class="k">intent</span><span class="p">(</span><span class="n">in</span><span class="p">)</span><span class="w">     </span><span class="kd">::</span><span class="w"> </span><span class="n">decdot</span><span class="w">    </span><span class="c">!! time derivative of `dec` [rad/s]</span>
+<span class="w">    </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">),</span><span class="k">intent</span><span class="p">(</span><span class="n">in</span><span class="p">)</span><span class="w">     </span><span class="kd">::</span><span class="w"> </span><span class="n">radot</span><span class="w">     </span><span class="c">!! time derivative of `ra` [rad/s]</span>
+<span class="w">    </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">),</span><span class="k">dimension</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span><span class="mi">3</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">rotmatdot</span><span class="w"> </span><span class="c">!! time derivative of the rotation matrix [1/s]</span>
+
+<span class="w">    </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">),</span><span class="k">parameter</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">pi2</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">pi</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">two</span><span class="w"></span>
+
+<span class="w">    </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">),</span><span class="k">dimension</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span><span class="mi">3</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">rw</span><span class="p">,</span><span class="n">rdec</span><span class="p">,</span><span class="n">rra</span><span class="w"></span>
+
+<span class="w">    </span><span class="n">rw</span><span class="w">   </span><span class="o">=</span><span class="w"> </span><span class="n">rotation_matrix</span><span class="p">(</span><span class="n">z_axis</span><span class="p">,</span><span class="n">w</span><span class="p">)</span><span class="w"></span>
+<span class="w">    </span><span class="n">rdec</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">rotation_matrix</span><span class="p">(</span><span class="n">x_axis</span><span class="p">,</span><span class="n">pi2</span><span class="o">-</span><span class="n">dec</span><span class="p">)</span><span class="w"></span>
+<span class="w">    </span><span class="n">rra</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="n">rotation_matrix</span><span class="p">(</span><span class="n">z_axis</span><span class="p">,</span><span class="n">pi2</span><span class="o">+</span><span class="n">ra</span><span class="p">)</span><span class="w"></span>
+
+<span class="w">    </span><span class="n">rotmatdot</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">matmul</span><span class="p">(</span><span class="w"> </span><span class="n">rotation_matrix_dot</span><span class="p">(</span><span class="n">z_axis</span><span class="p">,</span><span class="n">w</span><span class="p">,</span><span class="n">wdot</span><span class="p">),</span><span class="w"> </span><span class="nb">matmul</span><span class="p">(</span><span class="n">rdec</span><span class="p">,</span><span class="n">rra</span><span class="p">)</span><span class="w"> </span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="p">&amp;</span><span class="w"></span>
+<span class="w">                </span><span class="nb">matmul</span><span class="p">(</span><span class="w"> </span><span class="n">rw</span><span class="p">,</span><span class="w"> </span><span class="nb">matmul</span><span class="p">(</span><span class="n">rotation_matrix_dot</span><span class="p">(</span><span class="n">x_axis</span><span class="p">,</span><span class="n">pi2</span><span class="o">-</span><span class="n">dec</span><span class="p">,</span><span class="o">-</span><span class="n">decdot</span><span class="p">),</span><span class="w"> </span><span class="n">rra</span><span class="p">)</span><span class="w"> </span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="p">&amp;</span><span class="w"></span>
+<span class="w">                </span><span class="nb">matmul</span><span class="p">(</span><span class="w"> </span><span class="n">rw</span><span class="p">,</span><span class="w"> </span><span class="nb">matmul</span><span class="p">(</span><span class="n">rdec</span><span class="p">,</span><span class="w"> </span><span class="n">rotation_matrix_dot</span><span class="p">(</span><span class="n">z_axis</span><span class="p">,</span><span class="n">pi2</span><span class="o">+</span><span class="n">ra</span><span class="p">,</span><span class="n">radot</span><span class="p">))</span><span class="w"> </span><span class="p">)</span><span class="w"></span>
+
+<span class="w">    </span><span class="k">end function </span><span class="n">iau_rotation_matrix_dot</span><span class="w"></span>
+</pre></div>
+
+    </section>
+    <br>
+    
+    </div>
+  </div>
+
+      <hr>
+    </div> <!-- /container -->
+    <footer>
+      <div class="container">
+        <div class="row justify-content-between">
+          <div class="col">
+            <p>
+              fortran-astrodynamics-toolkit
+ was developed by Jacob Williams<br>              &copy; 2026 
+</p>
+          </div>
+          <div class="col">
+            <p class="text-end">
+              Documentation generated by
+              <a href="https://github.com/Fortran-FOSS-Programmers/ford">FORD</a>
+            </p>
+          </div>
+        </div>
+        <br>
+      </div> <!-- /container -->
+    </footer>
+  </body>
+</html>

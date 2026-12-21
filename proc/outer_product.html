@@ -1,0 +1,775 @@
+<!-- -*- mode: jinja2 -*- -->
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+      <meta name="description" content="A modern Fortran library for Astrodynamics">
+    <meta name="author" content="Jacob Williams" >
+    <link rel="icon" href="../favicon.png">
+
+    <title>outer_product &ndash; fortran-astrodynamics-toolkit</title>
+
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
+          integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+            integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+    <!-- Font Awesome -->
+    <link href="../css/fontawesome.min.css" rel="stylesheet">
+    <link href="../css/brands.min.css" rel="stylesheet">
+    <link href="../css/regular.min.css" rel="stylesheet">
+    <link href="../css/solid.min.css" rel="stylesheet">
+    <link href="../css/v4-font-face.min.css" rel="stylesheet">
+    <link href="../css/v4-shims.min.css" rel="stylesheet">
+    <!-- MathJax -->
+    <script type="text/x-mathjax-config">
+      MathJax.Hub.Config({
+        TeX: { equationNumbers: { autoNumber: "AMS" } }
+      });
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js?config=TeX-AMS-MML_HTMLorMML" async
+            integrity="sha256-DViIOMYdwlM/axqoGDPeUyf0urLoHMN4QACBKyB58Uw=" crossorigin="anonymous"></script>
+    <!-- Other scripts and stylesheets -->
+    <link href="../css/local.css" rel="stylesheet">
+    <link href="../css/pygments.css" rel="stylesheet">
+    <script src="../js/svg-pan-zoom.min.js"></script>
+  </head>
+
+  <body>
+
+    <!-- Fixed navbar -->
+    <div class="container-fluid mb-sm-4 mb-xl-2">
+      <nav class="navbar navbar-expand-lg navbar-dark bg-dark fixed-top">
+        <div class="container">
+          <a class="navbar-brand" href="../index.html">fortran-astrodynamics-toolkit </a>
+          <button type="button" class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#navbar"
+                  aria-expanded="false" aria-controls="navbar" aria-label="Toggle navigation">
+                  <span class="navbar-toggler-icon">
+          </button>
+
+          <div id="navbar" class="navbar-collapse collapse">
+            <ul class="navbar-nav">
+                  <li class="nav-item">
+                    <a class="nav-link" href="../lists/files.html">Source Files</a>
+                  </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="../lists/modules.html">Modules</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="../lists/procedures.html">Procedures</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="../lists/absint.html">Abstract Interfaces</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="../lists/types.html">Derived Types</a>
+                </li>
+            </ul>
+              <div class="d-flex align-items-end flex-grow-1">
+                <form action="../search.html" role="search" class="ms-auto">
+                  <input type="text" class="form-control" aria-label="Search" placeholder="Search" name="q" id="tipue_search_input" autocomplete="off" required>
+                </form>
+              </div>
+          </div><!--/.nav-collapse -->
+        </div>
+      </nav>
+    </div>
+
+    <div class="container">
+  <div class="row">
+    <h1>outer_product
+      <small>Function</small>
+      
+    </h1>
+      <div class="container p-2 mb-4 bg-light border rounded-3">
+    <div class="row align-items-center justify-content-between" id="info-bar">
+      <div class="col">
+        <ul class="list-inline" style="margin-bottom:0px;display:inline">
+            <li class="list-inline-item" id="meta-author"><i class="fa fa-pencil"></i> Jacob Williams</li>
+            <li class="list-inline-item" id="meta-date"><i class="fa fa-calendar-o"></i> 7/21/2014</li>
+
+            <li class="list-inline-item" id="statements"><i class="fa fa-list-ol"></i>
+              <a data-bs-toggle="tooltip" data-bs-placement="bottom" data-bs-html="true"
+                 title=" 0.1% of total for procedures.">10 statements</a>
+            </li>
+
+            <li class="list-inline-item" id="source-file">
+              <i class="fa fa-code"></i>
+              <a href="../src/vector_module.f90"> Source File</a>
+            </li>
+        </ul>
+      </div>
+      <div class="col">
+        <nav aria-label="breadcrumb">
+          <ol class="breadcrumb justify-content-end mb-0">
+                <li class="breadcrumb-item"><a href='../sourcefile/vector_module.f90.html'>vector_module.f90</a></li>
+                <li class="breadcrumb-item"><a href='../module/vector_module.html'>vector_module</a></li>
+            <li class="breadcrumb-item active" aria-current="page">outer_product</li>
+          </ol>
+        </nav>
+      </div>
+    </div>
+  </div>
+  <script>
+    // Enable Bootstrap tooltips
+    (function () {
+      const tooltipTriggerList = document.querySelectorAll('[data-bs-toggle="tooltip"]')
+      const tooltipList = [...tooltipTriggerList].map(tooltipTriggerEl => new bootstrap.Tooltip(tooltipTriggerEl))
+    })();
+  </script>
+
+  </div>
+  
+  <div class="row">
+    <div class="col-md-3 hidden-xs hidden-sm visible-md visible-lg">
+      <div id="sidebar">
+      <h3>Contents</h3>
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+    <div class="card card-primary">
+      <div class="card-header text-left"><h3 class="card-title">Source Code</h3></div>
+      <div class="list-group">
+        <a class="list-group-item" href="../proc/outer_product.html#src">outer_product</a>
+      </div>
+    </div>
+
+
+  </div>
+
+    </div>
+    
+    <div class="col-md-9" id='text'>
+    <h2>public pure function outer_product(a, b) result(c)  
+</h2>
+    
+
+    <p>Computes the outer product of the two vectors.</p>
+
+
+    <h3>Arguments</h3>
+        <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-a~3"></span>
+              real(kind=wp),
+            </td>
+<td>intent(in),</td>
+              <td></td>            <td>
+              dimension(:)
+            </td>
+            <td>::</td>
+            <td><strong>a</strong></td>
+            <td>
+                
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-b"></span>
+              real(kind=wp),
+            </td>
+<td>intent(in),</td>
+              <td></td>            <td>
+              dimension(:)
+            </td>
+            <td>::</td>
+            <td><strong>b</strong></td>
+            <td>
+                
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+      <h3>Return Value
+        <small>
+          <span class="anchor" id="variable-c~5"></span>
+          real(kind=wp), dimension(size(a),size(b))
+        </small>
+      </h3>
+      
+    <br>
+    <div class="card">
+      <div class="card-header">
+  <h3 class="card-title">Called by</h3>
+      </div>
+      <div class="card-body">
+  <div class="depgraph"><?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+ "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<!-- Generated by graphviz version 14.1.2 (20260126.1125)
+ -->
+<!-- Title: proc~~outer_product~~CalledByGraph Pages: 1 -->
+<svg id="procouter_productCalledByGraph" width="641pt" height="429pt"
+ viewBox="0.00 0.00 641.00 429.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="proc~~outer_product~~CalledByGraph" class="graph" transform="scale(0.654362 0.654362) rotate(0) translate(4 651.27)">
+<title>proc~~outer_product~~CalledByGraph</title>
+<polygon fill="white" stroke="none" points="-4,4 -4,-651.27 975.58,-651.27 975.58,4 -4,4"/>
+<!-- proc~outer_product -->
+<g id="proc~~outer_product~~CalledByGraph_node1" class="node">
+<title>proc~outer_product</title>
+<polygon fill="none" stroke="black" points="971.58,-336.27 885.81,-336.27 885.81,-312 971.58,-312 971.58,-336.27"/>
+<text xml:space="preserve" text-anchor="middle" x="928.69" y="-320.53" font-family="Helvetica,sans-Serif" font-size="10.50">outer_product</text>
+</g>
+<!-- proc~cartesian_to_equinoctial -->
+<g id="proc~~outer_product~~CalledByGraph_node2" class="node">
+<title>proc~cartesian_to_equinoctial</title>
+<g id="a_proc~~outer_product~~CalledByGraph_node2"><a xlink:href="../proc/cartesian_to_equinoctial.html" xlink:title="cartesian_to_equinoctial">
+<polygon fill="#d9534f" stroke="#d9534f" points="750.81,-647.27 609.54,-647.27 609.54,-623 750.81,-623 750.81,-647.27"/>
+<text xml:space="preserve" text-anchor="middle" x="680.17" y="-631.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">cartesian_to_equinoctial</text>
+</a>
+</g>
+</g>
+<!-- proc~cartesian_to_equinoctial&#45;&gt;proc~outer_product -->
+<g id="proc~~outer_product~~CalledByGraph_edge1" class="edge">
+<title>proc~cartesian_to_equinoctial&#45;&gt;proc~outer_product</title>
+<path fill="none" stroke="#000000" d="M751.2,-643.33C784.7,-643.39 823.22,-637.28 849.81,-614.13 890.55,-578.68 916.37,-410.6 924.73,-347.84"/>
+<polygon fill="#000000" stroke="#000000" points="928.2,-348.32 926.01,-337.95 921.25,-347.42 928.2,-348.32"/>
+</g>
+<!-- proc~drag_acc -->
+<g id="proc~~outer_product~~CalledByGraph_node3" class="node">
+<title>proc~drag_acc</title>
+<g id="a_proc~~outer_product~~CalledByGraph_node3"><a xlink:href="../proc/drag_acc.html" xlink:title="drag_force%drag_acc">
+<polygon fill="#d9534f" stroke="#d9534f" points="413.79,-503.27 286.77,-503.27 286.77,-479 413.79,-479 413.79,-503.27"/>
+<text xml:space="preserve" text-anchor="middle" x="350.28" y="-487.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">drag_force%drag_acc</text>
+</a>
+</g>
+</g>
+<!-- proc~drag_acc&#45;&gt;proc~outer_product -->
+<g id="proc~~outer_product~~CalledByGraph_edge2" class="edge">
+<title>proc~drag_acc&#45;&gt;proc~outer_product</title>
+<path fill="none" stroke="#000000" d="M414.21,-499.45C531.81,-513.69 779.42,-537.09 849.81,-492.13 900.42,-459.81 918.64,-385.22 924.79,-347.25"/>
+<polygon fill="#000000" stroke="#000000" points="928.19,-348.21 926.17,-337.8 921.26,-347.19 928.19,-348.21"/>
+</g>
+<!-- proc~drag_acceleration -->
+<g id="proc~~outer_product~~CalledByGraph_node4" class="node">
+<title>proc~drag_acceleration</title>
+<g id="a_proc~~outer_product~~CalledByGraph_node4"><a xlink:href="../proc/drag_acceleration.html" xlink:title="drag_acceleration">
+<polygon fill="#d9534f" stroke="#d9534f" points="734.31,-483.27 626.04,-483.27 626.04,-459 734.31,-459 734.31,-483.27"/>
+<text xml:space="preserve" text-anchor="middle" x="680.17" y="-467.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">drag_acceleration</text>
+</a>
+</g>
+</g>
+<!-- proc~drag_acc&#45;&gt;proc~drag_acceleration -->
+<g id="proc~~outer_product~~CalledByGraph_edge18" class="edge">
+<title>proc~drag_acc&#45;&gt;proc~drag_acceleration</title>
+<path fill="none" stroke="#000000" d="M414.11,-487.3C471.64,-483.79 556.43,-478.62 614.52,-475.08"/>
+<polygon fill="#000000" stroke="#000000" points="614.49,-478.59 624.26,-474.48 614.07,-471.6 614.49,-478.59"/>
+</g>
+<!-- proc~drag_acceleration&#45;&gt;proc~outer_product -->
+<g id="proc~~outer_product~~CalledByGraph_edge3" class="edge">
+<title>proc~drag_acceleration&#45;&gt;proc~outer_product</title>
+<path fill="none" stroke="#000000" d="M734.56,-475.89C769.89,-476.44 815.79,-471.96 849.81,-450.13 887.28,-426.09 909.7,-376.93 920.28,-347.63"/>
+<polygon fill="#000000" stroke="#000000" points="923.58,-348.79 923.5,-338.2 916.95,-346.53 923.58,-348.79"/>
+</g>
+<!-- proc~equinoctial_to_cartesian -->
+<g id="proc~~outer_product~~CalledByGraph_node5" class="node">
+<title>proc~equinoctial_to_cartesian</title>
+<g id="a_proc~~outer_product~~CalledByGraph_node5"><a xlink:href="../proc/equinoctial_to_cartesian.html" xlink:title="equinoctial_to_cartesian">
+<polygon fill="#d9534f" stroke="#d9534f" points="750.81,-605.27 609.54,-605.27 609.54,-581 750.81,-581 750.81,-605.27"/>
+<text xml:space="preserve" text-anchor="middle" x="680.17" y="-589.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">equinoctial_to_cartesian</text>
+</a>
+</g>
+</g>
+<!-- proc~equinoctial_to_cartesian&#45;&gt;proc~outer_product -->
+<g id="proc~~outer_product~~CalledByGraph_edge4" class="edge">
+<title>proc~equinoctial_to_cartesian&#45;&gt;proc~outer_product</title>
+<path fill="none" stroke="#000000" d="M751.21,-600.85C784.51,-600.74 822.85,-594.62 849.81,-572.13 918.34,-514.97 927.47,-398.15 928.08,-347.94"/>
+<polygon fill="#000000" stroke="#000000" points="931.58,-348.2 928.08,-338.2 924.58,-348.2 931.58,-348.2"/>
+</g>
+<!-- proc~kepler_goodyear_stienon_klumpp -->
+<g id="proc~~outer_product~~CalledByGraph_node6" class="node">
+<title>proc~kepler_goodyear_stienon_klumpp</title>
+<g id="a_proc~~outer_product~~CalledByGraph_node6"><a xlink:href="../proc/kepler_goodyear_stienon_klumpp.html" xlink:title="kepler_goodyear_stienon_klumpp">
+<polygon fill="#d9534f" stroke="#d9534f" points="775.56,-441.27 584.79,-441.27 584.79,-417 775.56,-417 775.56,-441.27"/>
+<text xml:space="preserve" text-anchor="middle" x="680.17" y="-425.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">kepler_goodyear_stienon_klumpp</text>
+</a>
+</g>
+</g>
+<!-- proc~kepler_goodyear_stienon_klumpp&#45;&gt;proc~outer_product -->
+<g id="proc~~outer_product~~CalledByGraph_edge5" class="edge">
+<title>proc~kepler_goodyear_stienon_klumpp&#45;&gt;proc~outer_product</title>
+<path fill="none" stroke="#000000" d="M775.63,-428.96C800.79,-425.87 827.23,-419.71 849.81,-408.13 877.39,-394 900.25,-365.95 913.92,-346.16"/>
+<polygon fill="#000000" stroke="#000000" points="916.76,-348.21 919.37,-337.94 910.93,-344.34 916.76,-348.21"/>
+</g>
+<!-- proc~lambert_partials -->
+<g id="proc~~outer_product~~CalledByGraph_node7" class="node">
+<title>proc~lambert_partials</title>
+<g id="a_proc~~outer_product~~CalledByGraph_node7"><a xlink:href="../proc/lambert_partials.html" xlink:title="lambert_partials">
+<polygon fill="#d9534f" stroke="#d9534f" points="729.43,-399.27 630.91,-399.27 630.91,-375 729.43,-375 729.43,-399.27"/>
+<text xml:space="preserve" text-anchor="middle" x="680.17" y="-383.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">lambert_partials</text>
+</a>
+</g>
+</g>
+<!-- proc~lambert_partials&#45;&gt;proc~outer_product -->
+<g id="proc~~outer_product~~CalledByGraph_edge6" class="edge">
+<title>proc~lambert_partials&#45;&gt;proc~outer_product</title>
+<path fill="none" stroke="#000000" d="M729.8,-385.83C764.05,-383.77 810.61,-378.66 849.81,-366.13 867.12,-360.6 885.06,-351.22 899.36,-342.72"/>
+<polygon fill="#000000" stroke="#000000" points="901.08,-345.77 907.77,-337.55 897.42,-339.8 901.08,-345.77"/>
+</g>
+<!-- proc~lense_thirring_acceleration -->
+<g id="proc~~outer_product~~CalledByGraph_node8" class="node">
+<title>proc~lense_thirring_acceleration</title>
+<g id="a_proc~~outer_product~~CalledByGraph_node8"><a xlink:href="../proc/lense_thirring_acceleration.html" xlink:title="lense_thirring_acceleration">
+<polygon fill="#d9534f" stroke="#d9534f" points="758.31,-357.27 602.04,-357.27 602.04,-333 758.31,-333 758.31,-357.27"/>
+<text xml:space="preserve" text-anchor="middle" x="680.17" y="-341.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">lense_thirring_acceleration</text>
+</a>
+</g>
+</g>
+<!-- proc~lense_thirring_acceleration&#45;&gt;proc~outer_product -->
+<g id="proc~~outer_product~~CalledByGraph_edge7" class="edge">
+<title>proc~lense_thirring_acceleration&#45;&gt;proc~outer_product</title>
+<path fill="none" stroke="#000000" d="M758.5,-338.55C796.18,-335.34 840.54,-331.56 874.38,-328.68"/>
+<polygon fill="#000000" stroke="#000000" points="874.26,-332.2 883.92,-327.86 873.66,-325.23 874.26,-332.2"/>
+</g>
+<!-- proc~maneuver_acc -->
+<g id="proc~~outer_product~~CalledByGraph_node9" class="node">
+<title>proc~maneuver_acc</title>
+<g id="a_proc~~outer_product~~CalledByGraph_node9"><a xlink:href="../proc/maneuver_acc.html" xlink:title="maneuver_force%maneuver_acc">
+<polygon fill="#d9534f" stroke="#d9534f" points="443.79,-276.27 256.77,-276.27 256.77,-252 443.79,-252 443.79,-276.27"/>
+<text xml:space="preserve" text-anchor="middle" x="350.28" y="-260.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">maneuver_force%maneuver_acc</text>
+</a>
+</g>
+</g>
+<!-- proc~maneuver_acc&#45;&gt;proc~outer_product -->
+<g id="proc~~outer_product~~CalledByGraph_edge8" class="edge">
+<title>proc~maneuver_acc&#45;&gt;proc~outer_product</title>
+<path fill="none" stroke="#000000" d="M444.13,-255.07C545.68,-248 712.33,-244.78 849.81,-282.13 867.88,-287.04 886.39,-296.8 900.84,-305.67"/>
+<polygon fill="#000000" stroke="#000000" points="898.54,-308.36 908.86,-310.79 902.31,-302.46 898.54,-308.36"/>
+</g>
+<!-- proc~rotate_from_maneuver_frame -->
+<g id="proc~~outer_product~~CalledByGraph_node15" class="node">
+<title>proc~rotate_from_maneuver_frame</title>
+<g id="a_proc~~outer_product~~CalledByGraph_node15"><a xlink:href="../proc/rotate_from_maneuver_frame.html" xlink:title="maneuver_frame%rotate_from_maneuver_frame">
+<polygon fill="#d9534f" stroke="#d9534f" points="816.43,-235.27 543.91,-235.27 543.91,-211 816.43,-211 816.43,-235.27"/>
+<text xml:space="preserve" text-anchor="middle" x="680.17" y="-219.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">maneuver_frame%rotate_from_maneuver_frame</text>
+</a>
+</g>
+</g>
+<!-- proc~maneuver_acc&#45;&gt;proc~rotate_from_maneuver_frame -->
+<g id="proc~~outer_product~~CalledByGraph_edge27" class="edge">
+<title>proc~maneuver_acc&#45;&gt;proc~rotate_from_maneuver_frame</title>
+<path fill="none" stroke="#000000" d="M443.93,-252.55C482.18,-247.77 526.87,-242.18 566.96,-237.17"/>
+<polygon fill="#000000" stroke="#000000" points="567.15,-240.67 576.64,-235.96 566.28,-233.72 567.15,-240.67"/>
+</g>
+<!-- proc~maneuver_param_partials -->
+<g id="proc~~outer_product~~CalledByGraph_node10" class="node">
+<title>proc~maneuver_param_partials</title>
+<g id="a_proc~~outer_product~~CalledByGraph_node10"><a xlink:href="../proc/maneuver_param_partials.html" xlink:title="maneuver_force%maneuver_param_partials">
+<polygon fill="#d9534f" stroke="#d9534f" points="474.54,-234.27 226.02,-234.27 226.02,-210 474.54,-210 474.54,-234.27"/>
+<text xml:space="preserve" text-anchor="middle" x="350.28" y="-218.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">maneuver_force%maneuver_param_partials</text>
+</a>
+</g>
+</g>
+<!-- proc~maneuver_param_partials&#45;&gt;proc~outer_product -->
+<g id="proc~~outer_product~~CalledByGraph_edge9" class="edge">
+<title>proc~maneuver_param_partials&#45;&gt;proc~outer_product</title>
+<path fill="none" stroke="#000000" d="M428.34,-209.56C549.87,-191.3 779.45,-163.58 849.81,-202.13 888.16,-223.15 910.36,-271.97 920.65,-301.08"/>
+<polygon fill="#000000" stroke="#000000" points="917.28,-302.05 923.75,-310.43 923.92,-299.84 917.28,-302.05"/>
+</g>
+<!-- proc~maneuver_param_partials&#45;&gt;proc~rotate_from_maneuver_frame -->
+<g id="proc~~outer_product~~CalledByGraph_edge28" class="edge">
+<title>proc~maneuver_param_partials&#45;&gt;proc~rotate_from_maneuver_frame</title>
+<path fill="none" stroke="#000000" d="M474.78,-222.51C493.52,-222.57 513.01,-222.63 532.19,-222.69"/>
+<polygon fill="#000000" stroke="#000000" points="531.92,-226.19 541.93,-222.72 531.94,-219.19 531.92,-226.19"/>
+</g>
+<!-- proc~pines_gravity -->
+<g id="proc~~outer_product~~CalledByGraph_node11" class="node">
+<title>proc~pines_gravity</title>
+<g id="a_proc~~outer_product~~CalledByGraph_node11"><a xlink:href="../proc/pines_gravity.html" xlink:title="pines_gravity">
+<polygon fill="#d9534f" stroke="#d9534f" points="721.18,-155.27 639.16,-155.27 639.16,-131 721.18,-131 721.18,-155.27"/>
+<text xml:space="preserve" text-anchor="middle" x="680.17" y="-139.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">pines_gravity</text>
+</a>
+</g>
+</g>
+<!-- proc~pines_gravity&#45;&gt;proc~outer_product -->
+<g id="proc~~outer_product~~CalledByGraph_edge10" class="edge">
+<title>proc~pines_gravity&#45;&gt;proc~outer_product</title>
+<path fill="none" stroke="#000000" d="M721.52,-139.48C758.35,-138.26 812.56,-142.03 849.81,-169.13 894.03,-201.31 914.7,-265.83 922.99,-300.62"/>
+<polygon fill="#000000" stroke="#000000" points="919.51,-301.1 925.09,-310.1 926.34,-299.58 919.51,-301.1"/>
+</g>
+<!-- proc~pointmass_gravity_gradient -->
+<g id="proc~~outer_product~~CalledByGraph_node12" class="node">
+<title>proc~pointmass_gravity_gradient</title>
+<g id="a_proc~~outer_product~~CalledByGraph_node12"><a xlink:href="../proc/pointmass_gravity_gradient.html" xlink:title="pointmass_gravity_gradient">
+<polygon fill="#d94e8f" stroke="#d94e8f" points="759.43,-75.27 600.91,-75.27 600.91,-51 759.43,-51 759.43,-75.27"/>
+<text xml:space="preserve" text-anchor="middle" x="680.17" y="-59.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">pointmass_gravity_gradient</text>
+</a>
+</g>
+</g>
+<!-- proc~pointmass_gravity_gradient&#45;&gt;proc~outer_product -->
+<g id="proc~~outer_product~~CalledByGraph_edge11" class="edge">
+<title>proc~pointmass_gravity_gradient&#45;&gt;proc~outer_product</title>
+<path fill="none" stroke="#000000" d="M759.74,-58.39C790.92,-60.48 825.15,-68.29 849.81,-89.13 914.14,-143.52 925.62,-252.37 927.47,-300.41"/>
+<polygon fill="#000000" stroke="#000000" points="923.96,-300.34 927.72,-310.24 930.96,-300.15 923.96,-300.34"/>
+</g>
+<!-- proc~quadratic_control_law_param_partials -->
+<g id="proc~~outer_product~~CalledByGraph_node13" class="node">
+<title>proc~quadratic_control_law_param_partials</title>
+<g id="a_proc~~outer_product~~CalledByGraph_node13"><a xlink:href="../proc/quadratic_control_law_param_partials.html" xlink:title="quadratic_control_law%quadratic_control_law_param_partials">
+<polygon fill="#d9534f" stroke="#d9534f" points="849.81,-33.27 510.54,-33.27 510.54,-9 849.81,-9 849.81,-33.27"/>
+<text xml:space="preserve" text-anchor="middle" x="680.17" y="-17.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">quadratic_control_law%quadratic_control_law_param_partials</text>
+</a>
+</g>
+</g>
+<!-- proc~quadratic_control_law_param_partials&#45;&gt;proc~outer_product -->
+<g id="proc~~outer_product~~CalledByGraph_edge12" class="edge">
+<title>proc~quadratic_control_law_param_partials&#45;&gt;proc~outer_product</title>
+<path fill="none" stroke="#000000" d="M838.5,-33.76C842.45,-36.27 846.24,-39.05 849.81,-42.13 889.54,-76.46 915.9,-239.29 924.57,-300.66"/>
+<polygon fill="#000000" stroke="#000000" points="921.07,-300.89 925.9,-310.32 928,-299.94 921.07,-300.89"/>
+</g>
+<!-- proc~relativistic_acceleration -->
+<g id="proc~~outer_product~~CalledByGraph_node14" class="node">
+<title>proc~relativistic_acceleration</title>
+<g id="a_proc~~outer_product~~CalledByGraph_node14"><a xlink:href="../proc/relativistic_acceleration.html" xlink:title="relativistic_acceleration">
+<polygon fill="#d9534f" stroke="#d9534f" points="748.93,-315.27 611.41,-315.27 611.41,-291 748.93,-291 748.93,-315.27"/>
+<text xml:space="preserve" text-anchor="middle" x="680.17" y="-299.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">relativistic_acceleration</text>
+</a>
+</g>
+</g>
+<!-- proc~relativistic_acceleration&#45;&gt;proc~outer_product -->
+<g id="proc~~outer_product~~CalledByGraph_edge13" class="edge">
+<title>proc~relativistic_acceleration&#45;&gt;proc~outer_product</title>
+<path fill="none" stroke="#000000" d="M749.19,-308.93C788.54,-312.28 837.36,-316.44 874,-319.56"/>
+<polygon fill="#000000" stroke="#000000" points="873.67,-323.05 883.93,-320.41 874.26,-316.07 873.67,-323.05"/>
+</g>
+<!-- proc~rotate_from_maneuver_frame&#45;&gt;proc~outer_product -->
+<g id="proc~~outer_product~~CalledByGraph_edge14" class="edge">
+<title>proc~rotate_from_maneuver_frame&#45;&gt;proc~outer_product</title>
+<path fill="none" stroke="#000000" d="M814.31,-235.69C826.63,-239.21 838.66,-243.61 849.81,-249.13 875.08,-261.64 897.5,-285.29 911.73,-302.7"/>
+<polygon fill="#000000" stroke="#000000" points="908.88,-304.74 917.81,-310.43 914.38,-300.41 908.88,-304.74"/>
+</g>
+<!-- proc~rv_to_orbital_elements -->
+<g id="proc~~outer_product~~CalledByGraph_node16" class="node">
+<title>proc~rv_to_orbital_elements</title>
+<g id="a_proc~~outer_product~~CalledByGraph_node16"><a xlink:href="../proc/rv_to_orbital_elements.html" xlink:title="rv_to_orbital_elements">
+<polygon fill="#d9534f" stroke="#d9534f" points="746.31,-563.27 614.04,-563.27 614.04,-539 746.31,-539 746.31,-563.27"/>
+<text xml:space="preserve" text-anchor="middle" x="680.17" y="-547.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">rv_to_orbital_elements</text>
+</a>
+</g>
+</g>
+<!-- proc~rv_to_orbital_elements&#45;&gt;proc~outer_product -->
+<g id="proc~~outer_product~~CalledByGraph_edge15" class="edge">
+<title>proc~rv_to_orbital_elements&#45;&gt;proc~outer_product</title>
+<path fill="none" stroke="#000000" d="M746.61,-555.88C780.72,-554.97 821.18,-548.15 849.81,-525.13 905.43,-480.43 921.4,-390.81 925.93,-347.98"/>
+<polygon fill="#000000" stroke="#000000" points="929.4,-348.55 926.83,-338.27 922.43,-347.9 929.4,-348.55"/>
+</g>
+<!-- proc~srp_acc -->
+<g id="proc~~outer_product~~CalledByGraph_node17" class="node">
+<title>proc~srp_acc</title>
+<g id="a_proc~~outer_product~~CalledByGraph_node17"><a xlink:href="../proc/srp_acc.html" xlink:title="solar_radiation_force%srp_acc">
+<polygon fill="#d9534f" stroke="#d9534f" points="437.04,-108.27 263.52,-108.27 263.52,-84 437.04,-84 437.04,-108.27"/>
+<text xml:space="preserve" text-anchor="middle" x="350.28" y="-92.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">solar_radiation_force%srp_acc</text>
+</a>
+</g>
+</g>
+<!-- proc~srp_acc&#45;&gt;proc~outer_product -->
+<g id="proc~~outer_product~~CalledByGraph_edge16" class="edge">
+<title>proc~srp_acc&#45;&gt;proc~outer_product</title>
+<path fill="none" stroke="#000000" d="M437.45,-89.71C562.47,-82.18 786.18,-75.99 849.81,-122.13 908.1,-164.41 922.77,-256.55 926.46,-300.24"/>
+<polygon fill="#000000" stroke="#000000" points="922.96,-300.42 927.15,-310.15 929.94,-299.93 922.96,-300.42"/>
+</g>
+<!-- proc~srp_acc&#45;&gt;proc~pointmass_gravity_gradient -->
+<g id="proc~~outer_product~~CalledByGraph_edge24" class="edge">
+<title>proc~srp_acc&#45;&gt;proc~pointmass_gravity_gradient</title>
+<path fill="none" stroke="#000000" d="M437.43,-87.46C484.24,-82.75 542.08,-76.93 589.44,-72.17"/>
+<polygon fill="#000000" stroke="#000000" points="589.51,-75.68 599.11,-71.19 588.81,-68.71 589.51,-75.68"/>
+</g>
+<!-- proc~geopotential_acc -->
+<g id="proc~~outer_product~~CalledByGraph_node18" class="node">
+<title>proc~geopotential_acc</title>
+<g id="a_proc~~outer_product~~CalledByGraph_node18"><a xlink:href="../proc/geopotential_acc.html" xlink:title="geopotential_force%geopotential_acc">
+<polygon fill="#d9534f" stroke="#d9534f" points="456.54,-192.27 244.02,-192.27 244.02,-168 456.54,-168 456.54,-192.27"/>
+<text xml:space="preserve" text-anchor="middle" x="350.28" y="-176.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">geopotential_force%geopotential_acc</text>
+</a>
+</g>
+</g>
+<!-- proc~geopotential_acc&#45;&gt;proc~pines_gravity -->
+<g id="proc~~outer_product~~CalledByGraph_edge21" class="edge">
+<title>proc~geopotential_acc&#45;&gt;proc~pines_gravity</title>
+<path fill="none" stroke="#000000" d="M456.83,-168.22C513.84,-161.79 581.68,-154.14 627.31,-148.99"/>
+<polygon fill="#000000" stroke="#000000" points="627.65,-152.47 637.19,-147.87 626.86,-145.52 627.65,-152.47"/>
+</g>
+<!-- proc~modified_equinoctial_test -->
+<g id="proc~~outer_product~~CalledByGraph_node19" class="node">
+<title>proc~modified_equinoctial_test</title>
+<g id="a_proc~~outer_product~~CalledByGraph_node19"><a xlink:href="../proc/modified_equinoctial_test.html" xlink:title="modified_equinoctial_test">
+<polygon fill="#d9534f" stroke="#d9534f" points="424.29,-605.27 276.27,-605.27 276.27,-581 424.29,-581 424.29,-605.27"/>
+<text xml:space="preserve" text-anchor="middle" x="350.28" y="-589.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">modified_equinoctial_test</text>
+</a>
+</g>
+</g>
+<!-- proc~modified_equinoctial_test&#45;&gt;proc~cartesian_to_equinoctial -->
+<g id="proc~~outer_product~~CalledByGraph_edge17" class="edge">
+<title>proc~modified_equinoctial_test&#45;&gt;proc~cartesian_to_equinoctial</title>
+<path fill="none" stroke="#000000" d="M424.61,-602.92C451.61,-606.49 482.46,-610.54 510.54,-614.13 539.09,-617.79 570.37,-621.71 598.15,-625.17"/>
+<polygon fill="#000000" stroke="#000000" points="597.56,-628.62 607.92,-626.38 598.43,-621.67 597.56,-628.62"/>
+</g>
+<!-- proc~modified_equinoctial_test&#45;&gt;proc~equinoctial_to_cartesian -->
+<g id="proc~~outer_product~~CalledByGraph_edge19" class="edge">
+<title>proc~modified_equinoctial_test&#45;&gt;proc~equinoctial_to_cartesian</title>
+<path fill="none" stroke="#000000" d="M424.46,-593.13C475.89,-593.13 544.73,-593.13 597.88,-593.13"/>
+<polygon fill="#000000" stroke="#000000" points="597.8,-596.64 607.8,-593.14 597.8,-589.64 597.8,-596.64"/>
+</g>
+<!-- proc~modified_equinoctial_test&#45;&gt;proc~rv_to_orbital_elements -->
+<g id="proc~~outer_product~~CalledByGraph_edge29" class="edge">
+<title>proc~modified_equinoctial_test&#45;&gt;proc~rv_to_orbital_elements</title>
+<path fill="none" stroke="#000000" d="M424.61,-583.35C451.61,-579.78 482.46,-575.73 510.54,-572.13 540.64,-568.28 573.77,-564.13 602.64,-560.55"/>
+<polygon fill="#000000" stroke="#000000" points="602.9,-564.04 612.39,-559.34 602.04,-557.1 602.9,-564.04"/>
+</g>
+<!-- proc~pointmass_acc -->
+<g id="proc~~outer_product~~CalledByGraph_node20" class="node">
+<title>proc~pointmass_acc</title>
+<g id="a_proc~~outer_product~~CalledByGraph_node20"><a xlink:href="../proc/pointmass_acc.html" xlink:title="pointmass_gravity_force%pointmass_acc">
+<polygon fill="#d9534f" stroke="#d9534f" points="464.79,-66.27 235.77,-66.27 235.77,-42 464.79,-42 464.79,-66.27"/>
+<text xml:space="preserve" text-anchor="middle" x="350.28" y="-50.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">pointmass_gravity_force%pointmass_acc</text>
+</a>
+</g>
+</g>
+<!-- proc~pointmass_acc&#45;&gt;proc~pointmass_gravity_gradient -->
+<g id="proc~~outer_product~~CalledByGraph_edge23" class="edge">
+<title>proc~pointmass_acc&#45;&gt;proc~pointmass_gravity_gradient</title>
+<path fill="none" stroke="#000000" d="M465.04,-57.26C505.7,-58.37 550.91,-59.61 589.28,-60.67"/>
+<polygon fill="#000000" stroke="#000000" points="588.82,-64.16 598.91,-60.93 589.01,-57.16 588.82,-64.16"/>
+</g>
+<!-- proc~relativistic_acc -->
+<g id="proc~~outer_product~~CalledByGraph_node21" class="node">
+<title>proc~relativistic_acc</title>
+<g id="a_proc~~outer_product~~CalledByGraph_node21"><a xlink:href="../proc/relativistic_acc.html" xlink:title="relativistic_force%relativistic_acc">
+<polygon fill="#d9534f" stroke="#d9534f" points="443.04,-338.27 257.52,-338.27 257.52,-314 443.04,-314 443.04,-338.27"/>
+<text xml:space="preserve" text-anchor="middle" x="350.28" y="-322.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">relativistic_force%relativistic_acc</text>
+</a>
+</g>
+</g>
+<!-- proc~relativistic_acc&#45;&gt;proc~lense_thirring_acceleration -->
+<g id="proc~~outer_product~~CalledByGraph_edge20" class="edge">
+<title>proc~relativistic_acc&#45;&gt;proc~lense_thirring_acceleration</title>
+<path fill="none" stroke="#000000" d="M443.49,-331.48C489.5,-334.14 544.91,-337.35 590.43,-339.99"/>
+<polygon fill="#000000" stroke="#000000" points="590.09,-343.48 600.27,-340.56 590.49,-336.49 590.09,-343.48"/>
+</g>
+<!-- proc~relativistic_acc&#45;&gt;proc~relativistic_acceleration -->
+<g id="proc~~outer_product~~CalledByGraph_edge26" class="edge">
+<title>proc~relativistic_acc&#45;&gt;proc~relativistic_acceleration</title>
+<path fill="none" stroke="#000000" d="M443.49,-319.67C492.66,-316.22 552.56,-312.02 599.67,-308.71"/>
+<polygon fill="#000000" stroke="#000000" points="599.8,-312.21 609.53,-308.02 599.31,-305.23 599.8,-312.21"/>
+</g>
+<!-- proc~third_body_gravity_gradient -->
+<g id="proc~~outer_product~~CalledByGraph_node22" class="node">
+<title>proc~third_body_gravity_gradient</title>
+<g id="a_proc~~outer_product~~CalledByGraph_node22"><a xlink:href="../proc/third_body_gravity_gradient.html" xlink:title="third_body_gravity_gradient">
+<polygon fill="#d94e8f" stroke="#d94e8f" points="430.29,-24.27 270.27,-24.27 270.27,0 430.29,0 430.29,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="350.28" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">third_body_gravity_gradient</text>
+</a>
+</g>
+</g>
+<!-- proc~third_body_gravity_gradient&#45;&gt;proc~pointmass_gravity_gradient -->
+<g id="proc~~outer_product~~CalledByGraph_edge25" class="edge">
+<title>proc~third_body_gravity_gradient&#45;&gt;proc~pointmass_gravity_gradient</title>
+<path fill="none" stroke="#000000" d="M430.69,-24.75C445.31,-27.33 460.41,-30.17 474.54,-33.13 490.68,-36.52 494.33,-39.11 510.54,-42.13 536.06,-46.9 563.95,-50.86 589.58,-54.02"/>
+<polygon fill="#000000" stroke="#000000" points="588.94,-57.47 599.29,-55.19 589.78,-50.52 588.94,-57.47"/>
+</g>
+<!-- proc~zonal_acc -->
+<g id="proc~~outer_product~~CalledByGraph_node23" class="node">
+<title>proc~zonal_acc</title>
+<g id="a_proc~~outer_product~~CalledByGraph_node23"><a xlink:href="../proc/zonal_acc.html" xlink:title="zonal_gravity_force%zonal_acc">
+<polygon fill="#d9534f" stroke="#d9534f" points="438.54,-150.27 262.02,-150.27 262.02,-126 438.54,-126 438.54,-150.27"/>
+<text xml:space="preserve" text-anchor="middle" x="350.28" y="-134.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">zonal_gravity_force%zonal_acc</text>
+</a>
+</g>
+</g>
+<!-- proc~zonal_acc&#45;&gt;proc~pines_gravity -->
+<g id="proc~~outer_product~~CalledByGraph_edge22" class="edge">
+<title>proc~zonal_acc&#45;&gt;proc~pines_gravity</title>
+<path fill="none" stroke="#000000" d="M438.72,-139.47C498.91,-140.39 576.84,-141.57 627.41,-142.35"/>
+<polygon fill="#000000" stroke="#000000" points="627.14,-145.84 637.2,-142.49 627.25,-138.84 627.14,-145.84"/>
+</g>
+<!-- proc~third_body_acc -->
+<g id="proc~~outer_product~~CalledByGraph_node24" class="node">
+<title>proc~third_body_acc</title>
+<g id="a_proc~~outer_product~~CalledByGraph_node24"><a xlink:href="../proc/third_body_acc.html" xlink:title="third_body_force%third_body_acc">
+<polygon fill="#d9534f" stroke="#d9534f" points="190.02,-24.27 0,-24.27 0,0 190.02,0 190.02,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="95.01" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">third_body_force%third_body_acc</text>
+</a>
+</g>
+</g>
+<!-- proc~third_body_acc&#45;&gt;proc~third_body_gravity_gradient -->
+<g id="proc~~outer_product~~CalledByGraph_edge30" class="edge">
+<title>proc~third_body_acc&#45;&gt;proc~third_body_gravity_gradient</title>
+<path fill="none" stroke="#000000" d="M190.32,-12.13C212.59,-12.13 236.3,-12.13 258.42,-12.13"/>
+<polygon fill="#000000" stroke="#000000" points="258.31,-15.64 268.31,-12.14 258.31,-8.64 258.31,-15.64"/>
+</g>
+</g>
+</svg>
+</div>                <script>
+                  var panprocouter_productCalledByGraph = svgPanZoom('#procouter_productCalledByGraph',
+                    {zoomEnabled: true, controlIconsEnabled: true, fit: true, center: true,}
+                  );
+                </script>          <div>
+            <a type="button" class="graph-help" data-bs-toggle="modal" href="#CalledByGraph-help-text">Help</a>
+          </div>
+          <div class="modal fade" id="CalledByGraph-help-text" tabindex="-1" role="dialog">
+            <div class="modal-dialog modal-lg" role="document">
+              <div class="modal-content">
+                <div class="modal-header">
+                  <h4 class="modal-title" id="-graph-help-label">Graph Key</h4>
+                  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+<p>Nodes of different colours represent the following: </p>
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+ "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<!-- Generated by graphviz version 14.1.2 (20260126.1125)
+ -->
+<!-- Title: Graph Key Pages: 1 -->
+<svg width="641pt" height="28pt"
+ viewBox="0.00 0.00 641.00 28.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(0.873868 0.873868) rotate(0) translate(4 28.27)">
+<title>Graph Key</title>
+<polygon fill="white" stroke="none" points="-4,4 -4,-28.27 729.52,-28.27 729.52,4 -4,4"/>
+<!-- Subroutine -->
+<g id="node1" class="node">
+<title>Subroutine</title>
+<polygon fill="#d9534f" stroke="#d9534f" points="69.27,-24.27 0,-24.27 0,0 69.27,0 69.27,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="34.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Subroutine</text>
+</g>
+<!-- Function -->
+<g id="node2" class="node">
+<title>Function</title>
+<polygon fill="#d94e8f" stroke="#d94e8f" points="143.89,-24.27 87.38,-24.27 87.38,0 143.89,0 143.89,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="115.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Function</text>
+</g>
+<!-- Interface -->
+<g id="node3" class="node">
+<title>Interface</title>
+<polygon fill="#a7506f" stroke="#a7506f" points="221.39,-24.27 161.88,-24.27 161.88,0 221.39,0 221.39,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="191.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Interface</text>
+</g>
+<!-- Type Bound Procedure -->
+<g id="node4" class="node">
+<title>Type Bound Procedure</title>
+<polygon fill="#a7506f" stroke="#a7506f" points="368.27,-24.27 239,-24.27 239,0 368.27,0 368.27,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="303.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Type Bound Procedure</text>
+</g>
+<!-- Unknown Procedure Type -->
+<g id="node5" class="node">
+<title>Unknown Procedure Type</title>
+<polygon fill="#777777" stroke="#777777" points="529.39,-24.27 385.88,-24.27 385.88,0 529.39,0 529.39,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="457.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Unknown Procedure Type</text>
+</g>
+<!-- Program -->
+<g id="node6" class="node">
+<title>Program</title>
+<polygon fill="#f0ad4e" stroke="#f0ad4e" points="603.89,-24.27 547.38,-24.27 547.38,0 603.89,0 603.89,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="575.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Program</text>
+</g>
+<!-- This Page&#39;s Entity -->
+<g id="node7" class="node">
+<title>This Page&#39;s Entity</title>
+<polygon fill="none" stroke="black" points="725.52,-24.27 621.75,-24.27 621.75,0 725.52,0 725.52,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="673.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50">This Page&#39;s Entity</text>
+</g>
+</g>
+</svg>
+
+<p>Solid arrows point from a procedure to one which it calls. Dashed 
+arrows point from an interface to procedures which implement that interface.
+This could include the module procedures in a generic interface or the
+implementation in a submodule of an interface in a parent module.
+</p>
+ </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <br>
+
+
+    
+    
+
+    
+    
+
+
+
+    
+    <section>
+    <h2><span class="anchor" id="src"></span>Source Code</h2>
+    <div class="hl codehilite"><pre><span></span><span class="w">    </span><span class="k">pure function </span><span class="n">outer_product</span><span class="p">(</span><span class="n">a</span><span class="p">,</span><span class="n">b</span><span class="p">)</span><span class="w"> </span><span class="k">result</span><span class="p">(</span><span class="n">c</span><span class="p">)</span><span class="w"></span>
+
+<span class="w">    </span><span class="k">implicit none</span>
+
+<span class="k">    </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">),</span><span class="k">dimension</span><span class="p">(:),</span><span class="k">intent</span><span class="p">(</span><span class="n">in</span><span class="p">)</span><span class="w">    </span><span class="kd">::</span><span class="w"> </span><span class="n">a</span><span class="w"></span>
+<span class="w">    </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">),</span><span class="k">dimension</span><span class="p">(:),</span><span class="k">intent</span><span class="p">(</span><span class="n">in</span><span class="p">)</span><span class="w">    </span><span class="kd">::</span><span class="w"> </span><span class="n">b</span><span class="w"></span>
+<span class="w">    </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">),</span><span class="k">dimension</span><span class="p">(</span><span class="n">size</span><span class="p">(</span><span class="n">a</span><span class="p">),</span><span class="n">size</span><span class="p">(</span><span class="n">b</span><span class="p">))</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">c</span><span class="w"></span>
+
+<span class="w">    </span><span class="kt">integer</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">i</span><span class="w"></span>
+
+<span class="w">    </span><span class="k">do </span><span class="n">i</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span><span class="n">size</span><span class="p">(</span><span class="n">b</span><span class="p">)</span><span class="w"></span>
+<span class="w">        </span><span class="n">c</span><span class="p">(:,</span><span class="n">i</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">a</span><span class="o">*</span><span class="n">b</span><span class="p">(</span><span class="n">i</span><span class="p">)</span><span class="w"></span>
+<span class="w">    </span><span class="k">end do</span>
+
+<span class="k">    end function </span><span class="n">outer_product</span><span class="w"></span>
+</pre></div>
+
+    </section>
+    <br>
+    
+    </div>
+  </div>
+
+      <hr>
+    </div> <!-- /container -->
+    <footer>
+      <div class="container">
+        <div class="row justify-content-between">
+          <div class="col">
+            <p>
+              fortran-astrodynamics-toolkit
+ was developed by Jacob Williams<br>              &copy; 2026 
+</p>
+          </div>
+          <div class="col">
+            <p class="text-end">
+              Documentation generated by
+              <a href="https://github.com/Fortran-FOSS-Programmers/ford">FORD</a>
+            </p>
+          </div>
+        </div>
+        <br>
+      </div> <!-- /container -->
+    </footer>
+  </body>
+</html>

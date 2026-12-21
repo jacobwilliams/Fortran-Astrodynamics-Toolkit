@@ -1,0 +1,749 @@
+<!-- -*- mode: jinja2 -*- -->
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+      <meta name="description" content="A modern Fortran library for Astrodynamics">
+    <meta name="author" content="Jacob Williams" >
+    <link rel="icon" href="../favicon.png">
+
+    <title>lambert_partials &ndash; fortran-astrodynamics-toolkit</title>
+
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
+          integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+            integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+    <!-- Font Awesome -->
+    <link href="../css/fontawesome.min.css" rel="stylesheet">
+    <link href="../css/brands.min.css" rel="stylesheet">
+    <link href="../css/regular.min.css" rel="stylesheet">
+    <link href="../css/solid.min.css" rel="stylesheet">
+    <link href="../css/v4-font-face.min.css" rel="stylesheet">
+    <link href="../css/v4-shims.min.css" rel="stylesheet">
+    <!-- MathJax -->
+    <script type="text/x-mathjax-config">
+      MathJax.Hub.Config({
+        TeX: { equationNumbers: { autoNumber: "AMS" } }
+      });
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js?config=TeX-AMS-MML_HTMLorMML" async
+            integrity="sha256-DViIOMYdwlM/axqoGDPeUyf0urLoHMN4QACBKyB58Uw=" crossorigin="anonymous"></script>
+    <!-- Other scripts and stylesheets -->
+    <link href="../css/local.css" rel="stylesheet">
+    <link href="../css/pygments.css" rel="stylesheet">
+    <script src="../js/svg-pan-zoom.min.js"></script>
+  </head>
+
+  <body>
+
+    <!-- Fixed navbar -->
+    <div class="container-fluid mb-sm-4 mb-xl-2">
+      <nav class="navbar navbar-expand-lg navbar-dark bg-dark fixed-top">
+        <div class="container">
+          <a class="navbar-brand" href="../index.html">fortran-astrodynamics-toolkit </a>
+          <button type="button" class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#navbar"
+                  aria-expanded="false" aria-controls="navbar" aria-label="Toggle navigation">
+                  <span class="navbar-toggler-icon">
+          </button>
+
+          <div id="navbar" class="navbar-collapse collapse">
+            <ul class="navbar-nav">
+                  <li class="nav-item">
+                    <a class="nav-link" href="../lists/files.html">Source Files</a>
+                  </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="../lists/modules.html">Modules</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="../lists/procedures.html">Procedures</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="../lists/absint.html">Abstract Interfaces</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="../lists/types.html">Derived Types</a>
+                </li>
+            </ul>
+              <div class="d-flex align-items-end flex-grow-1">
+                <form action="../search.html" role="search" class="ms-auto">
+                  <input type="text" class="form-control" aria-label="Search" placeholder="Search" name="q" id="tipue_search_input" autocomplete="off" required>
+                </form>
+              </div>
+          </div><!--/.nav-collapse -->
+        </div>
+      </nav>
+    </div>
+
+    <div class="container">
+  <div class="row">
+    <h1>lambert_partials
+      <small>Subroutine</small>
+      
+    </h1>
+      <div class="container p-2 mb-4 bg-light border rounded-3">
+    <div class="row align-items-center justify-content-between" id="info-bar">
+      <div class="col">
+        <ul class="list-inline" style="margin-bottom:0px;display:inline">
+
+            <li class="list-inline-item" id="statements"><i class="fa fa-list-ol"></i>
+              <a data-bs-toggle="tooltip" data-bs-placement="bottom" data-bs-html="true"
+                 title=" 0.7% of total for procedures.">118 statements</a>
+            </li>
+
+            <li class="list-inline-item" id="source-file">
+              <i class="fa fa-code"></i>
+              <a href="../src/lambert_module.f90"> Source File</a>
+            </li>
+        </ul>
+      </div>
+      <div class="col">
+        <nav aria-label="breadcrumb">
+          <ol class="breadcrumb justify-content-end mb-0">
+                <li class="breadcrumb-item"><a href='../sourcefile/lambert_module.f90.html'>lambert_module.f90</a></li>
+                <li class="breadcrumb-item"><a href='../module/lambert_module.html'>lambert_module</a></li>
+            <li class="breadcrumb-item active" aria-current="page">lambert_partials</li>
+          </ol>
+        </nav>
+      </div>
+    </div>
+  </div>
+  <script>
+    // Enable Bootstrap tooltips
+    (function () {
+      const tooltipTriggerList = document.querySelectorAll('[data-bs-toggle="tooltip"]')
+      const tooltipList = [...tooltipTriggerList].map(tooltipTriggerEl => new bootstrap.Tooltip(tooltipTriggerEl))
+    })();
+  </script>
+
+  </div>
+  
+  <div class="row">
+    <div class="col-md-3 hidden-xs hidden-sm visible-md visible-lg">
+      <div id="sidebar">
+      <h3>Contents</h3>
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+    <div class="card card-primary">
+      <div class="card-header text-left"><h3 class="card-title">Source Code</h3></div>
+      <div class="list-group">
+        <a class="list-group-item" href="../proc/lambert_partials.html#src">lambert_partials</a>
+      </div>
+    </div>
+
+
+  </div>
+
+    </div>
+    
+    <div class="col-md-9" id='text'>
+    <h2>public  subroutine lambert_partials(r1, r2, tof, mu, v1, v2, dvdr, status_ok, dvdt, dvdmu)  
+</h2>
+    
+
+    <p>Partial derivatives of a solution to Lambert's problem. These are the partials of the
+  terminal velocities <script type="math/tex"> \mathbf{v}_1 </script> and <script type="math/tex"> \mathbf{v}_2 </script> with respect to the
+  terminal positions <script type="math/tex"> \mathbf{r}_1 </script> and <script type="math/tex"> \mathbf{r}_2 </script>, the time of flight
+  <script type="math/tex"> \Delta t </script>, and the gravity parameter <script type="math/tex"> \mu </script>.</p>
+<p>This can be used for any solution (short or long way, and any number of revs), from any
+  of the methods: <a href="../proc/solve_lambert_izzo.html">solve_lambert_izzo</a>, <a href="../proc/solve_lambert_gooding.html">solve_lambert_gooding</a>, or
+  <a href="../proc/solve_lambert_arorarussell.html">solve_lambert_arorarussell</a>.</p>
+<h3>Method</h3>
+<p>The variables from the Izzo method are used, where the time equation is
+  <script type="math/tex"> T = T(x,\lambda) </script>. <script type="math/tex"> x </script> is computed from the velocities (so it is not necessary
+  to solve Lambert's problem again), and its partials are from the implicit function theorem:
+  <script type="math/tex; mode=display"> dx = \left( dT - \frac{\partial T}{\partial \lambda} d\lambda \right) /
+          \frac{\partial T}{\partial x} </script>
+  where
+  <script type="math/tex; mode=display"> \frac{\partial T}{\partial \lambda} = -\frac{2 \lambda^2}{y} </script>
+  The partials of the radial and transverse velocity components with respect to
+  <script type="math/tex"> ( r_1, r_2, \theta, \Delta t, \mu ) </script> are then from the chain rule
+  (<script type="math/tex"> \theta </script> is the transfer angle). The out-of-plane partials are due to the
+  rotation of the transfer plane.</p>
+<h3>Moving endpoints</h3>
+<p>If <code>r1</code> and <code>r2</code> are the positions of two bodies (with velocities <code>vb1</code> and <code>vb2</code>)
+  at the departure time <code>t1</code> and the arrival time <code>t2</code>, then the total derivatives
+  of <code>[v1,v2]</code> with respect to the times are:</p>
+<div class="codehilite"><pre><span></span><code><span class="w">  </span><span class="n">dvdt1</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">matmul</span><span class="p">(</span><span class="n">dvdr</span><span class="p">(:,</span><span class="mi">1</span><span class="p">:</span><span class="mi">3</span><span class="p">),</span><span class="n">vb1</span><span class="p">)</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">dvdt</span><span class="w"></span>
+<span class="w">  </span><span class="n">dvdt2</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">matmul</span><span class="p">(</span><span class="n">dvdr</span><span class="p">(:,</span><span class="mi">4</span><span class="p">:</span><span class="mi">6</span><span class="p">),</span><span class="n">vb2</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">dvdt</span><span class="w"></span>
+</code></pre></div>
+
+<h3>Singularities</h3>
+<p>The partials do not exist if:</p>
+<ul>
+<li>the transfer angle is a multiple of <script type="math/tex"> \pi </script> (the transfer plane is undefined,
+    so the out-of-plane partials are infinite).</li>
+<li>the time of flight is the minimum for a multi-rev transfer (where the two
+    solutions merge).</li>
+</ul>
+<p>Near these cases the partials can be very large, and lose precision.</p>
+<h3>References</h3>
+<ol>
+<li>D. Izzo, <a href="http://arxiv-web3.library.cornell.edu/abs/1403.2705">Revisiting Lambert's Problem</a>
+     [v2] Tue, 24 Jun 2014 13:08:37 GMT (606kb,D)</li>
+</ol>
+<h3>See also</h3>
+<ul>
+<li>R. P. Russell, "Complete Lambert Solver Including Second-Order Sensitivities",
+    Journal of Guidance, Control, and Dynamics, Vol. 45, No. 2, 2022, p. 196-212.</li>
+</ul>
+
+
+    <h3>Arguments</h3>
+        <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-r1~8"></span>
+              real(kind=wp),
+            </td>
+<td>intent(in),</td>
+              <td></td>            <td>
+              dimension(3)
+            </td>
+            <td>::</td>
+            <td><strong>r1</strong></td>
+            <td>
+                <p>first cartesian position [km]</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-r2~9"></span>
+              real(kind=wp),
+            </td>
+<td>intent(in),</td>
+              <td></td>            <td>
+              dimension(3)
+            </td>
+            <td>::</td>
+            <td><strong>r2</strong></td>
+            <td>
+                <p>second cartesian position [km]</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-tof~6"></span>
+              real(kind=wp),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>tof</strong></td>
+            <td>
+                <p>time of flight [sec]</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-mu~58"></span>
+              real(kind=wp),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>mu</strong></td>
+            <td>
+                <p>gravity parameter [km^3/s^2]</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-v1~7"></span>
+              real(kind=wp),
+            </td>
+<td>intent(in),</td>
+              <td></td>            <td>
+              dimension(3)
+            </td>
+            <td>::</td>
+            <td><strong>v1</strong></td>
+            <td>
+                <p>velocity at <code>r1</code> (from the Lambert solution) [km/s]</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-v2~8"></span>
+              real(kind=wp),
+            </td>
+<td>intent(in),</td>
+              <td></td>            <td>
+              dimension(3)
+            </td>
+            <td>::</td>
+            <td><strong>v2</strong></td>
+            <td>
+                <p>velocity at <code>r2</code> (from the Lambert solution) [km/s]</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-dvdr"></span>
+              real(kind=wp),
+            </td>
+<td>intent(out),</td>
+              <td></td>            <td>
+              dimension(6,6)
+            </td>
+            <td>::</td>
+            <td><strong>dvdr</strong></td>
+            <td>
+                <p>partials of <code>[v1,v2]</code> with respect to <code>[r1,r2]</code> [1/s]</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-status_ok~52"></span>
+              logical,
+            </td>
+<td>intent(out)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>status_ok</strong></td>
+            <td>
+                <p>false if the inputs are not valid or the partials
+are singular (the outputs are then set to zero)</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-dvdt"></span>
+              real(kind=wp),
+            </td>
+<td>intent(out),</td>
+              <td>optional,</td>            <td>
+              dimension(6)
+            </td>
+            <td>::</td>
+            <td><strong>dvdt</strong></td>
+            <td>
+                <p>partials of <code>[v1,v2]</code> with respect to <code>tof</code> [km/s^2]</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-dvdmu"></span>
+              real(kind=wp),
+            </td>
+<td>intent(out),</td>
+              <td>optional,</td>            <td>
+              dimension(6)
+            </td>
+            <td>::</td>
+            <td><strong>dvdmu</strong></td>
+            <td>
+                <p>partials of <code>[v1,v2]</code> with respect to <code>mu</code> [1/(km^2 s)]</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+    <br>
+    <div class="card">
+      <div class="card-header">
+  <h3 class="card-title">Calls</h3>
+      </div>
+      <div class="card-body">
+  <div class="depgraph"><?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+ "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<!-- Generated by graphviz version 14.1.2 (20260126.1125)
+ -->
+<!-- Title: proc~~lambert_partials~~CallsGraph Pages: 1 -->
+<svg id="proclambert_partialsCallsGraph" width="228pt" height="116pt"
+ viewBox="0.00 0.00 228.00 116.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="proc~~lambert_partials~~CallsGraph" class="graph" transform="scale(1 1) rotate(0) translate(4 112.27)">
+<title>proc~~lambert_partials~~CallsGraph</title>
+<polygon fill="white" stroke="none" points="-4,4 -4,-112.27 224.29,-112.27 224.29,4 -4,4"/>
+<!-- proc~lambert_partials -->
+<g id="proc~~lambert_partials~~CallsGraph_node1" class="node">
+<title>proc~lambert_partials</title>
+<polygon fill="none" stroke="black" points="98.52,-66.27 0,-66.27 0,-42 98.52,-42 98.52,-66.27"/>
+<text xml:space="preserve" text-anchor="middle" x="49.26" y="-50.53" font-family="Helvetica,sans-Serif" font-size="10.50">lambert_partials</text>
+</g>
+<!-- proc~battin_series -->
+<g id="proc~~lambert_partials~~CallsGraph_node2" class="node">
+<title>proc~battin_series</title>
+<g id="a_proc~~lambert_partials~~CallsGraph_node2"><a xlink:href="../proc/battin_series.html" xlink:title="battin_series">
+<polygon fill="#d9534f" stroke="#d9534f" points="216.91,-108.27 137.89,-108.27 137.89,-84 216.91,-84 216.91,-108.27"/>
+<text xml:space="preserve" text-anchor="middle" x="177.4" y="-92.54" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">battin_series</text>
+</a>
+</g>
+</g>
+<!-- proc~lambert_partials&#45;&gt;proc~battin_series -->
+<g id="proc~~lambert_partials~~CallsGraph_edge1" class="edge">
+<title>proc~lambert_partials&#45;&gt;proc~battin_series</title>
+<path fill="none" stroke="#000000" d="M88.11,-66.74C100.58,-70.89 114.63,-75.57 127.79,-79.95"/>
+<polygon fill="#000000" stroke="#000000" points="126.55,-83.23 137.15,-83.06 128.77,-76.58 126.55,-83.23"/>
+</g>
+<!-- proc~cross -->
+<g id="proc~~lambert_partials~~CallsGraph_node3" class="node">
+<title>proc~cross</title>
+<g id="a_proc~~lambert_partials~~CallsGraph_node3"><a xlink:href="../proc/cross.html" xlink:title="cross">
+<polygon fill="#d94e8f" stroke="#d94e8f" points="204.4,-66.27 150.4,-66.27 150.4,-42 204.4,-42 204.4,-66.27"/>
+<text xml:space="preserve" text-anchor="middle" x="177.4" y="-50.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">cross</text>
+</a>
+</g>
+</g>
+<!-- proc~lambert_partials&#45;&gt;proc~cross -->
+<g id="proc~~lambert_partials~~CallsGraph_edge2" class="edge">
+<title>proc~lambert_partials&#45;&gt;proc~cross</title>
+<path fill="none" stroke="#000000" d="M98.67,-54.13C111.94,-54.13 126.12,-54.13 138.7,-54.13"/>
+<polygon fill="#000000" stroke="#000000" points="138.66,-57.64 148.66,-54.14 138.66,-50.64 138.66,-57.64"/>
+</g>
+<!-- proc~outer_product -->
+<g id="proc~~lambert_partials~~CallsGraph_node4" class="node">
+<title>proc~outer_product</title>
+<g id="a_proc~~lambert_partials~~CallsGraph_node4"><a xlink:href="../proc/outer_product.html" xlink:title="outer_product">
+<polygon fill="#d94e8f" stroke="#d94e8f" points="220.29,-24.27 134.52,-24.27 134.52,0 220.29,0 220.29,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="177.4" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">outer_product</text>
+</a>
+</g>
+</g>
+<!-- proc~lambert_partials&#45;&gt;proc~outer_product -->
+<g id="proc~~lambert_partials~~CallsGraph_edge3" class="edge">
+<title>proc~lambert_partials&#45;&gt;proc~outer_product</title>
+<path fill="none" stroke="#000000" d="M88.11,-41.53C100.58,-37.38 114.63,-32.7 127.79,-28.32"/>
+<polygon fill="#000000" stroke="#000000" points="128.77,-31.69 137.15,-25.21 126.55,-25.04 128.77,-31.69"/>
+</g>
+</g>
+</svg>
+</div>          <div>
+            <a type="button" class="graph-help" data-bs-toggle="modal" href="#CallsGraph-help-text">Help</a>
+          </div>
+          <div class="modal fade" id="CallsGraph-help-text" tabindex="-1" role="dialog">
+            <div class="modal-dialog modal-lg" role="document">
+              <div class="modal-content">
+                <div class="modal-header">
+                  <h4 class="modal-title" id="-graph-help-label">Graph Key</h4>
+                  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+<p>Nodes of different colours represent the following: </p>
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+ "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<!-- Generated by graphviz version 14.1.2 (20260126.1125)
+ -->
+<!-- Title: Graph Key Pages: 1 -->
+<svg width="641pt" height="28pt"
+ viewBox="0.00 0.00 641.00 28.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(0.873868 0.873868) rotate(0) translate(4 28.27)">
+<title>Graph Key</title>
+<polygon fill="white" stroke="none" points="-4,4 -4,-28.27 729.52,-28.27 729.52,4 -4,4"/>
+<!-- Subroutine -->
+<g id="node1" class="node">
+<title>Subroutine</title>
+<polygon fill="#d9534f" stroke="#d9534f" points="69.27,-24.27 0,-24.27 0,0 69.27,0 69.27,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="34.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Subroutine</text>
+</g>
+<!-- Function -->
+<g id="node2" class="node">
+<title>Function</title>
+<polygon fill="#d94e8f" stroke="#d94e8f" points="143.89,-24.27 87.38,-24.27 87.38,0 143.89,0 143.89,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="115.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Function</text>
+</g>
+<!-- Interface -->
+<g id="node3" class="node">
+<title>Interface</title>
+<polygon fill="#a7506f" stroke="#a7506f" points="221.39,-24.27 161.88,-24.27 161.88,0 221.39,0 221.39,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="191.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Interface</text>
+</g>
+<!-- Type Bound Procedure -->
+<g id="node4" class="node">
+<title>Type Bound Procedure</title>
+<polygon fill="#a7506f" stroke="#a7506f" points="368.27,-24.27 239,-24.27 239,0 368.27,0 368.27,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="303.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Type Bound Procedure</text>
+</g>
+<!-- Unknown Procedure Type -->
+<g id="node5" class="node">
+<title>Unknown Procedure Type</title>
+<polygon fill="#777777" stroke="#777777" points="529.39,-24.27 385.88,-24.27 385.88,0 529.39,0 529.39,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="457.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Unknown Procedure Type</text>
+</g>
+<!-- Program -->
+<g id="node6" class="node">
+<title>Program</title>
+<polygon fill="#f0ad4e" stroke="#f0ad4e" points="603.89,-24.27 547.38,-24.27 547.38,0 603.89,0 603.89,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="575.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Program</text>
+</g>
+<!-- This Page&#39;s Entity -->
+<g id="node7" class="node">
+<title>This Page&#39;s Entity</title>
+<polygon fill="none" stroke="black" points="725.52,-24.27 621.75,-24.27 621.75,0 725.52,0 725.52,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="673.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50">This Page&#39;s Entity</text>
+</g>
+</g>
+</svg>
+
+<p>Solid arrows point from a procedure to one which it calls. Dashed 
+arrows point from an interface to procedures which implement that interface.
+This could include the module procedures in a generic interface or the
+implementation in a submodule of an interface in a parent module.
+</p>
+ </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <br>
+
+
+    
+    
+
+    
+    
+
+
+
+    
+    <section>
+    <h2><span class="anchor" id="src"></span>Source Code</h2>
+    <div class="hl codehilite"><pre><span></span><span class="w">    </span><span class="k">subroutine </span><span class="n">lambert_partials</span><span class="p">(</span><span class="n">r1</span><span class="p">,</span><span class="n">r2</span><span class="p">,</span><span class="n">tof</span><span class="p">,</span><span class="n">mu</span><span class="p">,</span><span class="n">v1</span><span class="p">,</span><span class="n">v2</span><span class="p">,</span><span class="n">dvdr</span><span class="p">,</span><span class="n">status_ok</span><span class="p">,</span><span class="n">dvdt</span><span class="p">,</span><span class="n">dvdmu</span><span class="p">)</span><span class="w"></span>
+
+<span class="w">    </span><span class="k">implicit none</span>
+
+<span class="k">    </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">),</span><span class="k">dimension</span><span class="p">(</span><span class="mi">3</span><span class="p">),</span><span class="k">intent</span><span class="p">(</span><span class="n">in</span><span class="p">)</span><span class="w">           </span><span class="kd">::</span><span class="w"> </span><span class="n">r1</span><span class="w">         </span><span class="c">!! first cartesian position [km]</span>
+<span class="w">    </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">),</span><span class="k">dimension</span><span class="p">(</span><span class="mi">3</span><span class="p">),</span><span class="k">intent</span><span class="p">(</span><span class="n">in</span><span class="p">)</span><span class="w">           </span><span class="kd">::</span><span class="w"> </span><span class="n">r2</span><span class="w">         </span><span class="c">!! second cartesian position [km]</span>
+<span class="w">    </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">),</span><span class="k">intent</span><span class="p">(</span><span class="n">in</span><span class="p">)</span><span class="w">                        </span><span class="kd">::</span><span class="w"> </span><span class="n">tof</span><span class="w">        </span><span class="c">!! time of flight [sec]</span>
+<span class="w">    </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">),</span><span class="k">intent</span><span class="p">(</span><span class="n">in</span><span class="p">)</span><span class="w">                        </span><span class="kd">::</span><span class="w"> </span><span class="n">mu</span><span class="w">         </span><span class="c">!! gravity parameter [km^3/s^2]</span>
+<span class="w">    </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">),</span><span class="k">dimension</span><span class="p">(</span><span class="mi">3</span><span class="p">),</span><span class="k">intent</span><span class="p">(</span><span class="n">in</span><span class="p">)</span><span class="w">           </span><span class="kd">::</span><span class="w"> </span><span class="n">v1</span><span class="w">         </span><span class="c">!! velocity at `r1` (from the Lambert solution) [km/s]</span>
+<span class="w">    </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">),</span><span class="k">dimension</span><span class="p">(</span><span class="mi">3</span><span class="p">),</span><span class="k">intent</span><span class="p">(</span><span class="n">in</span><span class="p">)</span><span class="w">           </span><span class="kd">::</span><span class="w"> </span><span class="n">v2</span><span class="w">         </span><span class="c">!! velocity at `r2` (from the Lambert solution) [km/s]</span>
+<span class="w">    </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">),</span><span class="k">dimension</span><span class="p">(</span><span class="mi">6</span><span class="p">,</span><span class="mi">6</span><span class="p">),</span><span class="k">intent</span><span class="p">(</span><span class="n">out</span><span class="p">)</span><span class="w">        </span><span class="kd">::</span><span class="w"> </span><span class="n">dvdr</span><span class="w">       </span><span class="c">!! partials of `[v1,v2]` with respect to `[r1,r2]` [1/s]</span>
+<span class="w">    </span><span class="kt">logical</span><span class="p">,</span><span class="k">intent</span><span class="p">(</span><span class="n">out</span><span class="p">)</span><span class="w">                        </span><span class="kd">::</span><span class="w"> </span><span class="n">status_ok</span><span class="w">  </span><span class="c">!! false if the inputs are not valid or the partials</span>
+<span class="w">                                                             </span><span class="c">!! are singular (the outputs are then set to zero)</span>
+<span class="w">    </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">),</span><span class="k">dimension</span><span class="p">(</span><span class="mi">6</span><span class="p">),</span><span class="k">intent</span><span class="p">(</span><span class="n">out</span><span class="p">),</span><span class="k">optional</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">dvdt</span><span class="w">       </span><span class="c">!! partials of `[v1,v2]` with respect to `tof` [km/s^2]</span>
+<span class="w">    </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">),</span><span class="k">dimension</span><span class="p">(</span><span class="mi">6</span><span class="p">),</span><span class="k">intent</span><span class="p">(</span><span class="n">out</span><span class="p">),</span><span class="k">optional</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">dvdmu</span><span class="w">      </span><span class="c">!! partials of `[v1,v2]` with respect to `mu` [1/(km^2 s)]</span>
+
+<span class="w">    </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">),</span><span class="k">parameter</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">sin_tol</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="mf">0.0_wp</span><span class="o">*</span><span class="nb">epsilon</span><span class="p">(</span><span class="n">one</span><span class="p">)</span><span class="w"> </span><span class="c">!! tolerance on `sin(theta)` for the singularity</span>
+
+<span class="w">    </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">),</span><span class="k">dimension</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">r1_hat</span><span class="p">,</span><span class="n">r2_hat</span><span class="p">,</span><span class="n">h_hat</span><span class="p">,</span><span class="n">t1_hat</span><span class="p">,</span><span class="n">t2_hat</span><span class="p">,</span><span class="n">r1xr2</span><span class="w"></span>
+<span class="w">    </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">r1mag</span><span class="p">,</span><span class="n">r2mag</span><span class="p">,</span><span class="n">cmag</span><span class="p">,</span><span class="n">s</span><span class="p">,</span><span class="n">theta</span><span class="p">,</span><span class="n">sin_theta</span><span class="p">,</span><span class="n">cos_theta</span><span class="p">,</span><span class="n">sin_half</span><span class="p">,</span><span class="n">sqrt_r1r2</span><span class="w"></span>
+<span class="w">    </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">lambda</span><span class="p">,</span><span class="n">t</span><span class="p">,</span><span class="n">x</span><span class="p">,</span><span class="n">y</span><span class="p">,</span><span class="n">dtdx</span><span class="p">,</span><span class="nb">gamma</span><span class="p">,</span><span class="n">rho</span><span class="p">,</span><span class="n">sigma</span><span class="p">,</span><span class="n">w</span><span class="p">,</span><span class="n">z</span><span class="p">,</span><span class="n">p</span><span class="p">,</span><span class="n">q</span><span class="p">,</span><span class="n">vr1</span><span class="p">,</span><span class="n">vt1</span><span class="p">,</span><span class="n">vr2</span><span class="p">,</span><span class="n">vt2</span><span class="w"></span>
+
+<span class="w">    </span><span class="c">! the partials of these variables are with respect to: [r1mag,r2mag,theta,tof,mu]</span>
+<span class="w">    </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">),</span><span class="k">dimension</span><span class="p">(</span><span class="mi">5</span><span class="p">),</span><span class="k">parameter</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">dr1</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="n">one</span><span class="p">,</span><span class="n">zero</span><span class="p">,</span><span class="n">zero</span><span class="p">,</span><span class="n">zero</span><span class="p">,</span><span class="n">zero</span><span class="p">]</span><span class="w"></span>
+<span class="w">    </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">),</span><span class="k">dimension</span><span class="p">(</span><span class="mi">5</span><span class="p">),</span><span class="k">parameter</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">dr2</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="n">zero</span><span class="p">,</span><span class="n">one</span><span class="p">,</span><span class="n">zero</span><span class="p">,</span><span class="n">zero</span><span class="p">,</span><span class="n">zero</span><span class="p">]</span><span class="w"></span>
+<span class="w">    </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">),</span><span class="k">dimension</span><span class="p">(</span><span class="mi">5</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">dc</span><span class="p">,</span><span class="n">ds</span><span class="p">,</span><span class="n">dlambda</span><span class="p">,</span><span class="n">dt</span><span class="p">,</span><span class="n">dx</span><span class="p">,</span><span class="n">dgamma</span><span class="p">,</span><span class="n">drho</span><span class="p">,</span><span class="n">dsigma</span><span class="p">,</span><span class="n">dz</span><span class="p">,</span><span class="n">dp</span><span class="p">,</span><span class="n">dq</span><span class="w"></span>
+<span class="w">    </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">),</span><span class="k">dimension</span><span class="p">(</span><span class="mi">5</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">dvr1</span><span class="p">,</span><span class="n">dvt1</span><span class="p">,</span><span class="n">dvr2</span><span class="p">,</span><span class="n">dvt2</span><span class="w"></span>
+
+<span class="w">    </span><span class="n">dvdr</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">zero</span><span class="w"></span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nb">present</span><span class="p">(</span><span class="n">dvdt</span><span class="p">))</span><span class="w">  </span><span class="n">dvdt</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="n">zero</span><span class="w"></span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nb">present</span><span class="p">(</span><span class="n">dvdmu</span><span class="p">))</span><span class="w"> </span><span class="n">dvdmu</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">zero</span><span class="w"></span>
+<span class="w">    </span><span class="n">status_ok</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">.</span><span class="n">false</span><span class="p">.</span><span class="w"></span>
+
+<span class="w">    </span><span class="n">r1mag</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">norm2</span><span class="p">(</span><span class="n">r1</span><span class="p">)</span><span class="w"></span>
+<span class="w">    </span><span class="n">r2mag</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">norm2</span><span class="p">(</span><span class="n">r2</span><span class="p">)</span><span class="w"></span>
+<span class="w">    </span><span class="n">cmag</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="nb">norm2</span><span class="p">(</span><span class="n">r2</span><span class="o">-</span><span class="n">r1</span><span class="p">)</span><span class="w"></span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">tof</span><span class="o">&lt;=</span><span class="n">zero</span><span class="w"> </span><span class="p">.</span><span class="nb">or</span><span class="p">.</span><span class="w"> </span><span class="n">mu</span><span class="o">&lt;=</span><span class="n">zero</span><span class="w"> </span><span class="p">.</span><span class="nb">or</span><span class="p">.</span><span class="w"> </span><span class="n">r1mag</span><span class="o">==</span><span class="n">zero</span><span class="w"> </span><span class="p">.</span><span class="nb">or</span><span class="p">.</span><span class="w"> </span><span class="n">r2mag</span><span class="o">==</span><span class="n">zero</span><span class="w"> </span><span class="p">.</span><span class="nb">or</span><span class="p">.</span><span class="w"> </span><span class="n">cmag</span><span class="o">==</span><span class="n">zero</span><span class="p">)</span><span class="w"> </span><span class="k">return</span><span class="w"></span>
+
+<span class="w">    </span><span class="c">! transfer geometry (the motion is always in the direction of increasing theta):</span>
+<span class="w">    </span><span class="n">r1_hat</span><span class="w">    </span><span class="o">=</span><span class="w"> </span><span class="n">r1</span><span class="o">/</span><span class="n">r1mag</span><span class="w"></span>
+<span class="w">    </span><span class="n">r2_hat</span><span class="w">    </span><span class="o">=</span><span class="w"> </span><span class="n">r2</span><span class="o">/</span><span class="n">r2mag</span><span class="w"></span>
+<span class="w">    </span><span class="n">r1xr2</span><span class="w">     </span><span class="o">=</span><span class="w"> </span><span class="n">cross</span><span class="p">(</span><span class="n">r1_hat</span><span class="p">,</span><span class="n">r2_hat</span><span class="p">)</span><span class="w"></span>
+<span class="w">    </span><span class="n">sin_theta</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">norm2</span><span class="p">(</span><span class="n">r1xr2</span><span class="p">)</span><span class="w"></span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(.</span><span class="nb">not</span><span class="p">.</span><span class="w"> </span><span class="n">sin_theta</span><span class="o">&gt;</span><span class="n">sin_tol</span><span class="p">)</span><span class="w"> </span><span class="k">return</span><span class="w">  </span><span class="c">! singular</span>
+<span class="w">    </span><span class="n">h_hat</span><span class="w">     </span><span class="o">=</span><span class="w"> </span><span class="n">r1xr2</span><span class="o">/</span><span class="n">sin_theta</span><span class="w"></span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nb">dot_product</span><span class="p">(</span><span class="n">h_hat</span><span class="p">,</span><span class="n">cross</span><span class="p">(</span><span class="n">r1</span><span class="p">,</span><span class="n">v1</span><span class="p">)</span><span class="o">+</span><span class="n">cross</span><span class="p">(</span><span class="n">r2</span><span class="p">,</span><span class="n">v2</span><span class="p">))</span><span class="o">&lt;</span><span class="n">zero</span><span class="p">)</span><span class="w"> </span><span class="k">then</span><span class="w"> </span><span class="c">! long way</span>
+<span class="w">        </span><span class="n">h_hat</span><span class="w">     </span><span class="o">=</span><span class="w"> </span><span class="o">-</span><span class="n">h_hat</span><span class="w"></span>
+<span class="w">        </span><span class="n">sin_theta</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">-</span><span class="n">sin_theta</span><span class="w"></span>
+<span class="w">    </span><span class="k">end if</span>
+<span class="k">    </span><span class="n">cos_theta</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">dot_product</span><span class="p">(</span><span class="n">r1_hat</span><span class="p">,</span><span class="n">r2_hat</span><span class="p">)</span><span class="w"></span>
+<span class="w">    </span><span class="n">theta</span><span class="w">     </span><span class="o">=</span><span class="w"> </span><span class="n">atan2</span><span class="p">(</span><span class="n">sin_theta</span><span class="p">,</span><span class="n">cos_theta</span><span class="p">)</span><span class="w"></span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">theta</span><span class="o">&lt;</span><span class="n">zero</span><span class="p">)</span><span class="w"> </span><span class="n">theta</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">theta</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">twopi</span><span class="w"></span>
+<span class="w">    </span><span class="n">t1_hat</span><span class="w">    </span><span class="o">=</span><span class="w"> </span><span class="n">cross</span><span class="p">(</span><span class="n">h_hat</span><span class="p">,</span><span class="n">r1_hat</span><span class="p">)</span><span class="w"></span>
+<span class="w">    </span><span class="n">t2_hat</span><span class="w">    </span><span class="o">=</span><span class="w"> </span><span class="n">cross</span><span class="p">(</span><span class="n">h_hat</span><span class="p">,</span><span class="n">r2_hat</span><span class="p">)</span><span class="w"></span>
+
+<span class="w">    </span><span class="n">sin_half</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="nb">sin</span><span class="p">(</span><span class="n">theta</span><span class="o">/</span><span class="n">two</span><span class="p">)</span><span class="w"></span>
+<span class="w">    </span><span class="n">sqrt_r1r2</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">sqrt</span><span class="p">(</span><span class="n">r1mag</span><span class="p">)</span><span class="o">*</span><span class="nb">sqrt</span><span class="p">(</span><span class="n">r2mag</span><span class="p">)</span><span class="w"></span>
+<span class="w">    </span><span class="n">s</span><span class="w">         </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">r1mag</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">r2mag</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">cmag</span><span class="p">)</span><span class="o">/</span><span class="n">two</span><span class="w"></span>
+<span class="w">    </span><span class="n">lambda</span><span class="w">    </span><span class="o">=</span><span class="w"> </span><span class="n">sqrt_r1r2</span><span class="o">*</span><span class="nb">cos</span><span class="p">(</span><span class="n">theta</span><span class="o">/</span><span class="n">two</span><span class="p">)</span><span class="o">/</span><span class="n">s</span><span class="w"></span>
+<span class="w">    </span><span class="n">t</span><span class="w">         </span><span class="o">=</span><span class="w"> </span><span class="nb">sqrt</span><span class="p">(</span><span class="n">two</span><span class="o">*</span><span class="n">mu</span><span class="o">/</span><span class="n">s</span><span class="p">)</span><span class="o">/</span><span class="n">s</span><span class="o">*</span><span class="n">tof</span><span class="w"></span>
+<span class="w">    </span><span class="nb">gamma</span><span class="w">     </span><span class="o">=</span><span class="w"> </span><span class="nb">sqrt</span><span class="p">(</span><span class="n">mu</span><span class="o">*</span><span class="n">s</span><span class="o">/</span><span class="n">two</span><span class="p">)</span><span class="w"></span>
+<span class="w">    </span><span class="n">rho</span><span class="w">       </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">r1mag</span><span class="o">-</span><span class="n">r2mag</span><span class="p">)</span><span class="o">/</span><span class="n">cmag</span><span class="w"></span>
+<span class="w">    </span><span class="n">sigma</span><span class="w">     </span><span class="o">=</span><span class="w"> </span><span class="n">two</span><span class="o">*</span><span class="n">sqrt_r1r2</span><span class="o">*</span><span class="n">sin_half</span><span class="o">/</span><span class="n">cmag</span><span class="w"></span>
+
+<span class="w">    </span><span class="c">! get x from the velocities:</span>
+<span class="w">    </span><span class="n">w</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="nb">dot_product</span><span class="p">(</span><span class="n">r2</span><span class="p">,</span><span class="n">v2</span><span class="p">)</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="nb">dot_product</span><span class="p">(</span><span class="n">r1</span><span class="p">,</span><span class="n">v1</span><span class="p">))</span><span class="o">/</span><span class="p">(</span><span class="n">two</span><span class="o">*</span><span class="nb">gamma</span><span class="p">)</span><span class="w">  </span><span class="c">! = x - lambda*y</span>
+<span class="w">    </span><span class="n">z</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">dot_product</span><span class="p">(</span><span class="n">h_hat</span><span class="p">,</span><span class="n">cross</span><span class="p">(</span><span class="n">r1</span><span class="p">,</span><span class="n">v1</span><span class="p">))</span><span class="o">/</span><span class="p">(</span><span class="nb">gamma</span><span class="o">*</span><span class="n">sigma</span><span class="p">)</span><span class="w">          </span><span class="c">! = y + lambda*x</span>
+<span class="w">    </span><span class="n">x</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">w</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">lambda</span><span class="o">*</span><span class="n">z</span><span class="p">)</span><span class="o">/</span><span class="p">(</span><span class="n">one</span><span class="o">+</span><span class="n">lambda</span><span class="o">**</span><span class="mi">2</span><span class="p">)</span><span class="w"></span>
+<span class="w">    </span><span class="n">y</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">sqrt</span><span class="p">(</span><span class="n">cmag</span><span class="o">/</span><span class="n">s</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="p">(</span><span class="n">lambda</span><span class="o">*</span><span class="n">x</span><span class="p">)</span><span class="o">**</span><span class="mi">2</span><span class="p">)</span><span class="w">                           </span><span class="c">! note: 1-lambda^2 = c/s</span>
+
+<span class="w">    </span><span class="n">p</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">lambda</span><span class="o">*</span><span class="n">y</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">x</span><span class="w"></span>
+<span class="w">    </span><span class="n">q</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">lambda</span><span class="o">*</span><span class="n">y</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">x</span><span class="w"></span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">lambda</span><span class="o">*</span><span class="n">x</span><span class="o">&gt;=</span><span class="n">zero</span><span class="p">)</span><span class="w"> </span><span class="k">then</span>
+<span class="k">        </span><span class="n">z</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">y</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">lambda</span><span class="o">*</span><span class="n">x</span><span class="w"></span>
+<span class="w">    </span><span class="k">else</span>
+<span class="k">        </span><span class="n">z</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">cmag</span><span class="o">/</span><span class="n">s</span><span class="o">/</span><span class="p">(</span><span class="n">y</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">lambda</span><span class="o">*</span><span class="n">x</span><span class="p">)</span><span class="w">   </span><span class="c">! equivalent, without the loss of precision</span>
+<span class="w">    </span><span class="k">end if</span>
+
+<span class="k">    </span><span class="n">dtdx</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">compute_dtdx</span><span class="p">()</span><span class="w"></span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(.</span><span class="nb">not</span><span class="p">.</span><span class="w"> </span><span class="nb">abs</span><span class="p">(</span><span class="n">dtdx</span><span class="p">)</span><span class="o">&gt;</span><span class="n">zero</span><span class="p">)</span><span class="w"> </span><span class="k">return</span><span class="w">   </span><span class="c">! singular</span>
+
+<span class="w">    </span><span class="c">! partials of the geometry:</span>
+<span class="w">    </span><span class="n">dc</span><span class="w">      </span><span class="o">=</span><span class="w"> </span><span class="p">((</span><span class="n">r1mag</span><span class="o">-</span><span class="n">r2mag</span><span class="o">*</span><span class="n">cos_theta</span><span class="p">)</span><span class="o">*</span><span class="n">dr1</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="p">(</span><span class="n">r2mag</span><span class="o">-</span><span class="n">r1mag</span><span class="o">*</span><span class="n">cos_theta</span><span class="p">)</span><span class="o">*</span><span class="n">dr2</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="p">&amp;</span><span class="w"></span>
+<span class="w">               </span><span class="p">[</span><span class="n">zero</span><span class="p">,</span><span class="n">zero</span><span class="p">,</span><span class="n">r1mag</span><span class="o">*</span><span class="n">r2mag</span><span class="o">*</span><span class="n">sin_theta</span><span class="p">,</span><span class="n">zero</span><span class="p">,</span><span class="n">zero</span><span class="p">])</span><span class="o">/</span><span class="n">cmag</span><span class="w"></span>
+<span class="w">    </span><span class="n">ds</span><span class="w">      </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">dr1</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">dr2</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">dc</span><span class="p">)</span><span class="o">/</span><span class="n">two</span><span class="w"></span>
+<span class="w">    </span><span class="n">dlambda</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">lambda</span><span class="o">*</span><span class="p">((</span><span class="n">dr1</span><span class="o">/</span><span class="n">r1mag</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">dr2</span><span class="o">/</span><span class="n">r2mag</span><span class="p">)</span><span class="o">/</span><span class="n">two</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">ds</span><span class="o">/</span><span class="n">s</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="p">&amp;</span><span class="w"></span>
+<span class="w">              </span><span class="p">[</span><span class="n">zero</span><span class="p">,</span><span class="n">zero</span><span class="p">,</span><span class="o">-</span><span class="n">sqrt_r1r2</span><span class="o">*</span><span class="n">sin_half</span><span class="o">/</span><span class="p">(</span><span class="n">two</span><span class="o">*</span><span class="n">s</span><span class="p">),</span><span class="n">zero</span><span class="p">,</span><span class="n">zero</span><span class="p">]</span><span class="w"></span>
+<span class="w">    </span><span class="n">dt</span><span class="w">      </span><span class="o">=</span><span class="w"> </span><span class="n">t</span><span class="o">*</span><span class="p">([</span><span class="n">zero</span><span class="p">,</span><span class="n">zero</span><span class="p">,</span><span class="n">zero</span><span class="p">,</span><span class="n">one</span><span class="o">/</span><span class="n">tof</span><span class="p">,</span><span class="n">one</span><span class="o">/</span><span class="p">(</span><span class="n">two</span><span class="o">*</span><span class="n">mu</span><span class="p">)]</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">three_half</span><span class="o">*</span><span class="n">ds</span><span class="o">/</span><span class="n">s</span><span class="p">)</span><span class="w"></span>
+<span class="w">    </span><span class="n">dgamma</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="nb">gamma</span><span class="o">*</span><span class="p">([</span><span class="n">zero</span><span class="p">,</span><span class="n">zero</span><span class="p">,</span><span class="n">zero</span><span class="p">,</span><span class="n">zero</span><span class="p">,</span><span class="n">one</span><span class="o">/</span><span class="n">mu</span><span class="p">]</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">ds</span><span class="o">/</span><span class="n">s</span><span class="p">)</span><span class="o">/</span><span class="n">two</span><span class="w"></span>
+<span class="w">    </span><span class="n">drho</span><span class="w">    </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">dr1</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">dr2</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">rho</span><span class="o">*</span><span class="n">dc</span><span class="p">)</span><span class="o">/</span><span class="n">cmag</span><span class="w"></span>
+<span class="w">    </span><span class="n">dsigma</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="n">sigma</span><span class="o">*</span><span class="p">((</span><span class="n">dr1</span><span class="o">/</span><span class="n">r1mag</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">dr2</span><span class="o">/</span><span class="n">r2mag</span><span class="p">)</span><span class="o">/</span><span class="n">two</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">dc</span><span class="o">/</span><span class="n">cmag</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="p">&amp;</span><span class="w"></span>
+<span class="w">              </span><span class="p">[</span><span class="n">zero</span><span class="p">,</span><span class="n">zero</span><span class="p">,</span><span class="n">sqrt_r1r2</span><span class="o">*</span><span class="nb">cos</span><span class="p">(</span><span class="n">theta</span><span class="o">/</span><span class="n">two</span><span class="p">)</span><span class="o">/</span><span class="n">cmag</span><span class="p">,</span><span class="n">zero</span><span class="p">,</span><span class="n">zero</span><span class="p">]</span><span class="w"></span>
+
+<span class="w">    </span><span class="c">! partials of x:</span>
+<span class="w">    </span><span class="n">dx</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">dt</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">two</span><span class="o">*</span><span class="n">lambda</span><span class="o">**</span><span class="mi">2</span><span class="o">/</span><span class="n">y</span><span class="o">*</span><span class="n">dlambda</span><span class="p">)</span><span class="o">/</span><span class="n">dtdx</span><span class="w"></span>
+
+<span class="w">    </span><span class="n">dz</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">lambda</span><span class="o">*</span><span class="n">z</span><span class="o">/</span><span class="n">y</span><span class="o">*</span><span class="n">dx</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="p">(</span><span class="n">x</span><span class="o">*</span><span class="n">z</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">lambda</span><span class="p">)</span><span class="o">/</span><span class="n">y</span><span class="o">*</span><span class="n">dlambda</span><span class="w"></span>
+<span class="w">    </span><span class="n">dq</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">lambda</span><span class="o">**</span><span class="mi">3</span><span class="o">*</span><span class="n">x</span><span class="o">/</span><span class="n">y</span><span class="o">*</span><span class="n">dx</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="p">(</span><span class="n">two</span><span class="o">*</span><span class="n">y</span><span class="o">**</span><span class="mi">2</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">one</span><span class="p">)</span><span class="o">/</span><span class="n">y</span><span class="o">*</span><span class="n">dlambda</span><span class="w"></span>
+<span class="w">    </span><span class="n">dp</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">dq</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">dx</span><span class="w"></span>
+<span class="w">    </span><span class="n">dq</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">dq</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">dx</span><span class="w"></span>
+
+<span class="w">    </span><span class="c">! radial and transverse velocity components:</span>
+<span class="w">    </span><span class="n">vr1</span><span class="w"> </span><span class="o">=</span><span class="w">  </span><span class="nb">gamma</span><span class="o">*</span><span class="p">(</span><span class="n">p</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">rho</span><span class="o">*</span><span class="n">q</span><span class="p">)</span><span class="o">/</span><span class="n">r1mag</span><span class="w"></span>
+<span class="w">    </span><span class="n">vr2</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">-</span><span class="nb">gamma</span><span class="o">*</span><span class="p">(</span><span class="n">p</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">rho</span><span class="o">*</span><span class="n">q</span><span class="p">)</span><span class="o">/</span><span class="n">r2mag</span><span class="w"></span>
+<span class="w">    </span><span class="n">vt1</span><span class="w"> </span><span class="o">=</span><span class="w">  </span><span class="nb">gamma</span><span class="o">*</span><span class="n">sigma</span><span class="o">*</span><span class="n">z</span><span class="o">/</span><span class="n">r1mag</span><span class="w"></span>
+<span class="w">    </span><span class="n">vt2</span><span class="w"> </span><span class="o">=</span><span class="w">  </span><span class="nb">gamma</span><span class="o">*</span><span class="n">sigma</span><span class="o">*</span><span class="n">z</span><span class="o">/</span><span class="n">r2mag</span><span class="w"></span>
+
+<span class="w">    </span><span class="n">dvr1</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">dgamma</span><span class="o">*</span><span class="p">(</span><span class="n">p</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">rho</span><span class="o">*</span><span class="n">q</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="nb">gamma</span><span class="o">*</span><span class="p">(</span><span class="n">dp</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">drho</span><span class="o">*</span><span class="n">q</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">rho</span><span class="o">*</span><span class="n">dq</span><span class="p">)</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">vr1</span><span class="o">*</span><span class="n">dr1</span><span class="p">)</span><span class="o">/</span><span class="n">r1mag</span><span class="w"></span>
+<span class="w">    </span><span class="n">dvr2</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="o">-</span><span class="n">dgamma</span><span class="o">*</span><span class="p">(</span><span class="n">p</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">rho</span><span class="o">*</span><span class="n">q</span><span class="p">)</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="nb">gamma</span><span class="o">*</span><span class="p">(</span><span class="n">dp</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">drho</span><span class="o">*</span><span class="n">q</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">rho</span><span class="o">*</span><span class="n">dq</span><span class="p">)</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">vr2</span><span class="o">*</span><span class="n">dr2</span><span class="p">)</span><span class="o">/</span><span class="n">r2mag</span><span class="w"></span>
+<span class="w">    </span><span class="n">dvt1</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">dgamma</span><span class="o">*</span><span class="n">sigma</span><span class="o">*</span><span class="n">z</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="nb">gamma</span><span class="o">*</span><span class="p">(</span><span class="n">dsigma</span><span class="o">*</span><span class="n">z</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">sigma</span><span class="o">*</span><span class="n">dz</span><span class="p">)</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">vt1</span><span class="o">*</span><span class="n">dr1</span><span class="p">)</span><span class="o">/</span><span class="n">r1mag</span><span class="w"></span>
+<span class="w">    </span><span class="n">dvt2</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">dgamma</span><span class="o">*</span><span class="n">sigma</span><span class="o">*</span><span class="n">z</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="nb">gamma</span><span class="o">*</span><span class="p">(</span><span class="n">dsigma</span><span class="o">*</span><span class="n">z</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">sigma</span><span class="o">*</span><span class="n">dz</span><span class="p">)</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">vt2</span><span class="o">*</span><span class="n">dr2</span><span class="p">)</span><span class="o">/</span><span class="n">r2mag</span><span class="w"></span>
+
+<span class="w">    </span><span class="c">! velocity vector partials:</span>
+<span class="w">    </span><span class="n">dvdr</span><span class="p">(</span><span class="mi">1</span><span class="p">:</span><span class="mi">3</span><span class="p">,</span><span class="mi">1</span><span class="p">:</span><span class="mi">3</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">outer_product</span><span class="p">(</span><span class="n">r1_hat</span><span class="p">,</span><span class="w"> </span><span class="n">dvr1</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span><span class="o">*</span><span class="n">r1_hat</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="p">(</span><span class="n">dvr1</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">vt1</span><span class="p">)</span><span class="o">/</span><span class="n">r1mag</span><span class="o">*</span><span class="n">t1_hat</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="p">&amp;</span><span class="w"></span>
+<span class="w">                    </span><span class="n">outer_product</span><span class="p">(</span><span class="n">t1_hat</span><span class="p">,</span><span class="w"> </span><span class="n">dvt1</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span><span class="o">*</span><span class="n">r1_hat</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="p">(</span><span class="n">dvt1</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">vr1</span><span class="p">)</span><span class="o">/</span><span class="n">r1mag</span><span class="o">*</span><span class="n">t1_hat</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="p">&amp;</span><span class="w"></span>
+<span class="w">                    </span><span class="p">(</span><span class="n">vr1</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">vt1</span><span class="o">*</span><span class="n">cos_theta</span><span class="o">/</span><span class="n">sin_theta</span><span class="p">)</span><span class="o">/</span><span class="n">r1mag</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">outer_product</span><span class="p">(</span><span class="n">h_hat</span><span class="p">,</span><span class="n">h_hat</span><span class="p">)</span><span class="w"></span>
+<span class="w">    </span><span class="n">dvdr</span><span class="p">(</span><span class="mi">1</span><span class="p">:</span><span class="mi">3</span><span class="p">,</span><span class="mi">4</span><span class="p">:</span><span class="mi">6</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">outer_product</span><span class="p">(</span><span class="n">r1_hat</span><span class="p">,</span><span class="w"> </span><span class="n">dvr1</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span><span class="o">*</span><span class="n">r2_hat</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">dvr1</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span><span class="o">/</span><span class="n">r2mag</span><span class="o">*</span><span class="n">t2_hat</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="p">&amp;</span><span class="w"></span>
+<span class="w">                    </span><span class="n">outer_product</span><span class="p">(</span><span class="n">t1_hat</span><span class="p">,</span><span class="w"> </span><span class="n">dvt1</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span><span class="o">*</span><span class="n">r2_hat</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">dvt1</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span><span class="o">/</span><span class="n">r2mag</span><span class="o">*</span><span class="n">t2_hat</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="p">&amp;</span><span class="w"></span>
+<span class="w">                    </span><span class="n">vt1</span><span class="o">/</span><span class="p">(</span><span class="n">sin_theta</span><span class="o">*</span><span class="n">r2mag</span><span class="p">)</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">outer_product</span><span class="p">(</span><span class="n">h_hat</span><span class="p">,</span><span class="n">h_hat</span><span class="p">)</span><span class="w"></span>
+<span class="w">    </span><span class="n">dvdr</span><span class="p">(</span><span class="mi">4</span><span class="p">:</span><span class="mi">6</span><span class="p">,</span><span class="mi">1</span><span class="p">:</span><span class="mi">3</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">outer_product</span><span class="p">(</span><span class="n">r2_hat</span><span class="p">,</span><span class="w"> </span><span class="n">dvr2</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span><span class="o">*</span><span class="n">r1_hat</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">dvr2</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span><span class="o">/</span><span class="n">r1mag</span><span class="o">*</span><span class="n">t1_hat</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="p">&amp;</span><span class="w"></span>
+<span class="w">                    </span><span class="n">outer_product</span><span class="p">(</span><span class="n">t2_hat</span><span class="p">,</span><span class="w"> </span><span class="n">dvt2</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span><span class="o">*</span><span class="n">r1_hat</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">dvt2</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span><span class="o">/</span><span class="n">r1mag</span><span class="o">*</span><span class="n">t1_hat</span><span class="p">)</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="p">&amp;</span><span class="w"></span>
+<span class="w">                    </span><span class="n">vt2</span><span class="o">/</span><span class="p">(</span><span class="n">sin_theta</span><span class="o">*</span><span class="n">r1mag</span><span class="p">)</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">outer_product</span><span class="p">(</span><span class="n">h_hat</span><span class="p">,</span><span class="n">h_hat</span><span class="p">)</span><span class="w"></span>
+<span class="w">    </span><span class="n">dvdr</span><span class="p">(</span><span class="mi">4</span><span class="p">:</span><span class="mi">6</span><span class="p">,</span><span class="mi">4</span><span class="p">:</span><span class="mi">6</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">outer_product</span><span class="p">(</span><span class="n">r2_hat</span><span class="p">,</span><span class="w"> </span><span class="n">dvr2</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span><span class="o">*</span><span class="n">r2_hat</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="p">(</span><span class="n">dvr2</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">vt2</span><span class="p">)</span><span class="o">/</span><span class="n">r2mag</span><span class="o">*</span><span class="n">t2_hat</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="p">&amp;</span><span class="w"></span>
+<span class="w">                    </span><span class="n">outer_product</span><span class="p">(</span><span class="n">t2_hat</span><span class="p">,</span><span class="w"> </span><span class="n">dvt2</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span><span class="o">*</span><span class="n">r2_hat</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="p">(</span><span class="n">dvt2</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">vr2</span><span class="p">)</span><span class="o">/</span><span class="n">r2mag</span><span class="o">*</span><span class="n">t2_hat</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="p">&amp;</span><span class="w"></span>
+<span class="w">                    </span><span class="p">(</span><span class="n">vr2</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">vt2</span><span class="o">*</span><span class="n">cos_theta</span><span class="o">/</span><span class="n">sin_theta</span><span class="p">)</span><span class="o">/</span><span class="n">r2mag</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">outer_product</span><span class="p">(</span><span class="n">h_hat</span><span class="p">,</span><span class="n">h_hat</span><span class="p">)</span><span class="w"></span>
+
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nb">present</span><span class="p">(</span><span class="n">dvdt</span><span class="p">))</span><span class="w"> </span><span class="k">then</span>
+<span class="k">        </span><span class="n">dvdt</span><span class="p">(</span><span class="mi">1</span><span class="p">:</span><span class="mi">3</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">dvr1</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span><span class="o">*</span><span class="n">r1_hat</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">dvt1</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span><span class="o">*</span><span class="n">t1_hat</span><span class="w"></span>
+<span class="w">        </span><span class="n">dvdt</span><span class="p">(</span><span class="mi">4</span><span class="p">:</span><span class="mi">6</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">dvr2</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span><span class="o">*</span><span class="n">r2_hat</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">dvt2</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span><span class="o">*</span><span class="n">t2_hat</span><span class="w"></span>
+<span class="w">    </span><span class="k">end if</span>
+
+<span class="k">    if</span><span class="w"> </span><span class="p">(</span><span class="nb">present</span><span class="p">(</span><span class="n">dvdmu</span><span class="p">))</span><span class="w"> </span><span class="k">then</span>
+<span class="k">        </span><span class="n">dvdmu</span><span class="p">(</span><span class="mi">1</span><span class="p">:</span><span class="mi">3</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">dvr1</span><span class="p">(</span><span class="mi">5</span><span class="p">)</span><span class="o">*</span><span class="n">r1_hat</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">dvt1</span><span class="p">(</span><span class="mi">5</span><span class="p">)</span><span class="o">*</span><span class="n">t1_hat</span><span class="w"></span>
+<span class="w">        </span><span class="n">dvdmu</span><span class="p">(</span><span class="mi">4</span><span class="p">:</span><span class="mi">6</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">dvr2</span><span class="p">(</span><span class="mi">5</span><span class="p">)</span><span class="o">*</span><span class="n">r2_hat</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">dvt2</span><span class="p">(</span><span class="mi">5</span><span class="p">)</span><span class="o">*</span><span class="n">t2_hat</span><span class="w"></span>
+<span class="w">    </span><span class="k">end if</span>
+
+<span class="k">    </span><span class="n">status_ok</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">.</span><span class="n">true</span><span class="p">.</span><span class="w"></span>
+
+<span class="w">    </span><span class="k">contains</span><span class="w"></span>
+<span class="c">!*****************************************************************************************</span>
+
+<span class="w">    </span><span class="c">!*************************************************************************************</span>
+<span class="w">        </span><span class="k">pure function </span><span class="n">compute_dtdx</span><span class="p">()</span><span class="w"> </span><span class="k">result</span><span class="p">(</span><span class="n">dtdx</span><span class="p">)</span><span class="w"></span>
+
+<span class="w">        </span><span class="c">!! Compute \( \partial T / \partial x \).</span>
+
+<span class="w">        </span><span class="k">implicit none</span>
+
+<span class="k">        </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">dtdx</span><span class="w"></span>
+
+<span class="w">        </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">),</span><span class="k">parameter</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">s1_max</span><span class="w">    </span><span class="o">=</span><span class="w"> </span><span class="mf">0.3_wp</span><span class="w">       </span><span class="c">!! use the series if `abs(s1)` is less than this</span>
+
+<span class="w">        </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">u</span><span class="p">,</span><span class="n">eta</span><span class="p">,</span><span class="n">s1</span><span class="p">,</span><span class="n">f</span><span class="p">,</span><span class="n">df</span><span class="p">,</span><span class="n">d2f</span><span class="p">,</span><span class="n">n_revs</span><span class="w"></span>
+
+<span class="w">        </span><span class="n">u</span><span class="w">   </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">one</span><span class="o">-</span><span class="n">x</span><span class="p">)</span><span class="o">*</span><span class="p">(</span><span class="n">one</span><span class="o">+</span><span class="n">x</span><span class="p">)</span><span class="w"></span>
+<span class="w">        </span><span class="n">eta</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">cmag</span><span class="o">/</span><span class="n">s</span><span class="o">/</span><span class="n">z</span><span class="w">             </span><span class="c">! = y - lambda*x</span>
+<span class="w">        </span><span class="n">s1</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">one</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">lambda</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">x</span><span class="o">*</span><span class="n">eta</span><span class="p">)</span><span class="o">/</span><span class="n">two</span><span class="w"></span>
+
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nb">abs</span><span class="p">(</span><span class="n">s1</span><span class="p">)</span><span class="o">&lt;</span><span class="n">s1_max</span><span class="p">)</span><span class="w"> </span><span class="k">then</span>
+<span class="k">            </span><span class="n">n_revs</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">zero</span><span class="w"></span>
+<span class="w">            </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">u</span><span class="o">&gt;</span><span class="n">zero</span><span class="p">)</span><span class="w"> </span><span class="n">n_revs</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">anint</span><span class="p">((</span><span class="n">t</span><span class="o">*</span><span class="n">u</span><span class="o">*</span><span class="nb">sqrt</span><span class="p">(</span><span class="n">u</span><span class="p">)</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">p</span><span class="o">*</span><span class="nb">sqrt</span><span class="p">(</span><span class="n">u</span><span class="p">)</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="p">&amp;</span><span class="w"></span>
+<span class="w">                                        </span><span class="nb">acos</span><span class="p">(</span><span class="nb">max</span><span class="p">(</span><span class="o">-</span><span class="n">one</span><span class="p">,</span><span class="nb">min</span><span class="p">(</span><span class="n">one</span><span class="p">,</span><span class="n">x</span><span class="o">*</span><span class="n">y</span><span class="o">+</span><span class="n">lambda</span><span class="o">*</span><span class="n">u</span><span class="p">))))</span><span class="o">/</span><span class="n">pi</span><span class="p">)</span><span class="w"></span>
+<span class="w">            </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">n_revs</span><span class="o">&lt;=</span><span class="n">zero</span><span class="p">)</span><span class="w"> </span><span class="k">then</span><span class="w"></span>
+<span class="w">                </span><span class="c">! Derivative of the Battin series from Ref. [1], Eqn. 20</span>
+<span class="w">                </span><span class="c">! (0 revs only). This is not singular for a parabola (x=1).</span>
+<span class="w">                </span><span class="k">call </span><span class="n">battin_series</span><span class="p">(</span><span class="n">s1</span><span class="p">,</span><span class="n">f</span><span class="p">,</span><span class="n">df</span><span class="p">,</span><span class="n">d2f</span><span class="p">)</span><span class="w"></span>
+<span class="w">                </span><span class="n">dtdx</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">-</span><span class="n">eta</span><span class="o">/</span><span class="n">y</span><span class="o">*</span><span class="p">(</span><span class="n">two</span><span class="o">*</span><span class="n">lambda</span><span class="o">*</span><span class="n">eta</span><span class="o">**</span><span class="mi">2</span><span class="o">*</span><span class="n">f</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">eta</span><span class="o">**</span><span class="mi">4</span><span class="o">*</span><span class="n">df</span><span class="o">/</span><span class="n">three</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">two</span><span class="o">*</span><span class="n">lambda</span><span class="o">**</span><span class="mi">2</span><span class="p">)</span><span class="w"></span>
+<span class="w">                </span><span class="k">return</span>
+<span class="k">            end if</span>
+<span class="k">        end if</span><span class="w"></span>
+
+<span class="w">        </span><span class="c">! Ref. [1], Eqn. 22:</span>
+<span class="w">        </span><span class="n">dtdx</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">three</span><span class="o">*</span><span class="n">t</span><span class="o">*</span><span class="n">x</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">two</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">two</span><span class="o">*</span><span class="n">lambda</span><span class="o">**</span><span class="mi">3</span><span class="o">*</span><span class="n">x</span><span class="o">/</span><span class="n">y</span><span class="p">)</span><span class="o">/</span><span class="n">u</span><span class="w"></span>
+
+<span class="w">        </span><span class="k">end function </span><span class="n">compute_dtdx</span><span class="w"></span>
+<span class="w">    </span><span class="c">!*************************************************************************************</span>
+
+<span class="w">    </span><span class="k">end subroutine </span><span class="n">lambert_partials</span><span class="w"></span>
+</pre></div>
+
+    </section>
+    <br>
+    
+    </div>
+  </div>
+
+      <hr>
+    </div> <!-- /container -->
+    <footer>
+      <div class="container">
+        <div class="row justify-content-between">
+          <div class="col">
+            <p>
+              fortran-astrodynamics-toolkit
+ was developed by Jacob Williams<br>              &copy; 2026 
+</p>
+          </div>
+          <div class="col">
+            <p class="text-end">
+              Documentation generated by
+              <a href="https://github.com/Fortran-FOSS-Programmers/ford">FORD</a>
+            </p>
+          </div>
+        </div>
+        <br>
+      </div> <!-- /container -->
+    </footer>
+  </body>
+</html>

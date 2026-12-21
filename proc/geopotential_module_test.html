@@ -1,0 +1,921 @@
+<!-- -*- mode: jinja2 -*- -->
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+      <meta name="description" content="A modern Fortran library for Astrodynamics">
+    <meta name="author" content="Jacob Williams" >
+    <link rel="icon" href="../favicon.png">
+
+    <title>geopotential_module_test &ndash; fortran-astrodynamics-toolkit</title>
+
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
+          integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+            integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+    <!-- Font Awesome -->
+    <link href="../css/fontawesome.min.css" rel="stylesheet">
+    <link href="../css/brands.min.css" rel="stylesheet">
+    <link href="../css/regular.min.css" rel="stylesheet">
+    <link href="../css/solid.min.css" rel="stylesheet">
+    <link href="../css/v4-font-face.min.css" rel="stylesheet">
+    <link href="../css/v4-shims.min.css" rel="stylesheet">
+    <!-- MathJax -->
+    <script type="text/x-mathjax-config">
+      MathJax.Hub.Config({
+        TeX: { equationNumbers: { autoNumber: "AMS" } }
+      });
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js?config=TeX-AMS-MML_HTMLorMML" async
+            integrity="sha256-DViIOMYdwlM/axqoGDPeUyf0urLoHMN4QACBKyB58Uw=" crossorigin="anonymous"></script>
+    <!-- Other scripts and stylesheets -->
+    <link href="../css/local.css" rel="stylesheet">
+    <link href="../css/pygments.css" rel="stylesheet">
+    <script src="../js/svg-pan-zoom.min.js"></script>
+  </head>
+
+  <body>
+
+    <!-- Fixed navbar -->
+    <div class="container-fluid mb-sm-4 mb-xl-2">
+      <nav class="navbar navbar-expand-lg navbar-dark bg-dark fixed-top">
+        <div class="container">
+          <a class="navbar-brand" href="../index.html">fortran-astrodynamics-toolkit </a>
+          <button type="button" class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#navbar"
+                  aria-expanded="false" aria-controls="navbar" aria-label="Toggle navigation">
+                  <span class="navbar-toggler-icon">
+          </button>
+
+          <div id="navbar" class="navbar-collapse collapse">
+            <ul class="navbar-nav">
+                  <li class="nav-item">
+                    <a class="nav-link" href="../lists/files.html">Source Files</a>
+                  </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="../lists/modules.html">Modules</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="../lists/procedures.html">Procedures</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="../lists/absint.html">Abstract Interfaces</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="../lists/types.html">Derived Types</a>
+                </li>
+            </ul>
+              <div class="d-flex align-items-end flex-grow-1">
+                <form action="../search.html" role="search" class="ms-auto">
+                  <input type="text" class="form-control" aria-label="Search" placeholder="Search" name="q" id="tipue_search_input" autocomplete="off" required>
+                </form>
+              </div>
+          </div><!--/.nav-collapse -->
+        </div>
+      </nav>
+    </div>
+
+    <div class="container">
+  <div class="row">
+    <h1>geopotential_module_test
+      <small>Subroutine</small>
+      
+    </h1>
+      <div class="container p-2 mb-4 bg-light border rounded-3">
+    <div class="row align-items-center justify-content-between" id="info-bar">
+      <div class="col">
+        <ul class="list-inline" style="margin-bottom:0px;display:inline">
+            <li class="list-inline-item" id="meta-author"><i class="fa fa-pencil"></i> Jacob Williams</li>
+            <li class="list-inline-item" id="meta-date"><i class="fa fa-calendar-o"></i> 9/20/2014</li>
+
+            <li class="list-inline-item" id="statements"><i class="fa fa-list-ol"></i>
+              <a data-bs-toggle="tooltip" data-bs-placement="bottom" data-bs-html="true"
+                 title=" 0.9% of total for procedures.">138 statements</a>
+            </li>
+
+            <li class="list-inline-item" id="source-file">
+              <i class="fa fa-code"></i>
+              <a href="../src/geopotential_module.f90"> Source File</a>
+            </li>
+        </ul>
+      </div>
+      <div class="col">
+        <nav aria-label="breadcrumb">
+          <ol class="breadcrumb justify-content-end mb-0">
+                <li class="breadcrumb-item"><a href='../sourcefile/geopotential_module.f90.html'>geopotential_module.f90</a></li>
+                <li class="breadcrumb-item"><a href='../module/geopotential_module.html'>geopotential_module</a></li>
+            <li class="breadcrumb-item active" aria-current="page">geopotential_module_test</li>
+          </ol>
+        </nav>
+      </div>
+    </div>
+  </div>
+  <script>
+    // Enable Bootstrap tooltips
+    (function () {
+      const tooltipTriggerList = document.querySelectorAll('[data-bs-toggle="tooltip"]')
+      const tooltipList = [...tooltipTriggerList].map(tooltipTriggerEl => new bootstrap.Tooltip(tooltipTriggerEl))
+    })();
+  </script>
+
+  </div>
+  
+  <div class="row">
+    <div class="col-md-3 hidden-xs hidden-sm visible-md visible-lg">
+      <div id="sidebar">
+      <h3>Contents</h3>
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+    <div class="card card-primary">
+      <div class="card-header text-left"><h3 class="card-title">Source Code</h3></div>
+      <div class="list-group">
+        <a class="list-group-item" href="../proc/geopotential_module_test.html#src">geopotential_module_test</a>
+      </div>
+    </div>
+
+
+  </div>
+
+    </div>
+    
+    <div class="col-md-9" id='text'>
+    <h2>public  subroutine geopotential_module_test()  
+</h2>
+        <div class="card mb-4">
+      <h3 class="card-header card-title bg-light">Uses</h3>
+      <div class="card-body">
+        <ul class="list-group list-group-flush">
+            <li class="list-group-item">
+              <ul class="list-inline">
+                  <li class="list-inline-item"><a href='../module/conversion_module.html'>conversion_module</a></li>
+                  <li class="list-inline-item"><a href='../module/vector_module.html'>vector_module</a></li>
+              </ul>
+            </li>
+            <li class="list-group-item">
+              <div class="depgraph"><?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+ "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<!-- Generated by graphviz version 14.1.2 (20260126.1125)
+ -->
+<!-- Title: proc~~geopotential_module_test~~UsesGraph Pages: 1 -->
+<svg id="procgeopotential_module_testUsesGraph" width="641pt" height="69pt"
+ viewBox="0.00 0.00 641.00 69.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="proc~~geopotential_module_test~~UsesGraph" class="graph" transform="scale(0.922501 0.922501) rotate(0) translate(4 70.27)">
+<title>proc~~geopotential_module_test~~UsesGraph</title>
+<polygon fill="white" stroke="none" points="-4,4 -4,-70.27 690.85,-70.27 690.85,4 -4,4"/>
+<!-- proc~geopotential_module_test -->
+<g id="proc~~geopotential_module_test~~UsesGraph_node1" class="node">
+<title>proc~geopotential_module_test</title>
+<polygon fill="none" stroke="black" points="686.85,-45.27 537.33,-45.27 537.33,-21 686.85,-21 686.85,-45.27"/>
+<text xml:space="preserve" text-anchor="middle" x="612.09" y="-29.53" font-family="Helvetica,sans-Serif" font-size="10.50">geopotential_module_test</text>
+</g>
+<!-- module~conversion_module -->
+<g id="proc~~geopotential_module_test~~UsesGraph_node2" class="node">
+<title>module~conversion_module</title>
+<g id="a_proc~~geopotential_module_test~~UsesGraph_node2"><a xlink:href="../module/conversion_module.html" xlink:title="conversion_module">
+<polygon fill="#337ab7" stroke="#337ab7" points="501.33,-66.27 385.56,-66.27 385.56,-42 501.33,-42 501.33,-66.27"/>
+<text xml:space="preserve" text-anchor="middle" x="443.45" y="-50.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">conversion_module</text>
+</a>
+</g>
+</g>
+<!-- proc~geopotential_module_test&#45;&gt;module~conversion_module -->
+<g id="proc~~geopotential_module_test~~UsesGraph_edge1" class="edge">
+<title>proc~geopotential_module_test&#45;&gt;module~conversion_module</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M537.03,-42.47C529.08,-43.47 521.03,-44.48 513.15,-45.48"/>
+<polygon fill="#000000" stroke="#000000" points="512.76,-42 503.27,-46.72 513.63,-48.94 512.76,-42"/>
+</g>
+<!-- module~vector_module -->
+<g id="proc~~geopotential_module_test~~UsesGraph_node3" class="node">
+<title>module~vector_module</title>
+<g id="a_proc~~geopotential_module_test~~UsesGraph_node3"><a xlink:href="../module/vector_module.html" xlink:title="vector_module">
+<polygon fill="#337ab7" stroke="#337ab7" points="488.96,-24.27 397.94,-24.27 397.94,0 488.96,0 488.96,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="443.45" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">vector_module</text>
+</a>
+</g>
+</g>
+<!-- proc~geopotential_module_test&#45;&gt;module~vector_module -->
+<g id="proc~~geopotential_module_test~~UsesGraph_edge2" class="edge">
+<title>proc~geopotential_module_test&#45;&gt;module~vector_module</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M537.03,-23.8C524.77,-22.26 512.24,-20.68 500.52,-19.2"/>
+<polygon fill="#000000" stroke="#000000" points="500.97,-15.73 490.61,-17.95 500.1,-22.68 500.97,-15.73"/>
+</g>
+<!-- module~kind_module -->
+<g id="proc~~geopotential_module_test~~UsesGraph_node4" class="node">
+<title>module~kind_module</title>
+<g id="a_proc~~geopotential_module_test~~UsesGraph_node4"><a xlink:href="../module/kind_module.html" xlink:title="kind_module">
+<polygon fill="#337ab7" stroke="#337ab7" points="209.04,-45.27 129.27,-45.27 129.27,-21 209.04,-21 209.04,-45.27"/>
+<text xml:space="preserve" text-anchor="middle" x="169.16" y="-29.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">kind_module</text>
+</a>
+</g>
+</g>
+<!-- module~conversion_module&#45;&gt;module~kind_module -->
+<g id="proc~~geopotential_module_test~~UsesGraph_edge3" class="edge">
+<title>module~conversion_module&#45;&gt;module~kind_module</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M385.15,-58.24C345.6,-60.08 291.89,-60.58 245.04,-54.13 236.29,-52.93 227.13,-50.97 218.33,-48.72"/>
+<polygon fill="#000000" stroke="#000000" points="219.47,-45.41 208.9,-46.15 217.63,-52.16 219.47,-45.41"/>
+</g>
+<!-- module~numbers_module -->
+<g id="proc~~geopotential_module_test~~UsesGraph_node5" class="node">
+<title>module~numbers_module</title>
+<g id="a_proc~~geopotential_module_test~~UsesGraph_node5"><a xlink:href="../module/numbers_module.html" xlink:title="numbers_module">
+<polygon fill="#337ab7" stroke="#337ab7" points="349.56,-45.27 245.04,-45.27 245.04,-21 349.56,-21 349.56,-45.27"/>
+<text xml:space="preserve" text-anchor="middle" x="297.3" y="-29.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">numbers_module</text>
+</a>
+</g>
+</g>
+<!-- module~conversion_module&#45;&gt;module~numbers_module -->
+<g id="proc~~geopotential_module_test~~UsesGraph_edge4" class="edge">
+<title>module~conversion_module&#45;&gt;module~numbers_module</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M385.06,-45.77C377.16,-44.62 369.02,-43.44 361.03,-42.27"/>
+<polygon fill="#000000" stroke="#000000" points="361.78,-38.85 351.38,-40.87 360.77,-45.77 361.78,-38.85"/>
+</g>
+<!-- module~vector_module&#45;&gt;module~kind_module -->
+<g id="proc~~geopotential_module_test~~UsesGraph_edge5" class="edge">
+<title>module~vector_module&#45;&gt;module~kind_module</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M397.52,-8.66C357.35,-6.38 296.99,-4.99 245.04,-12.13 236.29,-13.34 227.13,-15.3 218.33,-17.55"/>
+<polygon fill="#000000" stroke="#000000" points="217.63,-14.11 208.9,-20.12 219.47,-20.86 217.63,-14.11"/>
+</g>
+<!-- module~vector_module&#45;&gt;module~numbers_module -->
+<g id="proc~~geopotential_module_test~~UsesGraph_edge6" class="edge">
+<title>module~vector_module&#45;&gt;module~numbers_module</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M397.63,-18.66C386.05,-20.35 373.37,-22.2 361.06,-23.99"/>
+<polygon fill="#000000" stroke="#000000" points="360.78,-20.49 351.39,-25.4 361.79,-27.42 360.78,-20.49"/>
+</g>
+<!-- iso_fortran_env -->
+<g id="proc~~geopotential_module_test~~UsesGraph_node6" class="node">
+<title>iso_fortran_env</title>
+<g id="a_proc~~geopotential_module_test~~UsesGraph_node6"><a xlink:href="http://fortranwiki.org/fortran/show/iso_fortran_env" xlink:title="iso_fortran_env">
+<polygon fill="#337ab7" stroke="#337ab7" points="93.27,-45.27 0,-45.27 0,-21 93.27,-21 93.27,-45.27"/>
+<text xml:space="preserve" text-anchor="middle" x="46.63" y="-29.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">iso_fortran_env</text>
+</a>
+</g>
+</g>
+<!-- module~kind_module&#45;&gt;iso_fortran_env -->
+<g id="proc~~geopotential_module_test~~UsesGraph_edge7" class="edge">
+<title>module~kind_module&#45;&gt;iso_fortran_env</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M129.03,-33.13C121.36,-33.13 113.18,-33.13 105.07,-33.13"/>
+<polygon fill="#000000" stroke="#000000" points="105.21,-29.64 95.21,-33.14 105.21,-36.64 105.21,-29.64"/>
+</g>
+<!-- module~numbers_module&#45;&gt;module~kind_module -->
+<g id="proc~~geopotential_module_test~~UsesGraph_edge8" class="edge">
+<title>module~numbers_module&#45;&gt;module~kind_module</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M244.63,-33.13C236.67,-33.13 228.47,-33.13 220.54,-33.13"/>
+<polygon fill="#000000" stroke="#000000" points="220.71,-29.64 210.71,-33.14 220.71,-36.64 220.71,-29.64"/>
+</g>
+</g>
+</svg>
+</div>                <script>
+                  var panprocgeopotential_module_testUsesGraph = svgPanZoom('#procgeopotential_module_testUsesGraph',
+                    {zoomEnabled: true, controlIconsEnabled: true, fit: true, center: true,}
+                  );
+                </script>          <div>
+            <a type="button" class="graph-help" data-bs-toggle="modal" href="#UsesGraph-help-text">Help</a>
+          </div>
+          <div class="modal fade" id="UsesGraph-help-text" tabindex="-1" role="dialog">
+            <div class="modal-dialog modal-lg" role="document">
+              <div class="modal-content">
+                <div class="modal-header">
+                  <h4 class="modal-title" id="-graph-help-label">Graph Key</h4>
+                  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+<p>Nodes of different colours represent the following: </p>
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+ "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<!-- Generated by graphviz version 14.1.2 (20260126.1125)
+ -->
+<!-- Title: Graph Key Pages: 1 -->
+<svg width="511pt" height="32pt"
+ viewBox="0.00 0.00 511.00 32.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(4 28.27)">
+<title>Graph Key</title>
+<polygon fill="white" stroke="none" points="-4,4 -4,-28.27 506.88,-28.27 506.88,4 -4,4"/>
+<!-- Module -->
+<g id="node1" class="node">
+<title>Module</title>
+<polygon fill="#337ab7" stroke="#337ab7" points="54,-24.27 0,-24.27 0,0 54,0 54,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="27" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Module</text>
+</g>
+<!-- Submodule -->
+<g id="node2" class="node">
+<title>Submodule</title>
+<polygon fill="#5bc0de" stroke="#5bc0de" points="144.13,-24.27 71.87,-24.27 71.87,0 144.13,0 144.13,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="108" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Submodule</text>
+</g>
+<!-- Subroutine -->
+<g id="node3" class="node">
+<title>Subroutine</title>
+<polygon fill="#d9534f" stroke="#d9534f" points="231.63,-24.27 162.37,-24.27 162.37,0 231.63,0 231.63,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="197" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Subroutine</text>
+</g>
+<!-- Function -->
+<g id="node4" class="node">
+<title>Function</title>
+<polygon fill="#d94e8f" stroke="#d94e8f" points="306.26,-24.27 249.74,-24.27 249.74,0 306.26,0 306.26,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="278" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Function</text>
+</g>
+<!-- Program -->
+<g id="node5" class="node">
+<title>Program</title>
+<polygon fill="#f0ad4e" stroke="#f0ad4e" points="381.26,-24.27 324.74,-24.27 324.74,0 381.26,0 381.26,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="353" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Program</text>
+</g>
+<!-- This Page&#39;s Entity -->
+<g id="node6" class="node">
+<title>This Page&#39;s Entity</title>
+<polygon fill="none" stroke="black" points="502.88,-24.27 399.12,-24.27 399.12,0 502.88,0 502.88,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="451" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50">This Page&#39;s Entity</text>
+</g>
+</g>
+</svg>
+
+<p>Solid arrows point from a submodule to the (sub)module which it is
+descended from. Dashed arrows point from a module or program unit to 
+modules which it uses.
+</p>
+ </div>
+            </div>
+          </div>
+        </div>
+            </li>
+        </ul>
+      </div>
+    </div>
+
+
+    <p>Unit test routine for geopotential_module</p>
+
+
+    <h3>Arguments</h3>
+    <em>None</em>
+    <br>
+    <br>
+    <div class="card">
+      <div class="card-header">
+  <h3 class="card-title">Calls</h3>
+      </div>
+      <div class="card-body">
+  <div class="depgraph"><?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+ "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<!-- Generated by graphviz version 14.1.2 (20260126.1125)
+ -->
+<!-- Title: proc~~geopotential_module_test~~CallsGraph Pages: 1 -->
+<svg id="procgeopotential_module_testCallsGraph" width="641pt" height="266pt"
+ viewBox="0.00 0.00 641.00 266.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="proc~~geopotential_module_test~~CallsGraph" class="graph" transform="scale(0.600986 0.600986) rotate(0) translate(4 438.27)">
+<title>proc~~geopotential_module_test~~CallsGraph</title>
+<polygon fill="white" stroke="none" points="-4,4 -4,-438.27 1062.58,-438.27 1062.58,4 -4,4"/>
+<!-- proc~geopotential_module_test -->
+<g id="proc~~geopotential_module_test~~CallsGraph_node1" class="node">
+<title>proc~geopotential_module_test</title>
+<polygon fill="none" stroke="black" points="149.52,-333.27 0,-333.27 0,-309 149.52,-309 149.52,-333.27"/>
+<text xml:space="preserve" text-anchor="middle" x="74.76" y="-317.53" font-family="Helvetica,sans-Serif" font-size="10.50">geopotential_module_test</text>
+</g>
+<!-- get_acc -->
+<g id="proc~~geopotential_module_test~~CallsGraph_node2" class="node">
+<title>get_acc</title>
+<polygon fill="#777777" stroke="#777777" points="403.53,-434.27 349.53,-434.27 349.53,-410 403.53,-410 403.53,-434.27"/>
+<text xml:space="preserve" text-anchor="middle" x="376.53" y="-418.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">get_acc</text>
+</g>
+<!-- proc~geopotential_module_test&#45;&gt;get_acc -->
+<g id="proc~~geopotential_module_test~~CallsGraph_edge1" class="edge">
+<title>proc~geopotential_module_test&#45;&gt;get_acc</title>
+<path fill="none" stroke="#000000" d="M88.26,-333.74C107.34,-352.1 145.73,-385.7 185.52,-401.13 235.72,-420.6 298.59,-423.83 337.92,-423.58"/>
+<polygon fill="#000000" stroke="#000000" points="337.87,-427.08 347.82,-423.43 337.77,-420.08 337.87,-427.08"/>
+</g>
+<!-- proc~compute_gravity_acceleration_mueller -->
+<g id="proc~~geopotential_module_test~~CallsGraph_node3" class="node">
+<title>proc~compute_gravity_acceleration_mueller</title>
+<g id="a_proc~~geopotential_module_test~~CallsGraph_node3"><a xlink:href="../proc/compute_gravity_acceleration_mueller.html" xlink:title="geopotential_model_mueller%compute_gravity_acceleration_mueller">
+<polygon fill="#d9534f" stroke="#d9534f" points="567.54,-392.27 185.52,-392.27 185.52,-368 567.54,-368 567.54,-392.27"/>
+<text xml:space="preserve" text-anchor="middle" x="376.53" y="-376.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">geopotential_model_mueller%compute_gravity_acceleration_mueller</text>
+</a>
+</g>
+</g>
+<!-- proc~geopotential_module_test&#45;&gt;proc~compute_gravity_acceleration_mueller -->
+<g id="proc~~geopotential_module_test~~CallsGraph_edge2" class="edge">
+<title>proc~geopotential_module_test&#45;&gt;proc~compute_gravity_acceleration_mueller</title>
+<path fill="none" stroke="#000000" d="M112.47,-333.74C133.62,-340.6 160.83,-348.77 185.52,-354.13 206.37,-358.67 228.69,-362.56 250.43,-365.85"/>
+<polygon fill="#000000" stroke="#000000" points="249.84,-369.3 260.24,-367.29 250.86,-362.37 249.84,-369.3"/>
+</g>
+<!-- proc~destroy_geopotential_model~2 -->
+<g id="proc~~geopotential_module_test~~CallsGraph_node4" class="node">
+<title>proc~destroy_geopotential_model~2</title>
+<g id="a_proc~~geopotential_module_test~~CallsGraph_node4"><a xlink:href="../proc/destroy_geopotential_model~2.html" xlink:title="geopotential_model%destroy_geopotential_model">
+<polygon fill="#d9534f" stroke="#d9534f" points="882.06,-356.27 603.54,-356.27 603.54,-332 882.06,-332 882.06,-356.27"/>
+<text xml:space="preserve" text-anchor="middle" x="742.8" y="-340.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">geopotential_model%destroy_geopotential_model</text>
+</a>
+</g>
+</g>
+<!-- proc~geopotential_module_test&#45;&gt;proc~destroy_geopotential_model~2 -->
+<g id="proc~~geopotential_module_test~~CallsGraph_edge3" class="edge">
+<title>proc~geopotential_module_test&#45;&gt;proc~destroy_geopotential_model~2</title>
+<path fill="none" stroke="#000000" d="M149.85,-324.64C161.78,-325.17 173.99,-325.69 185.52,-326.13 323.09,-331.49 479.85,-336.46 591.81,-339.82"/>
+<polygon fill="#000000" stroke="#000000" points="591.58,-343.31 601.68,-340.11 591.78,-336.31 591.58,-343.31"/>
+</g>
+<!-- proc~number_of_coefficients -->
+<g id="proc~~geopotential_module_test~~CallsGraph_node5" class="node">
+<title>proc~number_of_coefficients</title>
+<g id="a_proc~~geopotential_module_test~~CallsGraph_node5"><a xlink:href="../proc/number_of_coefficients.html" xlink:title="number_of_coefficients">
+<polygon fill="#d94e8f" stroke="#d94e8f" points="810.81,-314.27 674.79,-314.27 674.79,-290 810.81,-290 810.81,-314.27"/>
+<text xml:space="preserve" text-anchor="middle" x="742.8" y="-298.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">number_of_coefficients</text>
+</a>
+</g>
+</g>
+<!-- proc~geopotential_module_test&#45;&gt;proc~number_of_coefficients -->
+<g id="proc~~geopotential_module_test~~CallsGraph_edge4" class="edge">
+<title>proc~geopotential_module_test&#45;&gt;proc~number_of_coefficients</title>
+<path fill="none" stroke="#000000" d="M149.9,-319.02C276.62,-315.41 533.71,-308.07 663.33,-304.37"/>
+<polygon fill="#000000" stroke="#000000" points="663.3,-307.88 673.2,-304.09 663.1,-300.88 663.3,-307.88"/>
+</g>
+<!-- proc~read_geopotential_file -->
+<g id="proc~~geopotential_module_test~~CallsGraph_node6" class="node">
+<title>proc~read_geopotential_file</title>
+<g id="a_proc~~geopotential_module_test~~CallsGraph_node6"><a xlink:href="../proc/read_geopotential_file.html" xlink:title="geopotential_model%read_geopotential_file">
+<polygon fill="#d9534f" stroke="#d9534f" points="499.66,-230.27 253.39,-230.27 253.39,-206 499.66,-206 499.66,-230.27"/>
+<text xml:space="preserve" text-anchor="middle" x="376.53" y="-214.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">geopotential_model%read_geopotential_file</text>
+</a>
+</g>
+</g>
+<!-- proc~geopotential_module_test&#45;&gt;proc~read_geopotential_file -->
+<g id="proc~~geopotential_module_test~~CallsGraph_edge5" class="edge">
+<title>proc~geopotential_module_test&#45;&gt;proc~read_geopotential_file</title>
+<path fill="none" stroke="#000000" d="M112.52,-308.51C166.83,-289.84 268.51,-254.91 328.29,-234.37"/>
+<polygon fill="#000000" stroke="#000000" points="329.19,-237.76 337.51,-231.2 326.91,-231.14 329.19,-237.76"/>
+</g>
+<!-- proc~spherical_to_cartesian -->
+<g id="proc~~geopotential_module_test~~CallsGraph_node7" class="node">
+<title>proc~spherical_to_cartesian</title>
+<g id="a_proc~~geopotential_module_test~~CallsGraph_node7"><a xlink:href="../proc/spherical_to_cartesian.html" xlink:title="spherical_to_cartesian">
+<polygon fill="#d94e8f" stroke="#d94e8f" points="441.91,-188.27 311.14,-188.27 311.14,-164 441.91,-164 441.91,-188.27"/>
+<text xml:space="preserve" text-anchor="middle" x="376.53" y="-172.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">spherical_to_cartesian</text>
+</a>
+</g>
+</g>
+<!-- proc~geopotential_module_test&#45;&gt;proc~spherical_to_cartesian -->
+<g id="proc~~geopotential_module_test~~CallsGraph_edge6" class="edge">
+<title>proc~geopotential_module_test&#45;&gt;proc~spherical_to_cartesian</title>
+<path fill="none" stroke="#000000" d="M82.55,-308.56C97.34,-282.58 135.23,-223.2 185.52,-197.13 220.37,-179.07 263.57,-173.22 299.97,-172.15"/>
+<polygon fill="#000000" stroke="#000000" points="299.58,-175.65 309.52,-171.98 299.46,-168.65 299.58,-175.65"/>
+</g>
+<!-- proc~geopot -->
+<g id="proc~~geopotential_module_test~~CallsGraph_node11" class="node">
+<title>proc~geopot</title>
+<g id="a_proc~~geopotential_module_test~~CallsGraph_node11"><a xlink:href="../proc/geopot.html" xlink:title="geopot">
+<polygon fill="#d9534f" stroke="#d9534f" points="769.8,-398.27 715.8,-398.27 715.8,-374 769.8,-374 769.8,-398.27"/>
+<text xml:space="preserve" text-anchor="middle" x="742.8" y="-382.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">geopot</text>
+</a>
+</g>
+</g>
+<!-- proc~compute_gravity_acceleration_mueller&#45;&gt;proc~geopot -->
+<g id="proc~~geopotential_module_test~~CallsGraph_edge7" class="edge">
+<title>proc~compute_gravity_acceleration_mueller&#45;&gt;proc~geopot</title>
+<path fill="none" stroke="#000000" d="M567.93,-383.27C619.81,-384.13 670.79,-384.97 703.99,-385.51"/>
+<polygon fill="#000000" stroke="#000000" points="703.82,-389.01 713.87,-385.68 703.93,-382.01 703.82,-389.01"/>
+</g>
+<!-- proc~read_geopotential_file&#45;&gt;proc~destroy_geopotential_model~2 -->
+<g id="proc~~geopotential_module_test~~CallsGraph_edge11" class="edge">
+<title>proc~read_geopotential_file&#45;&gt;proc~destroy_geopotential_model~2</title>
+<path fill="none" stroke="#000000" d="M399.16,-230.74C438.46,-253.06 524.83,-299.41 603.54,-323.13 610.89,-325.35 618.53,-327.34 626.28,-329.12"/>
+<polygon fill="#000000" stroke="#000000" points="625.29,-332.49 635.81,-331.19 626.77,-325.65 625.29,-332.49"/>
+</g>
+<!-- proc~read_geopotential_file&#45;&gt;proc~number_of_coefficients -->
+<g id="proc~~geopotential_module_test~~CallsGraph_edge13" class="edge">
+<title>proc~read_geopotential_file&#45;&gt;proc~number_of_coefficients</title>
+<path fill="none" stroke="#000000" d="M417.18,-230.76C462.02,-244.67 537.43,-266.95 603.54,-281.13 622.69,-285.24 643.5,-288.85 663.02,-291.86"/>
+<polygon fill="#000000" stroke="#000000" points="662.44,-295.31 672.85,-293.33 663.48,-288.39 662.44,-295.31"/>
+</g>
+<!-- c -->
+<g id="proc~~geopotential_module_test~~CallsGraph_node8" class="node">
+<title>c</title>
+<polygon fill="#777777" stroke="#777777" points="769.8,-188.27 715.8,-188.27 715.8,-164 769.8,-164 769.8,-188.27"/>
+<text xml:space="preserve" text-anchor="middle" x="742.8" y="-172.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">c</text>
+</g>
+<!-- proc~read_geopotential_file&#45;&gt;c -->
+<g id="proc~~geopotential_module_test~~CallsGraph_edge8" class="edge">
+<title>proc~read_geopotential_file&#45;&gt;c</title>
+<path fill="none" stroke="#000000" d="M493.36,-205.52C517.86,-202.8 543.55,-199.91 567.54,-197.13 614.73,-191.68 669.06,-185.09 704.34,-180.76"/>
+<polygon fill="#000000" stroke="#000000" points="704.53,-184.26 714.03,-179.57 703.68,-177.31 704.53,-184.26"/>
+</g>
+<!-- cnm -->
+<g id="proc~~geopotential_module_test~~CallsGraph_node9" class="node">
+<title>cnm</title>
+<polygon fill="#777777" stroke="#777777" points="769.8,-146.27 715.8,-146.27 715.8,-122 769.8,-122 769.8,-146.27"/>
+<text xml:space="preserve" text-anchor="middle" x="742.8" y="-130.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">cnm</text>
+</g>
+<!-- proc~read_geopotential_file&#45;&gt;cnm -->
+<g id="proc~~geopotential_module_test~~CallsGraph_edge9" class="edge">
+<title>proc~read_geopotential_file&#45;&gt;cnm</title>
+<path fill="none" stroke="#000000" d="M500.16,-218.18C523.49,-214.48 547,-207.99 567.54,-197.13 589.28,-185.65 582.04,-167.06 603.54,-155.13 634.42,-138 674.85,-133.56 704,-132.92"/>
+<polygon fill="#000000" stroke="#000000" points="703.86,-136.42 713.84,-132.85 703.82,-129.42 703.86,-136.42"/>
+</g>
+<!-- proc~convert -->
+<g id="proc~~geopotential_module_test~~CallsGraph_node10" class="node">
+<title>proc~convert</title>
+<g id="a_proc~~geopotential_module_test~~CallsGraph_node10"><a xlink:href="../proc/convert.html" xlink:title="convert">
+<polygon fill="#d9534f" stroke="#d9534f" points="769.8,-66.27 715.8,-66.27 715.8,-42 769.8,-42 769.8,-66.27"/>
+<text xml:space="preserve" text-anchor="middle" x="742.8" y="-50.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">convert</text>
+</a>
+</g>
+</g>
+<!-- proc~read_geopotential_file&#45;&gt;proc~convert -->
+<g id="proc~~geopotential_module_test~~CallsGraph_edge10" class="edge">
+<title>proc~read_geopotential_file&#45;&gt;proc~convert</title>
+<path fill="none" stroke="#000000" d="M499.9,-225.2C524.43,-221.26 548.49,-212.9 567.54,-197.13 609.46,-162.45 562.97,-116.38 603.54,-80.13 630.84,-55.75 673.55,-51.01 704.28,-51.26"/>
+<polygon fill="#000000" stroke="#000000" points="703.81,-54.75 713.9,-51.53 704,-47.75 703.81,-54.75"/>
+</g>
+<!-- proc~get_format_statement -->
+<g id="proc~~geopotential_module_test~~CallsGraph_node12" class="node">
+<title>proc~get_format_statement</title>
+<g id="a_proc~~geopotential_module_test~~CallsGraph_node12"><a xlink:href="../proc/get_format_statement.html" xlink:title="get_format_statement">
+<polygon fill="#d9534f" stroke="#d9534f" points="807.43,-24.27 678.16,-24.27 678.16,0 807.43,0 807.43,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="742.8" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">get_format_statement</text>
+</a>
+</g>
+</g>
+<!-- proc~read_geopotential_file&#45;&gt;proc~get_format_statement -->
+<g id="proc~~geopotential_module_test~~CallsGraph_edge12" class="edge">
+<title>proc~read_geopotential_file&#45;&gt;proc~get_format_statement</title>
+<path fill="none" stroke="#000000" d="M499.92,-226.53C524.74,-222.59 548.91,-213.89 567.54,-197.13 623.03,-147.24 549.08,-84.15 603.54,-33.13 620.37,-17.37 643.73,-10.42 666.47,-7.9"/>
+<polygon fill="#000000" stroke="#000000" points="666.71,-11.39 676.4,-7.1 666.15,-4.41 666.71,-11.39"/>
+</g>
+<!-- proc~unnormalization_factors -->
+<g id="proc~~geopotential_module_test~~CallsGraph_node13" class="node">
+<title>proc~unnormalization_factors</title>
+<g id="a_proc~~geopotential_module_test~~CallsGraph_node13"><a xlink:href="../proc/unnormalization_factors.html" xlink:title="unnormalization_factors">
+<polygon fill="#d94e8f" stroke="#d94e8f" points="1058.58,-86.27 918.06,-86.27 918.06,-62 1058.58,-62 1058.58,-86.27"/>
+<text xml:space="preserve" text-anchor="middle" x="988.32" y="-70.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">unnormalization_factors</text>
+</a>
+</g>
+</g>
+<!-- proc~read_geopotential_file&#45;&gt;proc~unnormalization_factors -->
+<g id="proc~~geopotential_module_test~~CallsGraph_edge14" class="edge">
+<title>proc~read_geopotential_file&#45;&gt;proc~unnormalization_factors</title>
+<path fill="none" stroke="#000000" d="M500.16,-223.4C524.26,-219.47 548.08,-211.56 567.54,-197.13 600.17,-172.94 570.81,-137.18 603.54,-113.13 627.4,-95.61 801.36,-83.69 906.71,-77.99"/>
+<polygon fill="#000000" stroke="#000000" points="906.63,-81.5 916.43,-77.47 906.26,-74.51 906.63,-81.5"/>
+</g>
+<!-- s -->
+<g id="proc~~geopotential_module_test~~CallsGraph_node14" class="node">
+<title>s</title>
+<polygon fill="#777777" stroke="#777777" points="769.8,-272.27 715.8,-272.27 715.8,-248 769.8,-248 769.8,-272.27"/>
+<text xml:space="preserve" text-anchor="middle" x="742.8" y="-256.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">s</text>
+</g>
+<!-- proc~read_geopotential_file&#45;&gt;s -->
+<g id="proc~~geopotential_module_test~~CallsGraph_edge15" class="edge">
+<title>proc~read_geopotential_file&#45;&gt;s</title>
+<path fill="none" stroke="#000000" d="M486.82,-230.74C560.55,-239.24 653.34,-249.94 704.19,-255.8"/>
+<polygon fill="#000000" stroke="#000000" points="703.74,-259.27 714.07,-256.94 704.54,-252.32 703.74,-259.27"/>
+</g>
+<!-- snm -->
+<g id="proc~~geopotential_module_test~~CallsGraph_node15" class="node">
+<title>snm</title>
+<polygon fill="#777777" stroke="#777777" points="769.8,-230.27 715.8,-230.27 715.8,-206 769.8,-206 769.8,-230.27"/>
+<text xml:space="preserve" text-anchor="middle" x="742.8" y="-214.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">snm</text>
+</g>
+<!-- proc~read_geopotential_file&#45;&gt;snm -->
+<g id="proc~~geopotential_module_test~~CallsGraph_edge16" class="edge">
+<title>proc~read_geopotential_file&#45;&gt;snm</title>
+<path fill="none" stroke="#000000" d="M500.09,-218.13C571.33,-218.13 656.23,-218.13 704.09,-218.13"/>
+<polygon fill="#000000" stroke="#000000" points="703.92,-221.64 713.92,-218.14 703.92,-214.64 703.92,-221.64"/>
+</g>
+<!-- proc~convert&#45;&gt;proc~unnormalization_factors -->
+<g id="proc~~geopotential_module_test~~CallsGraph_edge17" class="edge">
+<title>proc~convert&#45;&gt;proc~unnormalization_factors</title>
+<path fill="none" stroke="#000000" d="M769.86,-56.28C802.23,-58.93 858.99,-63.6 906.4,-67.49"/>
+<polygon fill="#000000" stroke="#000000" points="905.85,-70.96 916.1,-68.29 906.42,-63.98 905.85,-70.96"/>
+</g>
+</g>
+</svg>
+</div>                <script>
+                  var panprocgeopotential_module_testCallsGraph = svgPanZoom('#procgeopotential_module_testCallsGraph',
+                    {zoomEnabled: true, controlIconsEnabled: true, fit: true, center: true,}
+                  );
+                </script>          <div>
+            <a type="button" class="graph-help" data-bs-toggle="modal" href="#CallsGraph-help-text">Help</a>
+          </div>
+          <div class="modal fade" id="CallsGraph-help-text" tabindex="-1" role="dialog">
+            <div class="modal-dialog modal-lg" role="document">
+              <div class="modal-content">
+                <div class="modal-header">
+                  <h4 class="modal-title" id="-graph-help-label">Graph Key</h4>
+                  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+<p>Nodes of different colours represent the following: </p>
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+ "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<!-- Generated by graphviz version 14.1.2 (20260126.1125)
+ -->
+<!-- Title: Graph Key Pages: 1 -->
+<svg width="641pt" height="28pt"
+ viewBox="0.00 0.00 641.00 28.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(0.873868 0.873868) rotate(0) translate(4 28.27)">
+<title>Graph Key</title>
+<polygon fill="white" stroke="none" points="-4,4 -4,-28.27 729.52,-28.27 729.52,4 -4,4"/>
+<!-- Subroutine -->
+<g id="node1" class="node">
+<title>Subroutine</title>
+<polygon fill="#d9534f" stroke="#d9534f" points="69.27,-24.27 0,-24.27 0,0 69.27,0 69.27,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="34.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Subroutine</text>
+</g>
+<!-- Function -->
+<g id="node2" class="node">
+<title>Function</title>
+<polygon fill="#d94e8f" stroke="#d94e8f" points="143.89,-24.27 87.38,-24.27 87.38,0 143.89,0 143.89,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="115.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Function</text>
+</g>
+<!-- Interface -->
+<g id="node3" class="node">
+<title>Interface</title>
+<polygon fill="#a7506f" stroke="#a7506f" points="221.39,-24.27 161.88,-24.27 161.88,0 221.39,0 221.39,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="191.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Interface</text>
+</g>
+<!-- Type Bound Procedure -->
+<g id="node4" class="node">
+<title>Type Bound Procedure</title>
+<polygon fill="#a7506f" stroke="#a7506f" points="368.27,-24.27 239,-24.27 239,0 368.27,0 368.27,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="303.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Type Bound Procedure</text>
+</g>
+<!-- Unknown Procedure Type -->
+<g id="node5" class="node">
+<title>Unknown Procedure Type</title>
+<polygon fill="#777777" stroke="#777777" points="529.39,-24.27 385.88,-24.27 385.88,0 529.39,0 529.39,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="457.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Unknown Procedure Type</text>
+</g>
+<!-- Program -->
+<g id="node6" class="node">
+<title>Program</title>
+<polygon fill="#f0ad4e" stroke="#f0ad4e" points="603.89,-24.27 547.38,-24.27 547.38,0 603.89,0 603.89,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="575.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Program</text>
+</g>
+<!-- This Page&#39;s Entity -->
+<g id="node7" class="node">
+<title>This Page&#39;s Entity</title>
+<polygon fill="none" stroke="black" points="725.52,-24.27 621.75,-24.27 621.75,0 725.52,0 725.52,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="673.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50">This Page&#39;s Entity</text>
+</g>
+</g>
+</svg>
+
+<p>Solid arrows point from a procedure to one which it calls. Dashed 
+arrows point from an interface to procedures which implement that interface.
+This could include the module procedures in a generic interface or the
+implementation in a submodule of an interface in a parent module.
+</p>
+ </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <br>
+
+
+    
+    
+
+    
+    
+
+
+
+    
+    <section>
+    <h2><span class="anchor" id="src"></span>Source Code</h2>
+    <div class="hl codehilite"><pre><span></span><span class="w">    </span><span class="k">subroutine </span><span class="n">geopotential_module_test</span><span class="p">()</span><span class="w"></span>
+
+<span class="w">    </span><span class="k">use </span><span class="n">conversion_module</span><span class="w"></span>
+<span class="w">    </span><span class="k">use </span><span class="n">vector_module</span><span class="p">,</span><span class="w">  </span><span class="k">only</span><span class="p">:</span><span class="w"> </span><span class="n">spherical_to_cartesian</span><span class="w"></span>
+
+<span class="w">    </span><span class="k">implicit none</span>
+
+<span class="k">    </span><span class="kt">character</span><span class="p">(</span><span class="nb">len</span><span class="o">=*</span><span class="p">),</span><span class="k">parameter</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">gravfile</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">&#39;./grav/GGM03C.GEO&#39;</span><span class="w">  </span><span class="c">!! the coefficient file</span>
+
+<span class="w">    </span><span class="k">type</span><span class="p">(</span><span class="n">geopotential_model_mueller</span><span class="p">)</span><span class="w">          </span><span class="kd">::</span><span class="w"> </span><span class="n">g_mueller</span><span class="w"></span>
+<span class="w">    </span><span class="k">type</span><span class="p">(</span><span class="n">geopotential_model_lear</span><span class="p">)</span><span class="w">             </span><span class="kd">::</span><span class="w"> </span><span class="n">g_lear</span><span class="w"></span>
+<span class="w">    </span><span class="k">type</span><span class="p">(</span><span class="n">geopotential_model_pines</span><span class="p">)</span><span class="w">            </span><span class="kd">::</span><span class="w"> </span><span class="n">g_pines</span><span class="w"></span>
+<span class="w">    </span><span class="k">type</span><span class="p">(</span><span class="n">geopotential_model_normalized_pines</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">g_normalized_pines</span><span class="w"></span>
+<span class="w">    </span><span class="k">type</span><span class="p">(</span><span class="n">geopotential_model_kuga_carrara</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">g_kuga_carrara</span><span class="w"></span>
+
+<span class="w">    </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">),</span><span class="k">dimension</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">a1</span><span class="p">,</span><span class="n">a2</span><span class="p">,</span><span class="n">a3</span><span class="p">,</span><span class="n">a4</span><span class="p">,</span><span class="n">a5</span><span class="p">,</span><span class="n">rvec</span><span class="w"></span>
+<span class="w">    </span><span class="kt">logical</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">status_ok</span><span class="w"></span>
+<span class="w">    </span><span class="kt">integer</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">lat</span><span class="p">,</span><span class="n">lon</span><span class="w"></span>
+<span class="w">    </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">h</span><span class="p">,</span><span class="n">err1</span><span class="p">,</span><span class="n">err2</span><span class="p">,</span><span class="n">err3</span><span class="p">,</span><span class="n">err4</span><span class="w"></span>
+
+<span class="w">    </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">),</span><span class="k">dimension</span><span class="p">(</span><span class="mi">3</span><span class="p">),</span><span class="k">parameter</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">r</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="mf">0.1275627320e+05_wp</span><span class="p">,</span><span class="w"> </span><span class="p">&amp;</span><span class="w"></span>
+<span class="w">                                           </span><span class="mf">0.1275627320e+05_wp</span><span class="p">,</span><span class="w"> </span><span class="p">&amp;</span><span class="w"></span>
+<span class="w">                                           </span><span class="mf">0.1275627320e+05_wp</span><span class="w"> </span><span class="p">]</span><span class="w">   </span><span class="c">!! test case [km]</span>
+
+<span class="w">    </span><span class="kt">integer</span><span class="p">,</span><span class="k">parameter</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">n</span><span class="o">=</span><span class="mi">9</span><span class="w">    </span><span class="c">!! degree</span>
+<span class="w">    </span><span class="kt">integer</span><span class="p">,</span><span class="k">parameter</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">m</span><span class="o">=</span><span class="mi">9</span><span class="w">    </span><span class="c">!! order</span>
+
+<span class="w">    </span><span class="k">write</span><span class="p">(</span><span class="o">*</span><span class="p">,</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="s1">&#39;&#39;</span><span class="w"></span>
+<span class="w">    </span><span class="k">write</span><span class="p">(</span><span class="o">*</span><span class="p">,</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="s1">&#39;---------------&#39;</span><span class="w"></span>
+<span class="w">    </span><span class="k">write</span><span class="p">(</span><span class="o">*</span><span class="p">,</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="s1">&#39; geopotential_module_test&#39;</span><span class="w"></span>
+<span class="w">    </span><span class="k">write</span><span class="p">(</span><span class="o">*</span><span class="p">,</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="s1">&#39;---------------&#39;</span><span class="w"></span>
+<span class="w">    </span><span class="k">write</span><span class="p">(</span><span class="o">*</span><span class="p">,</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="s1">&#39;&#39;</span><span class="w"></span>
+
+<span class="w">    </span><span class="k">write</span><span class="p">(</span><span class="o">*</span><span class="p">,</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="s1">&#39;&#39;</span><span class="w"></span>
+<span class="w">    </span><span class="k">write</span><span class="p">(</span><span class="o">*</span><span class="p">,</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="s1">&#39;*** number_of_coefficients routine ***&#39;</span><span class="w"></span>
+<span class="w">    </span><span class="k">write</span><span class="p">(</span><span class="o">*</span><span class="p">,</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="s1">&#39;&#39;</span><span class="w"></span>
+
+<span class="w">    </span><span class="c">!tests:</span>
+<span class="w">    </span><span class="k">write</span><span class="p">(</span><span class="o">*</span><span class="p">,</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="s1">&#39;&#39;</span><span class="w"></span>
+<span class="w">    </span><span class="k">write</span><span class="p">(</span><span class="o">*</span><span class="p">,</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="mi">6</span><span class="p">,</span><span class="mi">6</span><span class="p">,</span><span class="n">number_of_coefficients</span><span class="p">(</span><span class="mi">6</span><span class="p">,</span><span class="mi">6</span><span class="p">)</span><span class="w">    </span><span class="c">! 25</span>
+<span class="w">    </span><span class="k">write</span><span class="p">(</span><span class="o">*</span><span class="p">,</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="mi">2</span><span class="p">,</span><span class="n">number_of_coefficients</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span><span class="mi">2</span><span class="p">)</span><span class="w">    </span><span class="c">! 6</span>
+<span class="w">    </span><span class="k">write</span><span class="p">(</span><span class="o">*</span><span class="p">,</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="mi">4</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="n">number_of_coefficients</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span><span class="mi">0</span><span class="p">)</span><span class="w">    </span><span class="c">! 8</span>
+<span class="w">    </span><span class="k">write</span><span class="p">(</span><span class="o">*</span><span class="p">,</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="mi">4</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="n">number_of_coefficients</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span><span class="mi">1</span><span class="p">)</span><span class="w">    </span><span class="c">! 9</span>
+<span class="w">    </span><span class="k">write</span><span class="p">(</span><span class="o">*</span><span class="p">,</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="n">number_of_coefficients</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">)</span><span class="w">    </span><span class="c">! -99 (error)</span>
+<span class="w">    </span><span class="k">write</span><span class="p">(</span><span class="o">*</span><span class="p">,</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="s1">&#39;&#39;</span><span class="w"></span>
+
+<span class="w">    </span><span class="k">write</span><span class="p">(</span><span class="o">*</span><span class="p">,</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="s1">&#39;&#39;</span><span class="w"></span>
+<span class="w">    </span><span class="k">write</span><span class="p">(</span><span class="o">*</span><span class="p">,</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="s1">&#39;*** test case for the four methods ***&#39;</span><span class="w"></span>
+<span class="w">    </span><span class="k">write</span><span class="p">(</span><span class="o">*</span><span class="p">,</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="s1">&#39;&#39;</span><span class="w"></span>
+
+<span class="w">    </span><span class="k">write</span><span class="p">(</span><span class="o">*</span><span class="p">,</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="s1">&#39;&#39;</span><span class="w"></span>
+<span class="w">    </span><span class="k">write</span><span class="p">(</span><span class="o">*</span><span class="p">,</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="s1">&#39;reading file: &#39;</span><span class="o">//</span><span class="n">gravfile</span><span class="w"></span>
+<span class="w">    </span><span class="k">write</span><span class="p">(</span><span class="o">*</span><span class="p">,</span><span class="s1">&#39;(A,*(E30.16,1X))&#39;</span><span class="p">)</span><span class="w"> </span><span class="s1">&#39;r =&#39;</span><span class="p">,</span><span class="n">r</span><span class="w"></span>
+
+<span class="w">    </span><span class="k">call </span><span class="n">g_mueller</span><span class="p">%</span><span class="n">initialize</span><span class="p">(</span><span class="n">gravfile</span><span class="p">,</span><span class="n">n</span><span class="p">,</span><span class="n">m</span><span class="p">,</span><span class="n">status_ok</span><span class="p">)</span><span class="w"></span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(.</span><span class="nb">not</span><span class="p">.</span><span class="w"> </span><span class="n">status_ok</span><span class="p">)</span><span class="w"> </span><span class="k">stop</span><span class="w"> </span><span class="s1">&#39;Error&#39;</span><span class="w"></span>
+<span class="w">    </span><span class="k">call </span><span class="n">g_mueller</span><span class="p">%</span><span class="n">get_acc</span><span class="p">(</span><span class="n">r</span><span class="p">,</span><span class="n">n</span><span class="p">,</span><span class="n">m</span><span class="p">,</span><span class="n">a1</span><span class="p">)</span><span class="w"></span>
+
+<span class="w">    </span><span class="k">call </span><span class="n">g_lear</span><span class="p">%</span><span class="n">initialize</span><span class="p">(</span><span class="n">gravfile</span><span class="p">,</span><span class="n">n</span><span class="p">,</span><span class="n">m</span><span class="p">,</span><span class="n">status_ok</span><span class="p">)</span><span class="w"></span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(.</span><span class="nb">not</span><span class="p">.</span><span class="w"> </span><span class="n">status_ok</span><span class="p">)</span><span class="w"> </span><span class="k">stop</span><span class="w"> </span><span class="s1">&#39;Error&#39;</span><span class="w"></span>
+<span class="w">    </span><span class="k">call </span><span class="n">g_lear</span><span class="p">%</span><span class="n">get_acc</span><span class="p">(</span><span class="n">r</span><span class="p">,</span><span class="n">n</span><span class="p">,</span><span class="n">m</span><span class="p">,</span><span class="n">a2</span><span class="p">)</span><span class="w"></span>
+
+<span class="w">    </span><span class="k">call </span><span class="n">g_pines</span><span class="p">%</span><span class="n">initialize</span><span class="p">(</span><span class="n">gravfile</span><span class="p">,</span><span class="n">n</span><span class="p">,</span><span class="n">m</span><span class="p">,</span><span class="n">status_ok</span><span class="p">)</span><span class="w"></span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(.</span><span class="nb">not</span><span class="p">.</span><span class="w"> </span><span class="n">status_ok</span><span class="p">)</span><span class="w"> </span><span class="k">stop</span><span class="w"> </span><span class="s1">&#39;Error&#39;</span><span class="w"></span>
+<span class="w">    </span><span class="k">call </span><span class="n">g_pines</span><span class="p">%</span><span class="n">get_acc</span><span class="p">(</span><span class="n">r</span><span class="p">,</span><span class="n">n</span><span class="p">,</span><span class="n">m</span><span class="p">,</span><span class="n">a3</span><span class="p">)</span><span class="w"></span>
+
+<span class="w">    </span><span class="k">call </span><span class="n">g_kuga_carrara</span><span class="p">%</span><span class="n">initialize</span><span class="p">(</span><span class="n">gravfile</span><span class="p">,</span><span class="n">n</span><span class="p">,</span><span class="n">m</span><span class="p">,</span><span class="n">status_ok</span><span class="p">)</span><span class="w"></span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(.</span><span class="nb">not</span><span class="p">.</span><span class="w"> </span><span class="n">status_ok</span><span class="p">)</span><span class="w"> </span><span class="k">stop</span><span class="w"> </span><span class="s1">&#39;Error&#39;</span><span class="w"></span>
+<span class="w">    </span><span class="k">call </span><span class="n">g_kuga_carrara</span><span class="p">%</span><span class="n">get_acc</span><span class="p">(</span><span class="n">r</span><span class="p">,</span><span class="n">n</span><span class="p">,</span><span class="n">m</span><span class="p">,</span><span class="n">a4</span><span class="p">)</span><span class="w"></span>
+
+<span class="w">    </span><span class="k">call </span><span class="n">g_normalized_pines</span><span class="p">%</span><span class="n">initialize</span><span class="p">(</span><span class="n">gravfile</span><span class="p">,</span><span class="n">n</span><span class="p">,</span><span class="n">m</span><span class="p">,</span><span class="n">status_ok</span><span class="p">)</span><span class="w"></span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(.</span><span class="nb">not</span><span class="p">.</span><span class="w"> </span><span class="n">status_ok</span><span class="p">)</span><span class="w"> </span><span class="k">stop</span><span class="w"> </span><span class="s1">&#39;Error&#39;</span><span class="w"></span>
+<span class="w">    </span><span class="k">call </span><span class="n">g_normalized_pines</span><span class="p">%</span><span class="n">get_acc</span><span class="p">(</span><span class="n">r</span><span class="p">,</span><span class="n">n</span><span class="p">,</span><span class="n">m</span><span class="p">,</span><span class="n">a5</span><span class="p">)</span><span class="w"></span>
+
+<span class="w">    </span><span class="k">write</span><span class="p">(</span><span class="o">*</span><span class="p">,</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="s1">&#39;&#39;</span><span class="w"></span>
+<span class="w">    </span><span class="k">write</span><span class="p">(</span><span class="o">*</span><span class="p">,</span><span class="s1">&#39;(A,*(E30.16,1X))&#39;</span><span class="p">)</span><span class="w"> </span><span class="s1">&#39;mueller      =&#39;</span><span class="p">,</span><span class="n">a1</span><span class="w"></span>
+<span class="w">    </span><span class="k">write</span><span class="p">(</span><span class="o">*</span><span class="p">,</span><span class="s1">&#39;(A,*(E30.16,1X))&#39;</span><span class="p">)</span><span class="w"> </span><span class="s1">&#39;lear         =&#39;</span><span class="p">,</span><span class="n">a2</span><span class="w"></span>
+<span class="w">    </span><span class="k">write</span><span class="p">(</span><span class="o">*</span><span class="p">,</span><span class="s1">&#39;(A,*(E30.16,1X))&#39;</span><span class="p">)</span><span class="w"> </span><span class="s1">&#39;pines        =&#39;</span><span class="p">,</span><span class="n">a3</span><span class="w"></span>
+<span class="w">    </span><span class="k">write</span><span class="p">(</span><span class="o">*</span><span class="p">,</span><span class="s1">&#39;(A,*(E30.16,1X))&#39;</span><span class="p">)</span><span class="w"> </span><span class="s1">&#39;kuga_carrara =&#39;</span><span class="p">,</span><span class="n">a4</span><span class="w"></span>
+<span class="w">    </span><span class="k">write</span><span class="p">(</span><span class="o">*</span><span class="p">,</span><span class="s1">&#39;(A,*(E30.16,1X))&#39;</span><span class="p">)</span><span class="w"> </span><span class="s1">&#39;norm_pines   =&#39;</span><span class="p">,</span><span class="n">a3</span><span class="w"></span>
+<span class="w">    </span><span class="k">write</span><span class="p">(</span><span class="o">*</span><span class="p">,</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="s1">&#39;&#39;</span><span class="w"></span>
+<span class="w">    </span><span class="k">write</span><span class="p">(</span><span class="o">*</span><span class="p">,</span><span class="s1">&#39;(A,*(E30.16,1X))&#39;</span><span class="p">)</span><span class="w"> </span><span class="s1">&#39;mueller-lear difference      =&#39;</span><span class="p">,</span><span class="nb">norm2</span><span class="p">(</span><span class="n">a1</span><span class="o">-</span><span class="n">a2</span><span class="p">)</span><span class="w"></span>
+<span class="w">    </span><span class="k">write</span><span class="p">(</span><span class="o">*</span><span class="p">,</span><span class="s1">&#39;(A,*(E30.16,1X))&#39;</span><span class="p">)</span><span class="w"> </span><span class="s1">&#39;mueller-pines difference     =&#39;</span><span class="p">,</span><span class="nb">norm2</span><span class="p">(</span><span class="n">a1</span><span class="o">-</span><span class="n">a3</span><span class="p">)</span><span class="w"></span>
+<span class="w">    </span><span class="k">write</span><span class="p">(</span><span class="o">*</span><span class="p">,</span><span class="s1">&#39;(A,*(E30.16,1X))&#39;</span><span class="p">)</span><span class="w"> </span><span class="s1">&#39;mueller-normpines difference =&#39;</span><span class="p">,</span><span class="nb">norm2</span><span class="p">(</span><span class="n">a1</span><span class="o">-</span><span class="n">a5</span><span class="p">)</span><span class="w"></span>
+<span class="w">    </span><span class="k">write</span><span class="p">(</span><span class="o">*</span><span class="p">,</span><span class="s1">&#39;(A,*(E30.16,1X))&#39;</span><span class="p">)</span><span class="w"> </span><span class="s1">&#39;lear-pines difference        =&#39;</span><span class="p">,</span><span class="nb">norm2</span><span class="p">(</span><span class="n">a2</span><span class="o">-</span><span class="n">a3</span><span class="p">)</span><span class="w"></span>
+<span class="w">    </span><span class="k">write</span><span class="p">(</span><span class="o">*</span><span class="p">,</span><span class="s1">&#39;(A,*(E30.16,1X))&#39;</span><span class="p">)</span><span class="w"> </span><span class="s1">&#39;lear-kuga_carrara difference =&#39;</span><span class="p">,</span><span class="nb">norm2</span><span class="p">(</span><span class="n">a2</span><span class="o">-</span><span class="n">a4</span><span class="p">)</span><span class="w"></span>
+<span class="w">    </span><span class="k">write</span><span class="p">(</span><span class="o">*</span><span class="p">,</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="s1">&#39;&#39;</span><span class="w"></span>
+
+<span class="w">    </span><span class="k">write</span><span class="p">(</span><span class="o">*</span><span class="p">,</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="s1">&#39;&#39;</span><span class="w"></span>
+<span class="w">    </span><span class="k">write</span><span class="p">(</span><span class="o">*</span><span class="p">,</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="s1">&#39;*** accuracy test ***&#39;</span><span class="w"></span>
+<span class="w">    </span><span class="k">write</span><span class="p">(</span><span class="o">*</span><span class="p">,</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="s1">&#39;&#39;</span><span class="w"></span>
+
+<span class="w">    </span><span class="n">h</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">677</span><span class="mf">8.0_wp</span><span class="w">    </span><span class="c">!radius magnitude</span>
+<span class="w">    </span><span class="n">status_ok</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">.</span><span class="n">true</span><span class="p">.</span><span class="w"></span>
+<span class="w">    </span><span class="k">do </span><span class="n">lat</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">-</span><span class="mi">90</span><span class="p">,</span><span class="w"> </span><span class="mi">90</span><span class="w"></span>
+<span class="w">        </span><span class="k">do </span><span class="n">lon</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">360</span><span class="w"></span>
+
+<span class="w">            </span><span class="n">rvec</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">spherical_to_cartesian</span><span class="p">(</span><span class="n">h</span><span class="p">,</span><span class="n">lon</span><span class="o">*</span><span class="n">deg2rad</span><span class="p">,</span><span class="n">lat</span><span class="o">*</span><span class="n">deg2rad</span><span class="p">)</span><span class="w"></span>
+
+<span class="w">            </span><span class="k">call </span><span class="n">g_mueller</span><span class="p">%</span><span class="n">get_acc</span><span class="p">(</span><span class="n">rvec</span><span class="p">,</span><span class="n">n</span><span class="p">,</span><span class="n">m</span><span class="p">,</span><span class="n">a1</span><span class="p">)</span><span class="w">          </span><span class="c">! mueller</span>
+<span class="w">            </span><span class="k">call </span><span class="n">g_lear</span><span class="p">%</span><span class="n">get_acc</span><span class="p">(</span><span class="n">rvec</span><span class="p">,</span><span class="n">n</span><span class="p">,</span><span class="n">m</span><span class="p">,</span><span class="n">a2</span><span class="p">)</span><span class="w">             </span><span class="c">! lear</span>
+<span class="w">            </span><span class="k">call </span><span class="n">g_pines</span><span class="p">%</span><span class="n">get_acc</span><span class="p">(</span><span class="n">rvec</span><span class="p">,</span><span class="n">n</span><span class="p">,</span><span class="n">m</span><span class="p">,</span><span class="n">a3</span><span class="p">)</span><span class="w">            </span><span class="c">! pines</span>
+<span class="w">            </span><span class="k">call </span><span class="n">g_normalized_pines</span><span class="p">%</span><span class="n">get_acc</span><span class="p">(</span><span class="n">rvec</span><span class="p">,</span><span class="n">n</span><span class="p">,</span><span class="n">m</span><span class="p">,</span><span class="n">a5</span><span class="p">)</span><span class="w"> </span><span class="c">! normalized pines</span>
+<span class="w">            </span><span class="k">call </span><span class="n">g_kuga_carrara</span><span class="p">%</span><span class="n">get_acc</span><span class="p">(</span><span class="n">rvec</span><span class="p">,</span><span class="n">n</span><span class="p">,</span><span class="n">m</span><span class="p">,</span><span class="n">a4</span><span class="p">)</span><span class="w">     </span><span class="c">! kuga/carrara</span>
+
+<span class="w">            </span><span class="n">err1</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">norm2</span><span class="p">(</span><span class="w"> </span><span class="n">a2</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">a1</span><span class="w"> </span><span class="p">)</span><span class="w"></span>
+<span class="w">            </span><span class="n">err2</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">norm2</span><span class="p">(</span><span class="w"> </span><span class="n">a3</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">a2</span><span class="w"> </span><span class="p">)</span><span class="w"></span>
+<span class="w">            </span><span class="n">err3</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">norm2</span><span class="p">(</span><span class="w"> </span><span class="n">a4</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">a1</span><span class="w"> </span><span class="p">)</span><span class="w"></span>
+<span class="w">            </span><span class="n">err4</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">norm2</span><span class="p">(</span><span class="w"> </span><span class="n">a5</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">a1</span><span class="w"> </span><span class="p">)</span><span class="w"></span>
+<span class="w">            </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">err2</span><span class="o">&gt;</span><span class="mf">1.0e-15_wp</span><span class="w"> </span><span class="p">.</span><span class="nb">or</span><span class="p">.</span><span class="w"> </span><span class="n">err1</span><span class="o">&gt;</span><span class="mf">1.0e-15_wp</span><span class="w"> </span><span class="p">.</span><span class="nb">or</span><span class="p">.</span><span class="w"> </span><span class="n">err3</span><span class="o">&gt;</span><span class="mf">1.0e-15_wp</span><span class="w"> </span><span class="p">.</span><span class="nb">or</span><span class="p">.</span><span class="w"> </span><span class="n">err4</span><span class="o">&gt;</span><span class="mf">1.0e-15_wp</span><span class="p">)</span><span class="w"> </span><span class="k">then</span>
+<span class="k">                write</span><span class="p">(</span><span class="o">*</span><span class="p">,</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="n">lat</span><span class="p">,</span><span class="n">lon</span><span class="p">,</span><span class="nb">norm2</span><span class="p">(</span><span class="n">a1</span><span class="p">),</span><span class="nb">norm2</span><span class="p">(</span><span class="n">a2</span><span class="p">),</span><span class="nb">norm2</span><span class="p">(</span><span class="n">a2</span><span class="p">),</span><span class="nb">norm2</span><span class="p">(</span><span class="n">a3</span><span class="p">),</span><span class="n">err1</span><span class="p">,</span><span class="n">err2</span><span class="p">,</span><span class="n">err3</span><span class="p">,</span><span class="n">err4</span><span class="w"></span>
+<span class="w">                </span><span class="n">status_ok</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">.</span><span class="n">false</span><span class="p">.</span><span class="w"></span>
+<span class="w">            </span><span class="k">end if</span>
+<span class="k">            if</span><span class="w"> </span><span class="p">(</span><span class="nb">abs</span><span class="p">(</span><span class="n">lat</span><span class="p">)</span><span class="o">==</span><span class="mi">90</span><span class="p">)</span><span class="w"> </span><span class="k">exit</span><span class="w">    </span><span class="c">!only do poles once</span>
+
+<span class="w">        </span><span class="k">end do</span>
+<span class="k">    end do</span>
+<span class="k">    call </span><span class="n">g_mueller</span><span class="p">%</span><span class="n">destroy</span><span class="p">()</span><span class="w"></span>
+<span class="w">    </span><span class="k">call </span><span class="n">g_lear</span><span class="p">%</span><span class="n">destroy</span><span class="p">()</span><span class="w"></span>
+<span class="w">    </span><span class="k">call </span><span class="n">g_pines</span><span class="p">%</span><span class="n">destroy</span><span class="p">()</span><span class="w"></span>
+<span class="w">    </span><span class="k">call </span><span class="n">g_normalized_pines</span><span class="p">%</span><span class="n">destroy</span><span class="p">()</span><span class="w"></span>
+<span class="w">    </span><span class="k">call </span><span class="n">g_kuga_carrara</span><span class="p">%</span><span class="n">destroy</span><span class="p">()</span><span class="w"></span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">status_ok</span><span class="p">)</span><span class="w"> </span><span class="k">write</span><span class="p">(</span><span class="o">*</span><span class="p">,</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="s1">&#39;All tests passed.&#39;</span><span class="w"></span>
+
+<span class="w">    </span><span class="k">write</span><span class="p">(</span><span class="o">*</span><span class="p">,</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="s1">&#39;&#39;</span><span class="w"></span>
+<span class="w">    </span><span class="k">write</span><span class="p">(</span><span class="o">*</span><span class="p">,</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="s1">&#39;*** lower degree test ***&#39;</span><span class="w"></span>
+<span class="w">    </span><span class="k">write</span><span class="p">(</span><span class="o">*</span><span class="p">,</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="s1">&#39;&#39;</span><span class="w"></span>
+
+<span class="w">    </span><span class="k">call </span><span class="n">check_lower_degree</span><span class="p">(</span><span class="n">g_mueller</span><span class="p">)</span><span class="w"></span>
+<span class="w">    </span><span class="k">call </span><span class="n">check_lower_degree</span><span class="p">(</span><span class="n">g_lear</span><span class="p">)</span><span class="w"></span>
+<span class="w">    </span><span class="k">call </span><span class="n">check_lower_degree</span><span class="p">(</span><span class="n">g_pines</span><span class="p">)</span><span class="w"></span>
+<span class="w">    </span><span class="k">call </span><span class="n">check_lower_degree</span><span class="p">(</span><span class="n">g_normalized_pines</span><span class="p">)</span><span class="w"></span>
+<span class="w">    </span><span class="k">call </span><span class="n">check_lower_degree</span><span class="p">(</span><span class="n">g_kuga_carrara</span><span class="p">)</span><span class="w"></span>
+<span class="w">    </span><span class="k">write</span><span class="p">(</span><span class="o">*</span><span class="p">,</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="s1">&#39;All tests passed.&#39;</span><span class="w"></span>
+
+<span class="w">    </span><span class="k">contains</span>
+
+<span class="k">        subroutine </span><span class="n">check_lower_degree</span><span class="p">(</span><span class="n">model</span><span class="p">)</span><span class="w"></span>
+
+<span class="w">        </span><span class="c">!! a model can be used with a lower degree than it was initialized with.</span>
+<span class="w">        </span><span class="c">!! the result must be the same as a model initialized with the lower degree.</span>
+
+<span class="w">        </span><span class="k">class</span><span class="p">(</span><span class="n">geopotential_model</span><span class="p">),</span><span class="k">intent</span><span class="p">(</span><span class="n">inout</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">model</span><span class="w"></span>
+
+<span class="w">        </span><span class="kt">integer</span><span class="p">,</span><span class="k">parameter</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">nmodel</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">20</span><span class="w"> </span><span class="c">!! degree and order of the full model</span>
+<span class="w">        </span><span class="kt">integer</span><span class="p">,</span><span class="k">dimension</span><span class="p">(</span><span class="mi">5</span><span class="p">),</span><span class="k">parameter</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">degrees</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="mi">2</span><span class="p">,</span><span class="mi">3</span><span class="p">,</span><span class="mi">8</span><span class="p">,</span><span class="mi">19</span><span class="p">,</span><span class="mi">20</span><span class="p">]</span><span class="w"> </span><span class="c">!! degrees to test</span>
+<span class="w">        </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">),</span><span class="k">dimension</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span><span class="mi">2</span><span class="p">),</span><span class="k">parameter</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">rtest</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">reshape</span><span class="p">([&amp;</span><span class="w"></span>
+<span class="w">             </span><span class="mi">400</span><span class="mf">0.0_wp</span><span class="p">,</span><span class="w"> </span><span class="o">-</span><span class="mi">300</span><span class="mf">0.0_wp</span><span class="p">,</span><span class="w">  </span><span class="mi">500</span><span class="mf">0.0_wp</span><span class="p">,</span><span class="w"> </span><span class="p">&amp;</span><span class="w"></span>
+<span class="w">            </span><span class="o">-</span><span class="mi">100</span><span class="mf">0.0_wp</span><span class="p">,</span><span class="w">  </span><span class="mi">650</span><span class="mf">0.0_wp</span><span class="p">,</span><span class="w">  </span><span class="o">-</span><span class="mi">80</span><span class="mf">0.0_wp</span><span class="p">],[</span><span class="mi">3</span><span class="p">,</span><span class="mi">2</span><span class="p">])</span><span class="w"> </span><span class="c">!! test points [km]</span>
+
+<span class="w">        </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">),</span><span class="k">dimension</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span><span class="mi">2</span><span class="p">,</span><span class="n">size</span><span class="p">(</span><span class="n">degrees</span><span class="p">))</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">acc</span><span class="w"> </span><span class="c">!! results from the full model</span>
+<span class="w">        </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">),</span><span class="k">dimension</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">a</span><span class="w"></span>
+<span class="w">        </span><span class="kt">logical</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">ok</span><span class="w"></span>
+<span class="w">        </span><span class="kt">integer</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">id</span><span class="p">,</span><span class="n">ir</span><span class="w"></span>
+
+<span class="w">        </span><span class="k">call </span><span class="n">model</span><span class="p">%</span><span class="n">initialize</span><span class="p">(</span><span class="n">gravfile</span><span class="p">,</span><span class="n">nmodel</span><span class="p">,</span><span class="n">nmodel</span><span class="p">,</span><span class="n">ok</span><span class="p">)</span><span class="w"></span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(.</span><span class="nb">not</span><span class="p">.</span><span class="w"> </span><span class="n">ok</span><span class="p">)</span><span class="w"> </span><span class="k">error stop</span><span class="w"> </span><span class="s1">&#39;geopotential_module_test failed: initialize&#39;</span><span class="w"></span>
+<span class="w">        </span><span class="k">do </span><span class="n">id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="n">size</span><span class="p">(</span><span class="n">degrees</span><span class="p">)</span><span class="w"></span>
+<span class="w">            </span><span class="k">do </span><span class="n">ir</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="n">size</span><span class="p">(</span><span class="n">rtest</span><span class="p">,</span><span class="mi">2</span><span class="p">)</span><span class="w"></span>
+<span class="w">                </span><span class="k">call </span><span class="n">model</span><span class="p">%</span><span class="n">get_acc</span><span class="p">(</span><span class="n">rtest</span><span class="p">(:,</span><span class="n">ir</span><span class="p">),</span><span class="n">degrees</span><span class="p">(</span><span class="n">id</span><span class="p">),</span><span class="n">degrees</span><span class="p">(</span><span class="n">id</span><span class="p">),</span><span class="n">acc</span><span class="p">(:,</span><span class="n">ir</span><span class="p">,</span><span class="n">id</span><span class="p">))</span><span class="w"></span>
+<span class="w">            </span><span class="k">end do</span>
+<span class="k">        end do</span>
+
+<span class="k">        do </span><span class="n">id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="n">size</span><span class="p">(</span><span class="n">degrees</span><span class="p">)</span><span class="w"></span>
+<span class="w">            </span><span class="k">call </span><span class="n">model</span><span class="p">%</span><span class="n">initialize</span><span class="p">(</span><span class="n">gravfile</span><span class="p">,</span><span class="n">degrees</span><span class="p">(</span><span class="n">id</span><span class="p">),</span><span class="n">degrees</span><span class="p">(</span><span class="n">id</span><span class="p">),</span><span class="n">ok</span><span class="p">)</span><span class="w"></span>
+<span class="w">            </span><span class="k">if</span><span class="w"> </span><span class="p">(.</span><span class="nb">not</span><span class="p">.</span><span class="w"> </span><span class="n">ok</span><span class="p">)</span><span class="w"> </span><span class="k">error stop</span><span class="w"> </span><span class="s1">&#39;geopotential_module_test failed: initialize&#39;</span><span class="w"></span>
+<span class="w">            </span><span class="k">do </span><span class="n">ir</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="n">size</span><span class="p">(</span><span class="n">rtest</span><span class="p">,</span><span class="mi">2</span><span class="p">)</span><span class="w"></span>
+<span class="w">                </span><span class="k">call </span><span class="n">model</span><span class="p">%</span><span class="n">get_acc</span><span class="p">(</span><span class="n">rtest</span><span class="p">(:,</span><span class="n">ir</span><span class="p">),</span><span class="n">degrees</span><span class="p">(</span><span class="n">id</span><span class="p">),</span><span class="n">degrees</span><span class="p">(</span><span class="n">id</span><span class="p">),</span><span class="n">a</span><span class="p">)</span><span class="w"></span>
+<span class="w">                </span><span class="k">if</span><span class="w"> </span><span class="p">(.</span><span class="nb">not</span><span class="p">.</span><span class="w"> </span><span class="p">(</span><span class="nb">norm2</span><span class="p">(</span><span class="n">acc</span><span class="p">(:,</span><span class="n">ir</span><span class="p">,</span><span class="n">id</span><span class="p">)</span><span class="o">-</span><span class="n">a</span><span class="p">)</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="mf">1.0e-14_wp</span><span class="o">*</span><span class="nb">norm2</span><span class="p">(</span><span class="n">a</span><span class="p">)))</span><span class="w"> </span><span class="k">then</span>
+<span class="k">                    write</span><span class="p">(</span><span class="o">*</span><span class="p">,</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="s1">&#39;degree:              &#39;</span><span class="p">,</span><span class="w"> </span><span class="n">degrees</span><span class="p">(</span><span class="n">id</span><span class="p">)</span><span class="w"></span>
+<span class="w">                    </span><span class="k">write</span><span class="p">(</span><span class="o">*</span><span class="p">,</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="s1">&#39;full model:          &#39;</span><span class="p">,</span><span class="w"> </span><span class="n">acc</span><span class="p">(:,</span><span class="n">ir</span><span class="p">,</span><span class="n">id</span><span class="p">)</span><span class="w"></span>
+<span class="w">                    </span><span class="k">write</span><span class="p">(</span><span class="o">*</span><span class="p">,</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="s1">&#39;lower degree model:  &#39;</span><span class="p">,</span><span class="w"> </span><span class="n">a</span><span class="w"></span>
+<span class="w">                    </span><span class="k">error stop</span><span class="w"> </span><span class="s1">&#39;geopotential_module_test failed: lower degree&#39;</span><span class="w"></span>
+<span class="w">                </span><span class="k">end if</span>
+<span class="k">            end do</span>
+<span class="k">        end do</span>
+
+<span class="k">        call </span><span class="n">model</span><span class="p">%</span><span class="n">destroy</span><span class="p">()</span><span class="w"></span>
+
+<span class="w">        </span><span class="k">end subroutine </span><span class="n">check_lower_degree</span><span class="w"></span>
+
+<span class="w">    </span><span class="k">end subroutine </span><span class="n">geopotential_module_test</span><span class="w"></span>
+</pre></div>
+
+    </section>
+    <br>
+    
+    </div>
+  </div>
+
+      <hr>
+    </div> <!-- /container -->
+    <footer>
+      <div class="container">
+        <div class="row justify-content-between">
+          <div class="col">
+            <p>
+              fortran-astrodynamics-toolkit
+ was developed by Jacob Williams<br>              &copy; 2026 
+</p>
+          </div>
+          <div class="col">
+            <p class="text-end">
+              Documentation generated by
+              <a href="https://github.com/Fortran-FOSS-Programmers/ford">FORD</a>
+            </p>
+          </div>
+        </div>
+        <br>
+      </div> <!-- /container -->
+    </footer>
+  </body>
+</html>

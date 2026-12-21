@@ -1,0 +1,2546 @@
+<!-- -*- mode: jinja2 -*- -->
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+      <meta name="description" content="A modern Fortran library for Astrodynamics">
+    <meta name="author" content="Jacob Williams" >
+    <link rel="icon" href="../favicon.png">
+
+    <title>jpl_ephemeris_module &ndash; fortran-astrodynamics-toolkit</title>
+
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
+          integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+            integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+    <!-- Font Awesome -->
+    <link href="../css/fontawesome.min.css" rel="stylesheet">
+    <link href="../css/brands.min.css" rel="stylesheet">
+    <link href="../css/regular.min.css" rel="stylesheet">
+    <link href="../css/solid.min.css" rel="stylesheet">
+    <link href="../css/v4-font-face.min.css" rel="stylesheet">
+    <link href="../css/v4-shims.min.css" rel="stylesheet">
+    <!-- MathJax -->
+    <script type="text/x-mathjax-config">
+      MathJax.Hub.Config({
+        TeX: { equationNumbers: { autoNumber: "AMS" } }
+      });
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js?config=TeX-AMS-MML_HTMLorMML" async
+            integrity="sha256-DViIOMYdwlM/axqoGDPeUyf0urLoHMN4QACBKyB58Uw=" crossorigin="anonymous"></script>
+    <!-- Other scripts and stylesheets -->
+    <link href="../css/local.css" rel="stylesheet">
+    <link href="../css/pygments.css" rel="stylesheet">
+    <script src="../js/svg-pan-zoom.min.js"></script>
+  </head>
+
+  <body>
+
+    <!-- Fixed navbar -->
+    <div class="container-fluid mb-sm-4 mb-xl-2">
+      <nav class="navbar navbar-expand-lg navbar-dark bg-dark fixed-top">
+        <div class="container">
+          <a class="navbar-brand" href="../index.html">fortran-astrodynamics-toolkit </a>
+          <button type="button" class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#navbar"
+                  aria-expanded="false" aria-controls="navbar" aria-label="Toggle navigation">
+                  <span class="navbar-toggler-icon">
+          </button>
+
+          <div id="navbar" class="navbar-collapse collapse">
+            <ul class="navbar-nav">
+                  <li class="nav-item">
+                    <a class="nav-link" href="../lists/files.html">Source Files</a>
+                  </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="../lists/modules.html">Modules</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="../lists/procedures.html">Procedures</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="../lists/absint.html">Abstract Interfaces</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="../lists/types.html">Derived Types</a>
+                </li>
+            </ul>
+              <div class="d-flex align-items-end flex-grow-1">
+                <form action="../search.html" role="search" class="ms-auto">
+                  <input type="text" class="form-control" aria-label="Search" placeholder="Search" name="q" id="tipue_search_input" autocomplete="off" required>
+                </form>
+              </div>
+          </div><!--/.nav-collapse -->
+        </div>
+      </nav>
+    </div>
+
+    <div class="container">
+  <div class="row">
+    <h1>jpl_ephemeris_module
+      <small>Module</small>
+      
+    </h1>
+      <div class="container p-2 mb-4 bg-light border rounded-3">
+    <div class="row align-items-center justify-content-between" id="info-bar">
+      <div class="col">
+        <ul class="list-inline" style="margin-bottom:0px;display:inline">
+
+            <li class="list-inline-item" id="statements"><i class="fa fa-list-ol"></i>
+              <a data-bs-toggle="tooltip" data-bs-placement="bottom" data-bs-html="true"
+                 title=" 3.8% of total for modules and submodules.">664 statements</a>
+            </li>
+
+            <li class="list-inline-item" id="source-file">
+              <i class="fa fa-code"></i>
+              <a href="../src/jpl_ephemeris_module.f90"> Source File</a>
+            </li>
+        </ul>
+      </div>
+      <div class="col">
+        <nav aria-label="breadcrumb">
+          <ol class="breadcrumb justify-content-end mb-0">
+                <li class="breadcrumb-item"><a href='../sourcefile/jpl_ephemeris_module.f90.html'>jpl_ephemeris_module.f90</a></li>
+            <li class="breadcrumb-item active" aria-current="page">jpl_ephemeris_module</li>
+          </ol>
+        </nav>
+      </div>
+    </div>
+  </div>
+  <script>
+    // Enable Bootstrap tooltips
+    (function () {
+      const tooltipTriggerList = document.querySelectorAll('[data-bs-toggle="tooltip"]')
+      const tooltipList = [...tooltipTriggerList].map(tooltipTriggerEl => new bootstrap.Tooltip(tooltipTriggerEl))
+    })();
+  </script>
+
+  </div>
+
+  <div class="row">
+    <div class="col-md-3">
+        <div id="sidebar">
+      <h3>Contents</h3>
+  
+      <div class="card mb-4">
+      <a data-bs-toggle="collapse" href="#vars-0"
+         aria-expanded="false" aria-controls="vars-0">
+         <h4 class="card-header bg-primary text-white">Variables</h4>
+      </a>
+      <div id="vars-0" class="collapse">
+        <div class="list-group list-group-flush">
+            <a class="list-group-item" href="../module/jpl_ephemeris_module.html#variable-wp">wp</a>
+            <a class="list-group-item" href="../module/jpl_ephemeris_module.html#variable-nmax">nmax</a>
+            <a class="list-group-item" href="../module/jpl_ephemeris_module.html#variable-oldmax">oldmax</a>
+            <a class="list-group-item" href="../module/jpl_ephemeris_module.html#variable-nrecl">nrecl</a>
+            <a class="list-group-item" href="../module/jpl_ephemeris_module.html#variable-list_of_bodies">list_of_bodies</a>
+        </div>
+      </div>
+    </div>
+
+  
+  
+  
+  
+  
+  
+  
+  
+      <div class="card mb-4">
+      <a data-bs-toggle="collapse" href="#types-0"
+         aria-expanded="false" aria-controls="types-0">
+         <h4 class="card-header bg-primary text-white">Derived Types</h4>
+      </a>
+      <div id="types-0" class="collapse">
+        <div class="list-group list-group-flush">
+            <a class="list-group-item" href="../module/jpl_ephemeris_module.html#type-jpl_ephemeris">jpl_ephemeris</a>
+        </div>
+      </div>
+    </div>
+
+      <div class="card mb-4">
+      <a data-bs-toggle="collapse" href="#funcs-0"
+         aria-expanded="false" aria-controls="funcs-0">
+         <h4 class="card-header bg-primary text-white">Functions</h4>
+      </a>
+      <div id="funcs-0" class="collapse">
+        <div class="list-group list-group-flush">
+            <a class="list-group-item" href="../module/jpl_ephemeris_module.html#proc-spice_id_to_old_id">spice_id_to_old_id</a>
+        </div>
+      </div>
+    </div>
+
+      <div class="card mb-4">
+      <a data-bs-toggle="collapse" href="#subs-0"
+         aria-expanded="false" aria-controls="subs-0">
+         <h4 class="card-header bg-primary text-white">Subroutines</h4>
+      </a>
+      <div id="subs-0" class="collapse">
+        <div class="list-group list-group-flush">
+            <a class="list-group-item" href="../module/jpl_ephemeris_module.html#proc-get_rv_from_jpl_ephemeris">get_rv_from_jpl_ephemeris</a>
+            <a class="list-group-item" href="../module/jpl_ephemeris_module.html#proc-get_rva_from_jpl_ephemeris">get_rva_from_jpl_ephemeris</a>
+            <a class="list-group-item" href="../module/jpl_ephemeris_module.html#proc-get_r_from_jpl_ephemeris">get_r_from_jpl_ephemeris</a>
+            <a class="list-group-item" href="../module/jpl_ephemeris_module.html#proc-get_state">get_state</a>
+            <a class="list-group-item" href="../module/jpl_ephemeris_module.html#proc-interp">interp</a>
+            <a class="list-group-item" href="../module/jpl_ephemeris_module.html#proc-split">split</a>
+            <a class="list-group-item" href="../module/jpl_ephemeris_module.html#proc-initialize_ephemeris">initialize_ephemeris</a>
+            <a class="list-group-item" href="../module/jpl_ephemeris_module.html#proc-close_ephemeris">close_ephemeris</a>
+            <a class="list-group-item" href="../module/jpl_ephemeris_module.html#proc-state">state</a>
+            <a class="list-group-item" href="../module/jpl_ephemeris_module.html#proc-get_constants">get_constants</a>
+            <a class="list-group-item" href="../module/jpl_ephemeris_module.html#proc-ephemeris_test">ephemeris_test</a>
+        </div>
+      </div>
+    </div>
+
+  
+  
+  
+  
+  
+  
+  
+
+
+  </div>
+
+    </div>
+
+    <div class="col-md-9" id='text'>
+      <p>For reading the JPL planetary and lunar ephemerides.
+  This is an extensively modified version of the original FORTRAN 77 code from JPL.</p>
+<h3>Ephemeris files</h3>
+<p>Note that this module uses the JPL binary ephemeris files, which
+  can be obtained using the instructions
+  <a href="ftp://ssd.jpl.nasa.gov/pub/eph/planets/fortran/userguide.txt">here</a>.
+  See also the comments in <a href="../proc/ephemeris_test.html">ephemeris_test</a> for more details.</p>
+<h3>License</h3>
+<p><strong><em>Original JPL License</em></strong></p>
+<p>THIS SOFTWARE AND ANY RELATED MATERIALS WERE CREATED BY THE
+  CALIFORNIA INSTITUTE OF TECHNOLOGY (CALTECH) UNDER A U.S.
+  GOVERNMENT CONTRACT WITH THE NATIONAL AERONAUTICS AND SPACE
+  ADMINISTRATION (NASA). THE SOFTWARE IS TECHNOLOGY AND SOFTWARE
+  PUBLICLY AVAILABLE UNDER U.S. EXPORT LAWS AND IS PROVIDED "AS-IS"
+  TO THE RECIPIENT WITHOUT WARRANTY OF ANY KIND, INCLUDING ANY
+  WARRANTIES OF PERFORMANCE OR MERCHANTABILITY OR FITNESS FOR A
+  PARTICULAR USE OR PURPOSE (AS SET FORTH IN UNITED STATES UCC
+  SECTIONS 2312-2313) OR FOR ANY PURPOSE WHATSOEVER, FOR THE
+  SOFTWARE AND RELATED MATERIALS, HOWEVER USED.</p>
+<p>IN NO EVENT SHALL CALTECH, ITS JET PROPULSION LABORATORY, OR NASA
+  BE LIABLE FOR ANY DAMAGES AND/OR COSTS, INCLUDING, BUT NOT
+  LIMITED TO, INCIDENTAL OR CONSEQUENTIAL DAMAGES OF ANY KIND,
+  INCLUDING ECONOMIC DAMAGE OR INJURY TO PROPERTY AND LOST PROFITS,
+  REGARDLESS OF WHETHER CALTECH, JPL, OR NASA BE ADVISED, HAVE
+  REASON TO KNOW, OR, IN FACT, SHALL KNOW OF THE POSSIBILITY.</p>
+<p>RECIPIENT BEARS ALL RISK RELATING TO QUALITY AND PERFORMANCE OF
+  THE SOFTWARE AND ANY RELATED MATERIALS, AND AGREES TO INDEMNIFY
+  CALTECH AND NASA FOR ALL THIRD-PARTY CLAIMS RESULTING FROM THE
+  ACTIONS OF RECIPIENT IN THE USE OF THE SOFTWARE.</p>
+<p><strong><em>Modifications</em></strong></p>
+<p>Modifications for the Fortran Astrodynamics Toolkit are covered
+  under the <a href="https://github.com/jacobwilliams/Fortran-Astrodynamics-Toolkit/blob/master/LICENSE">following license</a>.</p>
+<h3>History</h3>
+<ul>
+<li><a href="ftp://ssd.jpl.nasa.gov/pub/eph/planets/fortran/">Original code from JPL</a> Version : March 25, 2013</li>
+<li>Extensive modifications by Jacob Williams for the Fortran Astrodynamics Toolkit.</li>
+</ul>
+<div class="alert alert-info">
+<p class="alert-title h4">Note</p>
+<p>Warning: all calculations here are done with 64 bit reals. if using 128-bit reals
+      the state is just copied into a 128-bit variable. Perhaps we should do the interpolations
+      in 128-bit? (the data from the file must be read as 64-bit)</p>
+</div>
+<br>          <div class="card mb-4">
+      <h3 class="card-header card-title bg-light">Uses</h3>
+      <div class="card-body">
+        <ul class="list-group list-group-flush">
+            <li class="list-group-item">
+              <ul class="list-inline">
+                  <li class="list-inline-item"><a href='kind_module.html'>kind_module</a></li>
+                  <li class="list-inline-item"><a href='ephemeris_module.html'>ephemeris_module</a></li>
+                  <li class="list-inline-item"><a href='http://fortranwiki.org/fortran/show/iso_fortran_env'>iso_fortran_env</a></li>
+              </ul>
+            </li>
+            <li class="list-group-item">
+              <div class="depgraph"><?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+ "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<!-- Generated by graphviz version 14.1.2 (20260126.1125)
+ -->
+<!-- Title: module~~jpl_ephemeris_module~~UsesGraph Pages: 1 -->
+<svg id="modulejpl_ephemeris_moduleUsesGraph" width="641pt" height="118pt"
+ viewBox="0.00 0.00 641.00 118.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="module~~jpl_ephemeris_module~~UsesGraph" class="graph" transform="scale(0.749822 0.749822) rotate(0) translate(4 154.03)">
+<title>module~~jpl_ephemeris_module~~UsesGraph</title>
+<polygon fill="white" stroke="none" points="-4,4 -4,-154.03 850.87,-154.03 850.87,4 -4,4"/>
+<!-- module~jpl_ephemeris_module -->
+<g id="module~~jpl_ephemeris_module~~UsesGraph_node1" class="node">
+<title>module~jpl_ephemeris_module</title>
+<polygon fill="none" stroke="black" points="846.87,-103.16 714.6,-103.16 714.6,-78.89 846.87,-78.89 846.87,-103.16"/>
+<text xml:space="preserve" text-anchor="middle" x="780.73" y="-87.43" font-family="Helvetica,sans-Serif" font-size="10.50">jpl_ephemeris_module</text>
+</g>
+<!-- iso_fortran_env -->
+<g id="module~~jpl_ephemeris_module~~UsesGraph_node2" class="node">
+<title>iso_fortran_env</title>
+<g id="a_module~~jpl_ephemeris_module~~UsesGraph_node2"><a xlink:href="http://fortranwiki.org/fortran/show/iso_fortran_env" xlink:title="iso_fortran_env">
+<polygon fill="#337ab7" stroke="#337ab7" points="93.27,-102.16 0,-102.16 0,-77.89 93.27,-77.89 93.27,-102.16"/>
+<text xml:space="preserve" text-anchor="middle" x="46.63" y="-86.43" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">iso_fortran_env</text>
+</a>
+</g>
+</g>
+<!-- module~jpl_ephemeris_module&#45;&gt;iso_fortran_env -->
+<g id="module~~jpl_ephemeris_module~~UsesGraph_edge1" class="edge">
+<title>module~jpl_ephemeris_module&#45;&gt;iso_fortran_env</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M738.91,-103.61C678.99,-120.94 563.42,-150.03 462.82,-150.03 462.82,-150.03 462.82,-150.03 301.17,-150.03 225.27,-150.03 139.93,-124.25 90.15,-106.48"/>
+<polygon fill="#000000" stroke="#000000" points="91.5,-103.25 80.9,-103.12 89.11,-109.83 91.5,-103.25"/>
+</g>
+<!-- module~ephemeris_module -->
+<g id="module~~jpl_ephemeris_module~~UsesGraph_node3" class="node">
+<title>module~ephemeris_module</title>
+<g id="a_module~~jpl_ephemeris_module~~UsesGraph_node3"><a xlink:href="../module/ephemeris_module.html" xlink:title="ephemeris_module">
+<polygon fill="#337ab7" stroke="#337ab7" points="678.6,-103.16 564.33,-103.16 564.33,-78.89 678.6,-78.89 678.6,-103.16"/>
+<text xml:space="preserve" text-anchor="middle" x="621.46" y="-87.43" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">ephemeris_module</text>
+</a>
+</g>
+</g>
+<!-- module~jpl_ephemeris_module&#45;&gt;module~ephemeris_module -->
+<g id="module~~jpl_ephemeris_module~~UsesGraph_edge2" class="edge">
+<title>module~jpl_ephemeris_module&#45;&gt;module~ephemeris_module</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M714.4,-91.03C706.37,-91.03 698.15,-91.03 690.09,-91.03"/>
+<polygon fill="#000000" stroke="#000000" points="690.34,-87.53 680.34,-91.03 690.34,-94.53 690.34,-87.53"/>
+</g>
+<!-- module~kind_module -->
+<g id="module~~jpl_ephemeris_module~~UsesGraph_node4" class="node">
+<title>module~kind_module</title>
+<g id="a_module~~jpl_ephemeris_module~~UsesGraph_node4"><a xlink:href="../module/kind_module.html" xlink:title="kind_module">
+<polygon fill="#337ab7" stroke="#337ab7" points="209.04,-82.16 129.27,-82.16 129.27,-57.89 209.04,-57.89 209.04,-82.16"/>
+<text xml:space="preserve" text-anchor="middle" x="169.16" y="-66.43" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">kind_module</text>
+</a>
+</g>
+</g>
+<!-- module~jpl_ephemeris_module&#45;&gt;module~kind_module -->
+<g id="module~~jpl_ephemeris_module~~UsesGraph_edge3" class="edge">
+<title>module~jpl_ephemeris_module&#45;&gt;module~kind_module</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M731.63,-78.44C653.98,-58.84 495.9,-21.96 359.31,-9.03 308.75,-4.24 292.89,8 245.04,-9.03 222.67,-16.98 202.13,-34.8 188.25,-49.14"/>
+<polygon fill="#000000" stroke="#000000" points="185.76,-46.67 181.53,-56.39 190.9,-51.43 185.76,-46.67"/>
+</g>
+<!-- module~ephemeris_module&#45;&gt;module~kind_module -->
+<g id="module~~jpl_ephemeris_module~~UsesGraph_edge5" class="edge">
+<title>module~ephemeris_module&#45;&gt;module~kind_module</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M563.94,-100.1C500.44,-109.06 394.3,-120.31 303.17,-112.03"/>
+</g>
+<!-- module~celestial_body_module -->
+<g id="module~~jpl_ephemeris_module~~UsesGraph_node5" class="node">
+<title>module~celestial_body_module</title>
+<g id="a_module~~jpl_ephemeris_module~~UsesGraph_node5"><a xlink:href="../module/celestial_body_module.html" xlink:title="celestial_body_module">
+<polygon fill="#337ab7" stroke="#337ab7" points="528.33,-84.16 395.31,-84.16 395.31,-59.89 528.33,-59.89 528.33,-84.16"/>
+<text xml:space="preserve" text-anchor="middle" x="461.82" y="-68.43" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">celestial_body_module</text>
+</a>
+</g>
+</g>
+<!-- module~ephemeris_module&#45;&gt;module~celestial_body_module -->
+<g id="module~~jpl_ephemeris_module~~UsesGraph_edge4" class="edge">
+<title>module~ephemeris_module&#45;&gt;module~celestial_body_module</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M564,-84.22C556.19,-83.28 548.07,-82.3 539.96,-81.32"/>
+<polygon fill="#000000" stroke="#000000" points="540.41,-77.85 530.06,-80.13 539.57,-84.8 540.41,-77.85"/>
+</g>
+<!-- module~kind_module&#45;&gt;iso_fortran_env -->
+<g id="module~~jpl_ephemeris_module~~UsesGraph_edge6" class="edge">
+<title>module~kind_module&#45;&gt;iso_fortran_env</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M129.03,-76.52C121.28,-77.81 112.99,-79.18 104.79,-80.54"/>
+<polygon fill="#000000" stroke="#000000" points="104.49,-77.04 95.19,-82.13 105.63,-83.95 104.49,-77.04"/>
+</g>
+<!-- module~celestial_body_module&#45;&gt;module~kind_module -->
+<g id="module~~jpl_ephemeris_module~~UsesGraph_edge8" class="edge">
+<title>module~celestial_body_module&#45;&gt;module~kind_module</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M423.31,-84.62C384.45,-97.12 326.23,-114.12 303.17,-112.03"/>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M301.17,-112.03C268.5,-109.06 233.16,-97.18 207.43,-86.81"/>
+<polygon fill="#000000" stroke="#000000" points="209,-83.67 198.42,-83.07 206.32,-90.14 209,-83.67"/>
+</g>
+<!-- module~base_class_module -->
+<g id="module~~jpl_ephemeris_module~~UsesGraph_node6" class="node">
+<title>module~base_class_module</title>
+<g id="a_module~~jpl_ephemeris_module~~UsesGraph_node6"><a xlink:href="../module/base_class_module.html" xlink:title="base_class_module">
+<polygon fill="#337ab7" stroke="#337ab7" points="359.31,-84.16 245.04,-84.16 245.04,-59.89 359.31,-59.89 359.31,-84.16"/>
+<text xml:space="preserve" text-anchor="middle" x="302.17" y="-68.43" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">base_class_module</text>
+</a>
+</g>
+</g>
+<!-- module~celestial_body_module&#45;&gt;module~base_class_module -->
+<g id="module~~jpl_ephemeris_module~~UsesGraph_edge7" class="edge">
+<title>module~celestial_body_module&#45;&gt;module~base_class_module</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M394.88,-72.03C386.85,-72.03 378.64,-72.03 370.59,-72.03"/>
+<polygon fill="#000000" stroke="#000000" points="370.86,-68.53 360.86,-72.03 370.86,-75.53 370.86,-68.53"/>
+</g>
+<!-- module~numbers_module -->
+<g id="module~~jpl_ephemeris_module~~UsesGraph_node7" class="node">
+<title>module~numbers_module</title>
+<g id="a_module~~jpl_ephemeris_module~~UsesGraph_node7"><a xlink:href="../module/numbers_module.html" xlink:title="numbers_module">
+<polygon fill="#337ab7" stroke="#337ab7" points="354.43,-42.16 249.91,-42.16 249.91,-17.89 354.43,-17.89 354.43,-42.16"/>
+<text xml:space="preserve" text-anchor="middle" x="302.17" y="-26.43" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">numbers_module</text>
+</a>
+</g>
+</g>
+<!-- module~celestial_body_module&#45;&gt;module~numbers_module -->
+<g id="module~~jpl_ephemeris_module~~UsesGraph_edge9" class="edge">
+<title>module~celestial_body_module&#45;&gt;module~numbers_module</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M413.52,-59.42C397.15,-55.06 378.62,-50.13 361.47,-45.56"/>
+<polygon fill="#000000" stroke="#000000" points="362.47,-42.2 351.9,-43.01 360.66,-48.96 362.47,-42.2"/>
+</g>
+<!-- module~numbers_module&#45;&gt;module~kind_module -->
+<g id="module~~jpl_ephemeris_module~~UsesGraph_edge10" class="edge">
+<title>module~numbers_module&#45;&gt;module~kind_module</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M260.08,-42.57C247.41,-46.44 233.33,-50.74 220.14,-54.77"/>
+<polygon fill="#000000" stroke="#000000" points="219.31,-51.36 210.76,-57.63 221.35,-58.06 219.31,-51.36"/>
+</g>
+</g>
+</svg>
+</div>                <script>
+                  var panmodulejpl_ephemeris_moduleUsesGraph = svgPanZoom('#modulejpl_ephemeris_moduleUsesGraph',
+                    {zoomEnabled: true, controlIconsEnabled: true, fit: true, center: true,}
+                  );
+                </script>          <div>
+            <a type="button" class="graph-help" data-bs-toggle="modal" href="#UsesGraph-help-text">Help</a>
+          </div>
+          <div class="modal fade" id="UsesGraph-help-text" tabindex="-1" role="dialog">
+            <div class="modal-dialog modal-lg" role="document">
+              <div class="modal-content">
+                <div class="modal-header">
+                  <h4 class="modal-title" id="-graph-help-label">Graph Key</h4>
+                  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+<p>Nodes of different colours represent the following: </p>
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+ "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<!-- Generated by graphviz version 14.1.2 (20260126.1125)
+ -->
+<!-- Title: Graph Key Pages: 1 -->
+<svg width="511pt" height="32pt"
+ viewBox="0.00 0.00 511.00 32.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(4 28.27)">
+<title>Graph Key</title>
+<polygon fill="white" stroke="none" points="-4,4 -4,-28.27 506.88,-28.27 506.88,4 -4,4"/>
+<!-- Module -->
+<g id="node1" class="node">
+<title>Module</title>
+<polygon fill="#337ab7" stroke="#337ab7" points="54,-24.27 0,-24.27 0,0 54,0 54,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="27" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Module</text>
+</g>
+<!-- Submodule -->
+<g id="node2" class="node">
+<title>Submodule</title>
+<polygon fill="#5bc0de" stroke="#5bc0de" points="144.13,-24.27 71.87,-24.27 71.87,0 144.13,0 144.13,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="108" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Submodule</text>
+</g>
+<!-- Subroutine -->
+<g id="node3" class="node">
+<title>Subroutine</title>
+<polygon fill="#d9534f" stroke="#d9534f" points="231.63,-24.27 162.37,-24.27 162.37,0 231.63,0 231.63,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="197" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Subroutine</text>
+</g>
+<!-- Function -->
+<g id="node4" class="node">
+<title>Function</title>
+<polygon fill="#d94e8f" stroke="#d94e8f" points="306.26,-24.27 249.74,-24.27 249.74,0 306.26,0 306.26,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="278" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Function</text>
+</g>
+<!-- Program -->
+<g id="node5" class="node">
+<title>Program</title>
+<polygon fill="#f0ad4e" stroke="#f0ad4e" points="381.26,-24.27 324.74,-24.27 324.74,0 381.26,0 381.26,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="353" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Program</text>
+</g>
+<!-- This Page&#39;s Entity -->
+<g id="node6" class="node">
+<title>This Page&#39;s Entity</title>
+<polygon fill="none" stroke="black" points="502.88,-24.27 399.12,-24.27 399.12,0 502.88,0 502.88,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="451" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50">This Page&#39;s Entity</text>
+</g>
+</g>
+</svg>
+
+<p>Solid arrows point from a submodule to the (sub)module which it is
+descended from. Dashed arrows point from a module or program unit to 
+modules which it uses.
+</p>
+ </div>
+            </div>
+          </div>
+        </div>
+            </li>
+        </ul>
+      </div>
+    </div>
+
+          <div class="card">
+      <h3 class="card-header card-title bg-light">Used by</h3>
+      <div class="card-body">
+        <ul class="list-group list-group-flush">
+            <li class="list-group-item">
+              <div class="depgraph"><?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+ "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<!-- Generated by graphviz version 14.1.2 (20260126.1125)
+ -->
+<!-- Title: module~~jpl_ephemeris_module~~UsedByGraph Pages: 1 -->
+<svg id="modulejpl_ephemeris_moduleUsedByGraph" width="345pt" height="74pt"
+ viewBox="0.00 0.00 345.00 74.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="module~~jpl_ephemeris_module~~UsedByGraph" class="graph" transform="scale(1 1) rotate(0) translate(4 70.27)">
+<title>module~~jpl_ephemeris_module~~UsedByGraph</title>
+<polygon fill="white" stroke="none" points="-4,4 -4,-70.27 341.29,-70.27 341.29,4 -4,4"/>
+<!-- module~jpl_ephemeris_module -->
+<g id="module~~jpl_ephemeris_module~~UsedByGraph_node1" class="node">
+<title>module~jpl_ephemeris_module</title>
+<polygon fill="none" stroke="black" points="132.27,-45.27 0,-45.27 0,-21 132.27,-21 132.27,-45.27"/>
+<text xml:space="preserve" text-anchor="middle" x="66.14" y="-29.53" font-family="Helvetica,sans-Serif" font-size="10.50">jpl_ephemeris_module</text>
+</g>
+<!-- module~fortran_astrodynamics_toolkit -->
+<g id="module~~jpl_ephemeris_module~~UsedByGraph_node2" class="node">
+<title>module~fortran_astrodynamics_toolkit</title>
+<g id="a_module~~jpl_ephemeris_module~~UsedByGraph_node2"><a xlink:href="../module/fortran_astrodynamics_toolkit.html" xlink:title="fortran_astrodynamics_toolkit">
+<polygon fill="#337ab7" stroke="#337ab7" points="337.29,-66.27 168.27,-66.27 168.27,-42 337.29,-42 337.29,-66.27"/>
+<text xml:space="preserve" text-anchor="middle" x="252.78" y="-50.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">fortran_astrodynamics_toolkit</text>
+</a>
+</g>
+</g>
+<!-- module~fortran_astrodynamics_toolkit&#45;&gt;module~jpl_ephemeris_module -->
+<g id="module~~jpl_ephemeris_module~~UsedByGraph_edge1" class="edge">
+<title>module~fortran_astrodynamics_toolkit&#45;&gt;module~jpl_ephemeris_module</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M167.83,-44.59C159.9,-43.68 151.87,-42.77 144.01,-41.88"/>
+<polygon fill="#000000" stroke="#000000" points="144.46,-38.41 134.13,-40.75 143.67,-45.36 144.46,-38.41"/>
+</g>
+<!-- proc~transformation_module_test -->
+<g id="module~~jpl_ephemeris_module~~UsedByGraph_node3" class="node">
+<title>proc~transformation_module_test</title>
+<g id="a_module~~jpl_ephemeris_module~~UsedByGraph_node3"><a xlink:href="../proc/transformation_module_test.html" xlink:title="transformation_module_test">
+<polygon fill="#d9534f" stroke="#d9534f" points="333.54,-24.27 172.02,-24.27 172.02,0 333.54,0 333.54,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="252.78" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">transformation_module_test</text>
+</a>
+</g>
+</g>
+<!-- proc~transformation_module_test&#45;&gt;module~jpl_ephemeris_module -->
+<g id="module~~jpl_ephemeris_module~~UsedByGraph_edge2" class="edge">
+<title>proc~transformation_module_test&#45;&gt;module~jpl_ephemeris_module</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M171.6,-21.25C162.43,-22.3 153.1,-23.36 143.97,-24.4"/>
+<polygon fill="#000000" stroke="#000000" points="143.6,-20.92 134.06,-25.52 144.39,-27.87 143.6,-20.92"/>
+</g>
+</g>
+</svg>
+</div>          <div>
+            <a type="button" class="graph-help" data-bs-toggle="modal" href="#UsedByGraph-help-text">Help</a>
+          </div>
+          <div class="modal fade" id="UsedByGraph-help-text" tabindex="-1" role="dialog">
+            <div class="modal-dialog modal-lg" role="document">
+              <div class="modal-content">
+                <div class="modal-header">
+                  <h4 class="modal-title" id="-graph-help-label">Graph Key</h4>
+                  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+<p>Nodes of different colours represent the following: </p>
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+ "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<!-- Generated by graphviz version 14.1.2 (20260126.1125)
+ -->
+<!-- Title: Graph Key Pages: 1 -->
+<svg width="511pt" height="32pt"
+ viewBox="0.00 0.00 511.00 32.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(4 28.27)">
+<title>Graph Key</title>
+<polygon fill="white" stroke="none" points="-4,4 -4,-28.27 506.88,-28.27 506.88,4 -4,4"/>
+<!-- Module -->
+<g id="node1" class="node">
+<title>Module</title>
+<polygon fill="#337ab7" stroke="#337ab7" points="54,-24.27 0,-24.27 0,0 54,0 54,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="27" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Module</text>
+</g>
+<!-- Submodule -->
+<g id="node2" class="node">
+<title>Submodule</title>
+<polygon fill="#5bc0de" stroke="#5bc0de" points="144.13,-24.27 71.87,-24.27 71.87,0 144.13,0 144.13,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="108" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Submodule</text>
+</g>
+<!-- Subroutine -->
+<g id="node3" class="node">
+<title>Subroutine</title>
+<polygon fill="#d9534f" stroke="#d9534f" points="231.63,-24.27 162.37,-24.27 162.37,0 231.63,0 231.63,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="197" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Subroutine</text>
+</g>
+<!-- Function -->
+<g id="node4" class="node">
+<title>Function</title>
+<polygon fill="#d94e8f" stroke="#d94e8f" points="306.26,-24.27 249.74,-24.27 249.74,0 306.26,0 306.26,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="278" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Function</text>
+</g>
+<!-- Program -->
+<g id="node5" class="node">
+<title>Program</title>
+<polygon fill="#f0ad4e" stroke="#f0ad4e" points="381.26,-24.27 324.74,-24.27 324.74,0 381.26,0 381.26,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="353" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Program</text>
+</g>
+<!-- This Page&#39;s Entity -->
+<g id="node6" class="node">
+<title>This Page&#39;s Entity</title>
+<polygon fill="none" stroke="black" points="502.88,-24.27 399.12,-24.27 399.12,0 502.88,0 502.88,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="451" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50">This Page&#39;s Entity</text>
+</g>
+</g>
+</svg>
+
+<p>Solid arrows point from a submodule to the (sub)module which it is
+descended from. Dashed arrows point from a module or program unit to 
+modules which it uses.
+</p>
+ </div>
+            </div>
+          </div>
+        </div>
+            </li>
+        </ul>
+      </div>
+    </div>
+
+      <br>
+
+
+        <section>
+          <h2>Variables</h2>
+            <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Visibility</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+<th></th><th scope="col">Initial</th>        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-wp"></span>
+              integer,
+            </td>
+              <td>private,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>wp</strong></td>
+<td> =</td>
+                <td>real64</td>
+            <td>
+                <p>using double precision reals since that is how the ephemeris is stored.</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-nmax"></span>
+              integer,
+            </td>
+              <td>public,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>nmax</strong></td>
+<td> =</td>
+                <td>1000</td>
+            <td>
+                <p>Current maximum number of ephemeris constants
+used in the integration and listed
+in the <code>header.xxx</code> file for the ephemeris.</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-oldmax"></span>
+              integer,
+            </td>
+              <td>private,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>oldmax</strong></td>
+<td> =</td>
+                <td>400</td>
+            <td>
+                <p>For earlier versions of the code, the maximum
+number of ephemeris constants used in the
+integration and listed in the <code>header.xxx</code>
+file for the ephemeris.</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-nrecl"></span>
+              integer,
+            </td>
+              <td>private,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>nrecl</strong></td>
+<td> =</td>
+                <td>4</td>
+            <td>
+                <p><code>nrecl=1</code> if <code>recl</code> in the open statement is the record length in s.p. words
+<code>nrecl=4</code> if <code>recl</code> in the open statement is the record length in bytes</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-list_of_bodies"></span>
+              character(len=*),
+            </td>
+              <td>private,</td>
+            <td>
+parameter,               dimension(15)
+            </td>
+            <td>::</td>
+            <td><strong>list_of_bodies</strong></td>
+<td> =</td>
+                <td>[&#39;mercury                &#39;, &#39;venus                  &#39;, &#39;earth                  &#39;, &#39;mars                   &#39;, &#39;jupiter                &#39;, &#39;saturn                 &#39;, &#39;uranus                 &#39;, &#39;neptune                &#39;, &#39;pluto                  &#39;, &#39;moon                   &#39;, &#39;sun                    &#39;, &#39;solar-system barycenter&#39;, &#39;earth-moon barycenter  &#39;, &#39;nutations              &#39;, &#39;librations             &#39;]</td>
+            <td>
+                <p>These correspond to the numbering convention for 'ntarg' and 'ncent' in <a href="../proc/get_state.html">get_state</a>:</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+        </section>
+        <br>
+
+
+
+
+        <section>
+          <h2>Derived Types</h2>
+              <div class="card">
+    <div class="card-header codesum">
+      <span class="anchor" id="type-jpl_ephemeris"></span>
+      <h3>
+        type, public, extends(<a href='../type/ephemeris_class.html'>ephemeris_class</a>)&nbsp;::&nbsp;
+        <a href='../type/jpl_ephemeris.html'>jpl_ephemeris</a>
+        
+      </h3>
+    </div>
+    <div class="card-body">
+      <p>Main class for accessing a JPL ephemeris file.</p>
+
+        <h4>Components</h4>
+          <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Visibility</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+<th></th><th scope="col">Initial</th>        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-namfil"></span>
+              character(len=:),
+            </td>
+              <td>public,</td>
+            <td>
+              allocatable
+            </td>
+            <td>::</td>
+            <td><strong>namfil</strong></td>
+                <td></td>
+                <td></td>
+            <td>
+<p>name of the binary ephemeris file</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-ksize"></span>
+              integer,
+            </td>
+              <td>public</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>ksize</strong></td>
+<td> =</td>
+                <td>2036</td>
+            <td>
+<p>ksize must be set by the user according to the ephemeris to be read:
+  for <strong><em>de200</em></strong>, set <code>ksize=1652</code>,
+  for <strong><em>de405</em></strong>, set <code>ksize=2036</code>,
+  for <strong><em>de406</em></strong>, set <code>ksize=1456</code>,
+  for <strong><em>de414</em></strong>, set <code>ksize=2036</code>,
+  for <strong><em>de418</em></strong>, set <code>ksize=2036</code>,
+  for <strong><em>de421</em></strong>, set <code>ksize=2036</code>,
+  for <strong><em>de422</em></strong>, set <code>ksize=2036</code>,
+  for <strong><em>de423</em></strong>, set <code>ksize=2036</code>,
+  for <strong><em>de424</em></strong>, set <code>ksize=2036</code>,
+  for <strong><em>de430</em></strong>, set <code>ksize=2036</code>.</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-ipt"></span>
+              integer,
+            </td>
+              <td>public,</td>
+            <td>
+              dimension(3,13)
+            </td>
+            <td>::</td>
+            <td><strong>ipt</strong></td>
+<td> =</td>
+                <td>0</td>
+            <td>
+<p>ipt(39)</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-cval"></span>
+              real(kind=wp),
+            </td>
+              <td>public,</td>
+            <td>
+              dimension(nmax)
+            </td>
+            <td>::</td>
+            <td><strong>cval</strong></td>
+<td> =</td>
+                <td>0.0_wp</td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-ss"></span>
+              real(kind=wp),
+            </td>
+              <td>public,</td>
+            <td>
+              dimension(3)
+            </td>
+            <td>::</td>
+            <td><strong>ss</strong></td>
+<td> =</td>
+                <td>0.0_wp</td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-au~2"></span>
+              real(kind=wp),
+            </td>
+              <td>public</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>au</strong></td>
+<td> =</td>
+                <td>0.0_wp</td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-emrat"></span>
+              real(kind=wp),
+            </td>
+              <td>public</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>emrat</strong></td>
+<td> =</td>
+                <td>0.0_wp</td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-ncon"></span>
+              integer,
+            </td>
+              <td>public</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>ncon</strong></td>
+<td> =</td>
+                <td>0</td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-numde"></span>
+              integer,
+            </td>
+              <td>public</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>numde</strong></td>
+<td> =</td>
+                <td>0</td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-pvsun"></span>
+              real(kind=wp),
+            </td>
+              <td>public,</td>
+            <td>
+              dimension(6)
+            </td>
+            <td>::</td>
+            <td><strong>pvsun</strong></td>
+<td> =</td>
+                <td>0.0_wp</td>
+            <td>
+<p>dp 6-word array containing the barycentric position and
+velocity of the sun.</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-asun"></span>
+              real(kind=wp),
+            </td>
+              <td>public,</td>
+            <td>
+              dimension(3)
+            </td>
+            <td>::</td>
+            <td><strong>asun</strong></td>
+<td> =</td>
+                <td>0.0_wp</td>
+            <td>
+<p>the barycentric acceleration of the sun
+(only computed when accelerations are requested).</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-km"></span>
+              logical,
+            </td>
+              <td>public</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>km</strong></td>
+<td> =</td>
+                <td>.true.</td>
+            <td>
+<p>logical flag defining physical units of the output states.
+  km = .true.  : km and km/sec
+  km = .false. : au and au/day
+for nutations and librations.  angle unit is always radians.</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-bary"></span>
+              logical,
+            </td>
+              <td>public</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>bary</strong></td>
+<td> =</td>
+                <td>.false.</td>
+            <td>
+<p>logical flag defining output center.
+only the 9 planets are affected.
+  bary = .true.  : center is solar-system barycenter
+  bary = .false. : center is sun</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-ttl"></span>
+              character(len=6),
+            </td>
+              <td>public,</td>
+            <td>
+              dimension(14,3)
+            </td>
+            <td>::</td>
+            <td><strong>ttl</strong></td>
+<td> =</td>
+                <td>&#39;&#39;</td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-cnam"></span>
+              character(len=6),
+            </td>
+              <td>public,</td>
+            <td>
+              dimension(nmax)
+            </td>
+            <td>::</td>
+            <td><strong>cnam</strong></td>
+<td> =</td>
+                <td>&#39;&#39;</td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-initialized"></span>
+              logical,
+            </td>
+              <td>public</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>initialized</strong></td>
+<td> =</td>
+                <td>.false.</td>
+            <td>
+<p>is the ephemeris initialized?</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-nrfile"></span>
+              integer,
+            </td>
+              <td>public</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>nrfile</strong></td>
+<td> =</td>
+                <td>0</td>
+            <td>
+<p>file unit for the ephemeris file</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-nrl"></span>
+              integer,
+            </td>
+              <td>public</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>nrl</strong></td>
+<td> =</td>
+                <td>-1</td>
+            <td>
+<p>this was formerly in state</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-ncoeffs"></span>
+              integer,
+            </td>
+              <td>public</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>ncoeffs</strong></td>
+<td> =</td>
+                <td>0</td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-buf"></span>
+              real(kind=wp),
+            </td>
+              <td>public,</td>
+            <td>
+              dimension(1500)
+            </td>
+            <td>::</td>
+            <td><strong>buf</strong></td>
+<td> =</td>
+                <td>0.0_wp</td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-pc"></span>
+              real(kind=wp),
+            </td>
+              <td>public,</td>
+            <td>
+              dimension(18)
+            </td>
+            <td>::</td>
+            <td><strong>pc</strong></td>
+<td> =</td>
+                <td>0.0_wp</td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-vc"></span>
+              real(kind=wp),
+            </td>
+              <td>public,</td>
+            <td>
+              dimension(18)
+            </td>
+            <td>::</td>
+            <td><strong>vc</strong></td>
+<td> =</td>
+                <td>0.0_wp</td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-ac"></span>
+              real(kind=wp),
+            </td>
+              <td>public,</td>
+            <td>
+              dimension(18)
+            </td>
+            <td>::</td>
+            <td><strong>ac</strong></td>
+<td> =</td>
+                <td>0.0_wp</td>
+            <td>
+<p>second derivatives of the chebyshev polynomials</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-np"></span>
+              integer,
+            </td>
+              <td>public</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>np</strong></td>
+<td> =</td>
+                <td>2</td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-nv"></span>
+              integer,
+            </td>
+              <td>public</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>nv</strong></td>
+<td> =</td>
+                <td>3</td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-na~3"></span>
+              integer,
+            </td>
+              <td>public</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>na</strong></td>
+<td> =</td>
+                <td>3</td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-twot"></span>
+              real(kind=wp),
+            </td>
+              <td>public</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>twot</strong></td>
+<td> =</td>
+                <td>0.0_wp</td>
+            <td>
+
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+
+
+        <h4>Type-Bound Procedures</h4>
+        <table class="table table-striped varlist">
+          <tbody>
+              <tr>
+                <td>  procedure, public ::
+  <strong><a href='../type/ephemeris_class.html#boundprocedure-set_rva_step'>set_rva_step</a></strong></td>
+                  <td><p>set the finite difference step size for <a href="../proc/default_get_rva.html">default_get_rva</a>.</p></td>
+              </tr>
+              <tr>
+                <td>  procedure, public ::
+  <strong><a href='../type/ephemeris_class.html#boundprocedure-get_rva_step'>get_rva_step</a></strong></td>
+                  <td><p>get the finite difference step size for <a href="../proc/default_get_rva.html">default_get_rva</a>.</p></td>
+              </tr>
+              <tr>
+                <td>  procedure, public ::
+  <strong><a href='../type/jpl_ephemeris.html#boundprocedure-get_rv~2'>get_rv</a></strong> => <a href='/home/runner/work/Fortran-Astrodynamics-Toolkit/Fortran-Astrodynamics-Toolkit/doc/proc/get_rv_from_jpl_ephemeris.html'>get_rv_from_jpl_ephemeris</a></td>
+                  <td></td>
+              </tr>
+              <tr>
+                <td>  procedure, public ::
+  <strong><a href='../type/jpl_ephemeris.html#boundprocedure-get_r~2'>get_r</a></strong> => <a href='/home/runner/work/Fortran-Astrodynamics-Toolkit/Fortran-Astrodynamics-Toolkit/doc/proc/get_r_from_jpl_ephemeris.html'>get_r_from_jpl_ephemeris</a></td>
+                  <td></td>
+              </tr>
+              <tr>
+                <td>  procedure, public ::
+  <strong><a href='../type/jpl_ephemeris.html#boundprocedure-get_rva~2'>get_rva</a></strong> => <a href='/home/runner/work/Fortran-Astrodynamics-Toolkit/Fortran-Astrodynamics-Toolkit/doc/proc/get_rva_from_jpl_ephemeris.html'>get_rva_from_jpl_ephemeris</a></td>
+                  <td></td>
+              </tr>
+              <tr>
+                <td>  procedure, public ::
+  <strong><a href='../type/jpl_ephemeris.html#boundprocedure-initialize~2'>initialize</a></strong> => <a href='/home/runner/work/Fortran-Astrodynamics-Toolkit/Fortran-Astrodynamics-Toolkit/doc/proc/initialize_ephemeris.html'>initialize_ephemeris</a></td>
+                  <td></td>
+              </tr>
+              <tr>
+                <td>  procedure, public ::
+  <strong><a href='../type/jpl_ephemeris.html#boundprocedure-get_state'>get_state</a></strong></td>
+                  <td></td>
+              </tr>
+              <tr>
+                <td>  procedure, public ::
+  <strong><a href='../type/jpl_ephemeris.html#boundprocedure-get_constants'>get_constants</a></strong></td>
+                  <td></td>
+              </tr>
+              <tr>
+                <td>  procedure, public ::
+  <strong><a href='../type/jpl_ephemeris.html#boundprocedure-close'>close</a></strong> => <a href='/home/runner/work/Fortran-Astrodynamics-Toolkit/Fortran-Astrodynamics-Toolkit/doc/proc/close_ephemeris.html'>close_ephemeris</a></td>
+                  <td></td>
+              </tr>
+              <tr>
+                <td>  procedure, public ::
+  <strong><a href='../type/jpl_ephemeris.html#boundprocedure-interp'>interp</a></strong></td>
+                  <td></td>
+              </tr>
+              <tr>
+                <td>  procedure, public ::
+  <strong><a href='../type/jpl_ephemeris.html#boundprocedure-state'>state</a></strong></td>
+                  <td></td>
+              </tr>
+          </tbody>
+        </table>
+    </div>
+  </div>
+
+        </section>
+        <br>
+
+        <section>
+          <h2>Functions</h2>
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-spice_id_to_old_id"></span> <h3>private pure function <a href='../proc/spice_id_to_old_id.html'>spice_id_to_old_id</a>(spice_id) result(old_id)  
+</h3></div>
+    <div class="card-body">
+              <dl class="dl-horizontal">
+        <dt>Author</dt><dd>Jacob Williams</dd>
+        <dt>Date</dt><dd>3/20/2016</dd>
+    </dl>
+
+  <p>Convert the NAIF SPICE ID code to the old one used by the JPL ephemeris.
+Returns <code>0</code> if the body was not found.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-spice_id"></span>
+              integer,
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>spice_id</strong></td>
+            <td>
+<p>the ID code used by SPICE</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+    <h4>
+    Return Value
+    <small>integer</small>
+    </h4>
+    <p>the ID code used by this module (old JPL ephemeris code)</p>
+
+    </div>
+  </div>
+
+        </section>
+        <br>
+
+        <section>
+          <h2>Subroutines</h2>
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-get_rv_from_jpl_ephemeris"></span> <h3>private  subroutine <a href='../proc/get_rv_from_jpl_ephemeris.html'>get_rv_from_jpl_ephemeris</a>(me, et, targ, obs, rv, status_ok)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>Interface for the <a href="../module/ephemeris_module.html">ephemeris_module</a>.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-me~19"></span>
+              class(<a href='../type/jpl_ephemeris.html'>jpl_ephemeris</a>),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>me</strong></td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-et~10"></span>
+              real(kind=fat_wp),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>et</strong></td>
+            <td>
+<p>ephemeris time [sec]</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-targ~4"></span>
+              type(<a href='../type/celestial_body.html'>celestial_body</a>),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>targ</strong></td>
+            <td>
+<p>target body</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-obs~4"></span>
+              type(<a href='../type/celestial_body.html'>celestial_body</a>),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>obs</strong></td>
+            <td>
+<p>observer body</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-rv~4"></span>
+              real(kind=fat_wp),
+            </td>
+<td>intent(out),</td>
+              <td></td>            <td>
+              dimension(6)
+            </td>
+            <td>::</td>
+            <td><strong>rv</strong></td>
+            <td>
+<p>state of targ w.r.t. obs [km,km/s] in ICRF frame</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-status_ok~7"></span>
+              logical,
+            </td>
+<td>intent(out)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>status_ok</strong></td>
+            <td>
+<p>true if there were no problems</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-get_rva_from_jpl_ephemeris"></span> <h3>private  subroutine <a href='../proc/get_rva_from_jpl_ephemeris.html'>get_rva_from_jpl_ephemeris</a>(me, et, targ, obs, rva, status_ok)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>Interface for the <a href="../module/ephemeris_module.html">ephemeris_module</a>.</p><a href="../proc/get_rva_from_jpl_ephemeris.html" class="pull-right"><emph>Read more&hellip;</emph></a>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-me~20"></span>
+              class(<a href='../type/jpl_ephemeris.html'>jpl_ephemeris</a>),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>me</strong></td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-et~11"></span>
+              real(kind=fat_wp),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>et</strong></td>
+            <td>
+<p>ephemeris time [sec]</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-targ~5"></span>
+              type(<a href='../type/celestial_body.html'>celestial_body</a>),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>targ</strong></td>
+            <td>
+<p>target body</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-obs~5"></span>
+              type(<a href='../type/celestial_body.html'>celestial_body</a>),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>obs</strong></td>
+            <td>
+<p>observer body</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-rva~2"></span>
+              real(kind=fat_wp),
+            </td>
+<td>intent(out),</td>
+              <td></td>            <td>
+              dimension(9)
+            </td>
+            <td>::</td>
+            <td><strong>rva</strong></td>
+            <td>
+<p>position, velocity, and acceleration of <code>targ</code>
+w.r.t. <code>obs</code> [km, km/s, km/s^2] in ICRF frame</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-status_ok~8"></span>
+              logical,
+            </td>
+<td>intent(out)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>status_ok</strong></td>
+            <td>
+<p>true if there were no problems</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-get_r_from_jpl_ephemeris"></span> <h3>private  subroutine <a href='../proc/get_r_from_jpl_ephemeris.html'>get_r_from_jpl_ephemeris</a>(me, et, targ, obs, r, status_ok)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>Interface for the <a href="../module/ephemeris_module.html">ephemeris_module</a>.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-me~21"></span>
+              class(<a href='../type/jpl_ephemeris.html'>jpl_ephemeris</a>),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>me</strong></td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-et~12"></span>
+              real(kind=fat_wp),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>et</strong></td>
+            <td>
+<p>ephemeris time [sec]</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-targ~6"></span>
+              type(<a href='../type/celestial_body.html'>celestial_body</a>),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>targ</strong></td>
+            <td>
+<p>target body</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-obs~6"></span>
+              type(<a href='../type/celestial_body.html'>celestial_body</a>),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>obs</strong></td>
+            <td>
+<p>observer body</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-r~20"></span>
+              real(kind=fat_wp),
+            </td>
+<td>intent(out),</td>
+              <td></td>            <td>
+              dimension(3)
+            </td>
+            <td>::</td>
+            <td><strong>r</strong></td>
+            <td>
+<p>position of targ w.r.t. obs [km] in ICRF frame</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-status_ok~9"></span>
+              logical,
+            </td>
+<td>intent(out)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>status_ok</strong></td>
+            <td>
+<p>true if there were no problems</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-get_state"></span> <h3>private  subroutine <a href='../proc/get_state.html'>get_state</a>(me, jd, ntarg, ncent, rrd, status_ok, pos_only, acc)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>This subroutine reads the JPL planetary ephemeris
+  and gives the position and velocity of the point <code>ntarg</code>
+  with respect to <code>ncent</code>.</p><a href="../proc/get_state.html" class="pull-right"><emph>Read more&hellip;</emph></a>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-me~22"></span>
+              class(<a href='../type/jpl_ephemeris.html'>jpl_ephemeris</a>),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>me</strong></td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-jd~4"></span>
+              real(kind=wp),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>jd</strong></td>
+            <td>
+<p>d.p. Julian ephemeris date at which interpolation is wanted.</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-ntarg~4"></span>
+              integer,
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>ntarg</strong></td>
+            <td>
+<p>integer number of 'target' point.</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-ncent~4"></span>
+              integer,
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>ncent</strong></td>
+            <td>
+<p>integer number of 'center' point.</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-rrd"></span>
+              real(kind=wp),
+            </td>
+<td>intent(out),</td>
+              <td></td>            <td>
+              dimension(6)
+            </td>
+            <td>::</td>
+            <td><strong>rrd</strong></td>
+            <td>
+<p>output 6-word d.p. array containing position and velocity
+of point <code>ntarg</code> relative to <code>ncent</code>.
+the units are AU and AU/day (or km and km/sec if <code>me%km=.true.</code>).
+For librations the units are radians and radians
+per day. In the case of nutations the first four words of
+<code>rrd</code> will be set to nutations and rates, having units of
+radians and radians/day.
+(if <code>me%km=.true.</code>, the libration and nutation rates
+are in radians/sec).</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-status_ok~10"></span>
+              logical,
+            </td>
+<td>intent(out)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>status_ok</strong></td>
+            <td>
+<p>true if there were no problems</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-pos_only"></span>
+              logical,
+            </td>
+<td>intent(in),</td>
+              <td>optional</td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>pos_only</strong></td>
+            <td>
+<p>if .true. only the position is computed, and the velocity
+components are returned as zero. [default is False].
+(this has no effect for nutations and librations)</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-acc"></span>
+              real(kind=wp),
+            </td>
+<td>intent(out),</td>
+              <td>optional,</td>            <td>
+              dimension(3)
+            </td>
+            <td>::</td>
+            <td><strong>acc</strong></td>
+            <td>
+<p>the acceleration of point <code>ntarg</code> relative to <code>ncent</code>
+(AU/day^2, or km/s^2 if <code>me%km=.true.</code>). It is
+the exact derivative of the interpolated velocity.
+If present, <code>pos_only</code> is ignored. (This isn't
+computed for nutations and librations, and is
+returned as zero).</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-interp"></span> <h3>private  subroutine <a href='../proc/interp.html'>interp</a>(me, buf, t, ncf, ncm, na, ifl, pv)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>this subroutine differentiates and interpolates a
+set of chebyshev coefficients to give position, velocity, and acceleration.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-me~23"></span>
+              class(<a href='../type/jpl_ephemeris.html'>jpl_ephemeris</a>),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>me</strong></td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-buf~2"></span>
+              real(kind=wp),
+            </td>
+<td></td>
+              <td></td>            <td>
+              dimension(ncf,ncm,*)
+            </td>
+            <td>::</td>
+            <td><strong>buf</strong></td>
+            <td>
+<p>1st location of array of d.p. chebyshev coefficients of position</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-t~17"></span>
+              real(kind=wp),
+            </td>
+<td>intent(in),</td>
+              <td></td>            <td>
+              dimension(2)
+            </td>
+            <td>::</td>
+            <td><strong>t</strong></td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-ncf"></span>
+              integer,
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>ncf</strong></td>
+            <td>
+<a href="../proc/interp.html#variable-ncf" class="pull-right"><emph>Read more&hellip;</emph></a>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-ncm"></span>
+              integer,
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>ncm</strong></td>
+            <td>
+<a href="../proc/interp.html#variable-ncm" class="pull-right"><emph>Read more&hellip;</emph></a>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-na~4"></span>
+              integer,
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>na</strong></td>
+            <td>
+<p>(i.e., # of sub-intervals in full interval)</p><a href="../proc/interp.html#variable-na~4" class="pull-right"><emph>Read more&hellip;</emph></a>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-ifl"></span>
+              integer,
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>ifl</strong></td>
+            <td>
+<p>integer flag
+= 1 for positions only
+= 2 for pos and vel
+= 3 for pos, vel, and acc</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-pv~4"></span>
+              real(kind=wp),
+            </td>
+<td></td>
+              <td></td>            <td>
+              dimension(ncm,*)
+            </td>
+            <td>::</td>
+            <td><strong>pv</strong></td>
+            <td>
+<p>interpolated quantities requested.  dimension
+expected is pv(ncm,ifl), dp.</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-split"></span> <h3>private  subroutine <a href='../proc/split.html'>split</a>(tt, fr)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>this subroutine breaks a d.p. number into a d.p. integer
+and a d.p. fractional part.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-tt"></span>
+              real(kind=wp),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>tt</strong></td>
+            <td>
+<p>d.p. input number</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-fr"></span>
+              real(kind=wp),
+            </td>
+<td>intent(out),</td>
+              <td></td>            <td>
+              dimension(2)
+            </td>
+            <td>::</td>
+            <td><strong>fr</strong></td>
+            <td>
+<p>d.p. 2-word output array.
+fr(1) contains integer part
+fr(2) contains fractional part
+for negative input numbers, fr(1) contains the next
+more negative integer; fr(2) contains a positive fraction.</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-initialize_ephemeris"></span> <h3>private  subroutine <a href='../proc/initialize_ephemeris.html'>initialize_ephemeris</a>(me, filename, ksize, km, bary, status_ok)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>Initialize the ephemeris.
+  This routine may be called to load a different ephemeris file.
+  Otherwise, it is called on the first call to get_state, and loads
+  the file specified in the module header.</p><a href="../proc/initialize_ephemeris.html" class="pull-right"><emph>Read more&hellip;</emph></a>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-me~24"></span>
+              class(<a href='../type/jpl_ephemeris.html'>jpl_ephemeris</a>),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>me</strong></td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-filename"></span>
+              character(len=*),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>filename</strong></td>
+            <td>
+<p>ephemeris file name</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-ksize~2"></span>
+              integer,
+            </td>
+<td>intent(in),</td>
+              <td>optional</td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>ksize</strong></td>
+            <td>
+<p>corresponding <code>ksize</code></p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-km~2"></span>
+              logical,
+            </td>
+<td>intent(in),</td>
+              <td>optional</td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>km</strong></td>
+            <td>
+<p>defining physical units of the output states.
+<code>km = .true.</code>  : km and km/sec [default],
+<code>km = .false.</code> : au and au/day.</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-bary~2"></span>
+              logical,
+            </td>
+<td>intent(in),</td>
+              <td>optional</td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>bary</strong></td>
+            <td>
+<p>logical flag defining output center.
+only the 9 planets are affected.
+<code>bary = .true.</code>  : center is solar-system barycenter,
+<code>bary = .false.</code> : center is sun [default].</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-status_ok~11"></span>
+              logical,
+            </td>
+<td>intent(out)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>status_ok</strong></td>
+            <td>
+<p>true if there were not problems.</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-close_ephemeris"></span> <h3>private  subroutine <a href='../proc/close_ephemeris.html'>close_ephemeris</a>(me)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>Close the ephemeris.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-me~25"></span>
+              class(<a href='../type/jpl_ephemeris.html'>jpl_ephemeris</a>),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>me</strong></td>
+            <td>
+
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-state"></span> <h3>private  subroutine <a href='../proc/state.html'>state</a>(me, et2, list, pv, pnut, status_ok, pos_only, sun_acc)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>This subroutine reads and interpolates the JPL planetary ephemeris file.</p><a href="../proc/state.html" class="pull-right"><emph>Read more&hellip;</emph></a>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-me~26"></span>
+              class(<a href='../type/jpl_ephemeris.html'>jpl_ephemeris</a>),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>me</strong></td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-et2~2"></span>
+              real(kind=wp),
+            </td>
+<td>intent(in),</td>
+              <td></td>            <td>
+              dimension(2)
+            </td>
+            <td>::</td>
+            <td><strong>et2</strong></td>
+            <td>
+<p>2-word Julian ephemeris epoch at which interpolation
+is wanted.  any combination of <code>et2(1)+et2(2)</code> which falls
+within the time span on the file is a permissible epoch.</p><a href="../proc/state.html#variable-et2~2" class="pull-right"><emph>Read more&hellip;</emph></a>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-list~2"></span>
+              integer,
+            </td>
+<td>intent(in),</td>
+              <td></td>            <td>
+              dimension(12)
+            </td>
+            <td>::</td>
+            <td><strong>list</strong></td>
+            <td>
+<p>12-word integer array specifying what interpolation
+is wanted for each of the bodies on the file.
+   <strong><em>list(i) = 0</em></strong> : no interpolation for body i,
+   <strong><em>list(i) = 1</em></strong> : position only,
+   <strong><em>list(i) = 2</em></strong> : position and velocity,
+   <strong><em>list(i) = 3</em></strong> : position, velocity, and acceleration
+   (for bodies 1-10 only).</p><a href="../proc/state.html#variable-list~2" class="pull-right"><emph>Read more&hellip;</emph></a>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-pv~5"></span>
+              real(kind=wp),
+            </td>
+<td>intent(inout),</td>
+              <td></td>            <td>
+              dimension(:,:)
+            </td>
+            <td>::</td>
+            <td><strong>pv</strong></td>
+            <td>
+<p>dp 6 x 11 array (or 9 x 11 if any <code>list(i)</code> is 3)
+that will contain requested interpolated
+quantities (other than nutation, stored in <code>pnut</code>).
+the body specified by <code>list(i)</code> will have its
+state in the array starting at <code>pv(1,i)</code>.
+(on any given call, only those words in <code>pv</code> which are
+affected by the first 10 <code>list</code> entries, and by <code>list(12)</code>
+if librations are on the file, are set.
+the rest of the <code>pv</code> array is untouched.)
+the order of components starting in <code>pv(1,i)</code> is:
+<code>x</code>,<code>y</code>,<code>z</code>,<code>dx</code>,<code>dy</code>,<code>dz</code> (and <code>ddx</code>,<code>ddy</code>,<code>ddz</code>).</p><a href="../proc/state.html#variable-pv~5" class="pull-right"><emph>Read more&hellip;</emph></a>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-pnut~2"></span>
+              real(kind=wp),
+            </td>
+<td>intent(out),</td>
+              <td></td>            <td>
+              dimension(4)
+            </td>
+            <td>::</td>
+            <td><strong>pnut</strong></td>
+            <td>
+<p>dp 4-word array that will contain nutations and rates,
+depending on the setting of <code>list(11)</code>.  the order of
+quantities in <code>pnut</code> is:</p><a href="../proc/state.html#variable-pnut~2" class="pull-right"><emph>Read more&hellip;</emph></a>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-status_ok~12"></span>
+              logical,
+            </td>
+<td>intent(out)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>status_ok</strong></td>
+            <td>
+<p>true if there were no problems</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-pos_only~2"></span>
+              logical,
+            </td>
+<td>intent(in),</td>
+              <td>optional</td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>pos_only</strong></td>
+            <td>
+<p>if .true. only the position of the sun is computed, and its velocity
+is set to zero. [default is False]. In this case, the elements
+of <code>list(1:10)</code> must be 0 or 1.</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-sun_acc"></span>
+              logical,
+            </td>
+<td>intent(in),</td>
+              <td>optional</td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>sun_acc</strong></td>
+            <td>
+<p>if .true., the acceleration of the sun is also computed
+(it is also computed if any <code>list(i)</code> is 3) [default is False].</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-get_constants"></span> <h3>private  subroutine <a href='../proc/get_constants.html'>get_constants</a>(me, nam, val, sss, n)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>Obtain the constants from the ephemeris file.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-me~27"></span>
+              class(<a href='../type/jpl_ephemeris.html'>jpl_ephemeris</a>),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>me</strong></td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-nam"></span>
+              character(len=6),
+            </td>
+<td>intent(out),</td>
+              <td></td>            <td>
+              dimension(:)
+            </td>
+            <td>::</td>
+            <td><strong>nam</strong></td>
+            <td>
+<p>array of constant names</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-val~4"></span>
+              real(kind=wp),
+            </td>
+<td>intent(out),</td>
+              <td></td>            <td>
+              dimension(:)
+            </td>
+            <td>::</td>
+            <td><strong>val</strong></td>
+            <td>
+<p>array of values of constants</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-sss"></span>
+              real(kind=wp),
+            </td>
+<td>intent(out),</td>
+              <td></td>            <td>
+              dimension(3)
+            </td>
+            <td>::</td>
+            <td><strong>sss</strong></td>
+            <td>
+<p>jd start, jd stop, step of ephemeris</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-n~29"></span>
+              integer,
+            </td>
+<td>intent(out)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>n</strong></td>
+            <td>
+<p>number of entries in <code>nam</code> and <code>val</code> arrays</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-ephemeris_test"></span> <h3>public  subroutine <a href='../proc/ephemeris_test.html'>ephemeris_test</a>()  
+</h3></div>
+    <div class="card-body">
+          
+  <p>Ephemeris test routine.</p><a href="../proc/ephemeris_test.html" class="pull-right"><emph>Read more&hellip;</emph></a>
+
+  <h4>Arguments</h4>
+    <em>None</em>
+
+    </div>
+  </div>
+
+        </section>
+        <br>
+
+
+
+    </div>
+  </div>
+
+      <hr>
+    </div> <!-- /container -->
+    <footer>
+      <div class="container">
+        <div class="row justify-content-between">
+          <div class="col">
+            <p>
+              fortran-astrodynamics-toolkit
+ was developed by Jacob Williams<br>              &copy; 2026 
+</p>
+          </div>
+          <div class="col">
+            <p class="text-end">
+              Documentation generated by
+              <a href="https://github.com/Fortran-FOSS-Programmers/ford">FORD</a>
+            </p>
+          </div>
+        </div>
+        <br>
+      </div> <!-- /container -->
+    </footer>
+  </body>
+</html>

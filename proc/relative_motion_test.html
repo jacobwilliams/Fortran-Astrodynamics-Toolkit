@@ -1,0 +1,552 @@
+<!-- -*- mode: jinja2 -*- -->
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+      <meta name="description" content="A modern Fortran library for Astrodynamics">
+    <meta name="author" content="Jacob Williams" >
+    <link rel="icon" href="../favicon.png">
+
+    <title>relative_motion_test &ndash; fortran-astrodynamics-toolkit</title>
+
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
+          integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+            integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+    <!-- Font Awesome -->
+    <link href="../css/fontawesome.min.css" rel="stylesheet">
+    <link href="../css/brands.min.css" rel="stylesheet">
+    <link href="../css/regular.min.css" rel="stylesheet">
+    <link href="../css/solid.min.css" rel="stylesheet">
+    <link href="../css/v4-font-face.min.css" rel="stylesheet">
+    <link href="../css/v4-shims.min.css" rel="stylesheet">
+    <!-- MathJax -->
+    <script type="text/x-mathjax-config">
+      MathJax.Hub.Config({
+        TeX: { equationNumbers: { autoNumber: "AMS" } }
+      });
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js?config=TeX-AMS-MML_HTMLorMML" async
+            integrity="sha256-DViIOMYdwlM/axqoGDPeUyf0urLoHMN4QACBKyB58Uw=" crossorigin="anonymous"></script>
+    <!-- Other scripts and stylesheets -->
+    <link href="../css/local.css" rel="stylesheet">
+    <link href="../css/pygments.css" rel="stylesheet">
+    <script src="../js/svg-pan-zoom.min.js"></script>
+  </head>
+
+  <body>
+
+    <!-- Fixed navbar -->
+    <div class="container-fluid mb-sm-4 mb-xl-2">
+      <nav class="navbar navbar-expand-lg navbar-dark bg-dark fixed-top">
+        <div class="container">
+          <a class="navbar-brand" href="../index.html">fortran-astrodynamics-toolkit </a>
+          <button type="button" class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#navbar"
+                  aria-expanded="false" aria-controls="navbar" aria-label="Toggle navigation">
+                  <span class="navbar-toggler-icon">
+          </button>
+
+          <div id="navbar" class="navbar-collapse collapse">
+            <ul class="navbar-nav">
+                  <li class="nav-item">
+                    <a class="nav-link" href="../lists/files.html">Source Files</a>
+                  </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="../lists/modules.html">Modules</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="../lists/procedures.html">Procedures</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="../lists/absint.html">Abstract Interfaces</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="../lists/types.html">Derived Types</a>
+                </li>
+            </ul>
+              <div class="d-flex align-items-end flex-grow-1">
+                <form action="../search.html" role="search" class="ms-auto">
+                  <input type="text" class="form-control" aria-label="Search" placeholder="Search" name="q" id="tipue_search_input" autocomplete="off" required>
+                </form>
+              </div>
+          </div><!--/.nav-collapse -->
+        </div>
+      </nav>
+    </div>
+
+    <div class="container">
+  <div class="row">
+    <h1>relative_motion_test
+      <small>Subroutine</small>
+      
+    </h1>
+      <div class="container p-2 mb-4 bg-light border rounded-3">
+    <div class="row align-items-center justify-content-between" id="info-bar">
+      <div class="col">
+        <ul class="list-inline" style="margin-bottom:0px;display:inline">
+            <li class="list-inline-item" id="meta-author"><i class="fa fa-pencil"></i> Jacob Williams</li>
+            <li class="list-inline-item" id="meta-date"><i class="fa fa-calendar-o"></i> 8/22/2015</li>
+
+            <li class="list-inline-item" id="statements"><i class="fa fa-list-ol"></i>
+              <a data-bs-toggle="tooltip" data-bs-placement="bottom" data-bs-html="true"
+                 title=" 0.2% of total for procedures.">33 statements</a>
+            </li>
+
+            <li class="list-inline-item" id="source-file">
+              <i class="fa fa-code"></i>
+              <a href="../src/relative_motion_module.f90"> Source File</a>
+            </li>
+        </ul>
+      </div>
+      <div class="col">
+        <nav aria-label="breadcrumb">
+          <ol class="breadcrumb justify-content-end mb-0">
+                <li class="breadcrumb-item"><a href='../sourcefile/relative_motion_module.f90.html'>relative_motion_module.f90</a></li>
+                <li class="breadcrumb-item"><a href='../module/relative_motion_module.html'>relative_motion_module</a></li>
+            <li class="breadcrumb-item active" aria-current="page">relative_motion_test</li>
+          </ol>
+        </nav>
+      </div>
+    </div>
+  </div>
+  <script>
+    // Enable Bootstrap tooltips
+    (function () {
+      const tooltipTriggerList = document.querySelectorAll('[data-bs-toggle="tooltip"]')
+      const tooltipList = [...tooltipTriggerList].map(tooltipTriggerEl => new bootstrap.Tooltip(tooltipTriggerEl))
+    })();
+  </script>
+
+  </div>
+  
+  <div class="row">
+    <div class="col-md-3 hidden-xs hidden-sm visible-md visible-lg">
+      <div id="sidebar">
+      <h3>Contents</h3>
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+    <div class="card card-primary">
+      <div class="card-header text-left"><h3 class="card-title">Source Code</h3></div>
+      <div class="list-group">
+        <a class="list-group-item" href="../proc/relative_motion_test.html#src">relative_motion_test</a>
+      </div>
+    </div>
+
+
+  </div>
+
+    </div>
+    
+    <div class="col-md-9" id='text'>
+    <h2>public  subroutine relative_motion_test()  
+</h2>
+    
+
+    <p>Unit tests for the <a href="../module/relative_motion_module.html">relative_motion_module</a>.</p>
+
+
+    <h3>Arguments</h3>
+    <em>None</em>
+    <br>
+    <br>
+    <div class="card">
+      <div class="card-header">
+  <h3 class="card-title">Calls</h3>
+      </div>
+      <div class="card-body">
+  <div class="depgraph"><?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+ "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<!-- Generated by graphviz version 14.1.2 (20260126.1125)
+ -->
+<!-- Title: proc~~relative_motion_test~~CallsGraph Pages: 1 -->
+<svg id="procrelative_motion_testCallsGraph" width="570pt" height="179pt"
+ viewBox="0.00 0.00 570.00 179.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="proc~~relative_motion_test~~CallsGraph" class="graph" transform="scale(1 1) rotate(0) translate(4 175.27)">
+<title>proc~~relative_motion_test~~CallsGraph</title>
+<polygon fill="white" stroke="none" points="-4,4 -4,-175.27 566.08,-175.27 566.08,4 -4,4"/>
+<!-- proc~relative_motion_test -->
+<g id="proc~~relative_motion_test~~CallsGraph_node1" class="node">
+<title>proc~relative_motion_test</title>
+<polygon fill="none" stroke="black" points="118.77,-87.27 0,-87.27 0,-63 118.77,-63 118.77,-87.27"/>
+<text xml:space="preserve" text-anchor="middle" x="59.38" y="-71.54" font-family="Helvetica,sans-Serif" font-size="10.50">relative_motion_test</text>
+</g>
+<!-- interface~from_ijk_to_lvlh -->
+<g id="proc~~relative_motion_test~~CallsGraph_node2" class="node">
+<title>interface~from_ijk_to_lvlh</title>
+<g id="a_proc~~relative_motion_test~~CallsGraph_node2"><a xlink:href="../interface/from_ijk_to_lvlh.html" xlink:title="from_ijk_to_lvlh">
+<polygon fill="#a7506f" stroke="#a7506f" points="248.04,-108.27 154.77,-108.27 154.77,-84 248.04,-84 248.04,-108.27"/>
+<text xml:space="preserve" text-anchor="middle" x="201.4" y="-92.54" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">from_ijk_to_lvlh</text>
+</a>
+</g>
+</g>
+<!-- proc~relative_motion_test&#45;&gt;interface~from_ijk_to_lvlh -->
+<g id="proc~~relative_motion_test~~CallsGraph_edge1" class="edge">
+<title>proc~relative_motion_test&#45;&gt;interface~from_ijk_to_lvlh</title>
+<path fill="none" stroke="#000000" d="M118.95,-83.92C127,-85.13 135.26,-86.36 143.28,-87.57"/>
+<polygon fill="#000000" stroke="#000000" points="142.51,-90.99 152.92,-89.01 143.55,-84.07 142.51,-90.99"/>
+</g>
+<!-- interface~from_ijk_to_rsw -->
+<g id="proc~~relative_motion_test~~CallsGraph_node3" class="node">
+<title>interface~from_ijk_to_rsw</title>
+<g id="a_proc~~relative_motion_test~~CallsGraph_node3"><a xlink:href="../interface/from_ijk_to_rsw.html" xlink:title="from_ijk_to_rsw">
+<polygon fill="#a7506f" stroke="#a7506f" points="247.66,-66.27 155.14,-66.27 155.14,-42 247.66,-42 247.66,-66.27"/>
+<text xml:space="preserve" text-anchor="middle" x="201.4" y="-50.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">from_ijk_to_rsw</text>
+</a>
+</g>
+</g>
+<!-- proc~relative_motion_test&#45;&gt;interface~from_ijk_to_rsw -->
+<g id="proc~~relative_motion_test~~CallsGraph_edge2" class="edge">
+<title>proc~relative_motion_test&#45;&gt;interface~from_ijk_to_rsw</title>
+<path fill="none" stroke="#000000" d="M118.95,-66.35C127.1,-65.13 135.47,-63.87 143.58,-62.66"/>
+<polygon fill="#000000" stroke="#000000" points="143.98,-66.14 153.35,-61.19 142.94,-59.21 143.98,-66.14"/>
+</g>
+<!-- proc~from_ijk_to_lvlh_mat -->
+<g id="proc~~relative_motion_test~~CallsGraph_node4" class="node">
+<title>proc~from_ijk_to_lvlh_mat</title>
+<g id="a_proc~~relative_motion_test~~CallsGraph_node4"><a xlink:href="../proc/from_ijk_to_lvlh_mat.html" xlink:title="from_ijk_to_lvlh_mat">
+<polygon fill="#d9534f" stroke="#d9534f" points="403.56,-150.27 284.04,-150.27 284.04,-126 403.56,-126 403.56,-150.27"/>
+<text xml:space="preserve" text-anchor="middle" x="343.8" y="-134.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">from_ijk_to_lvlh_mat</text>
+</a>
+</g>
+</g>
+<!-- interface~from_ijk_to_lvlh&#45;&gt;proc~from_ijk_to_lvlh_mat -->
+<g id="proc~~relative_motion_test~~CallsGraph_edge3" class="edge">
+<title>interface~from_ijk_to_lvlh&#45;&gt;proc~from_ijk_to_lvlh_mat</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M244.53,-108.74C258.83,-113.01 274.99,-117.85 290.01,-122.34"/>
+<polygon fill="#000000" stroke="#000000" points="288.67,-125.6 299.26,-125.11 290.68,-118.89 288.67,-125.6"/>
+</g>
+<!-- proc~from_ijk_to_lvlh_rv -->
+<g id="proc~~relative_motion_test~~CallsGraph_node5" class="node">
+<title>proc~from_ijk_to_lvlh_rv</title>
+<g id="a_proc~~relative_motion_test~~CallsGraph_node5"><a xlink:href="../proc/from_ijk_to_lvlh_rv.html" xlink:title="from_ijk_to_lvlh_rv">
+<polygon fill="#d9534f" stroke="#d9534f" points="398.31,-66.27 289.29,-66.27 289.29,-42 398.31,-42 398.31,-66.27"/>
+<text xml:space="preserve" text-anchor="middle" x="343.8" y="-50.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">from_ijk_to_lvlh_rv</text>
+</a>
+</g>
+</g>
+<!-- interface~from_ijk_to_lvlh&#45;&gt;proc~from_ijk_to_lvlh_rv -->
+<g id="proc~~relative_motion_test~~CallsGraph_edge4" class="edge">
+<title>interface~from_ijk_to_lvlh&#45;&gt;proc~from_ijk_to_lvlh_rv</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M244.53,-83.53C258.83,-79.26 274.99,-74.42 290.01,-69.93"/>
+<polygon fill="#000000" stroke="#000000" points="290.68,-73.38 299.26,-67.16 288.67,-66.67 290.68,-73.38"/>
+</g>
+<!-- proc~from_ijk_to_rsw_mat -->
+<g id="proc~~relative_motion_test~~CallsGraph_node6" class="node">
+<title>proc~from_ijk_to_rsw_mat</title>
+<g id="a_proc~~relative_motion_test~~CallsGraph_node6"><a xlink:href="../proc/from_ijk_to_rsw_mat.html" xlink:title="from_ijk_to_rsw_mat">
+<polygon fill="#d9534f" stroke="#d9534f" points="403.18,-108.27 284.41,-108.27 284.41,-84 403.18,-84 403.18,-108.27"/>
+<text xml:space="preserve" text-anchor="middle" x="343.8" y="-92.54" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">from_ijk_to_rsw_mat</text>
+</a>
+</g>
+</g>
+<!-- interface~from_ijk_to_rsw&#45;&gt;proc~from_ijk_to_rsw_mat -->
+<g id="proc~~relative_motion_test~~CallsGraph_edge5" class="edge">
+<title>interface~from_ijk_to_rsw&#45;&gt;proc~from_ijk_to_rsw_mat</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M244.53,-66.74C258.83,-71.01 274.99,-75.85 290.01,-80.34"/>
+<polygon fill="#000000" stroke="#000000" points="288.67,-83.6 299.26,-83.11 290.68,-76.89 288.67,-83.6"/>
+</g>
+<!-- proc~from_ijk_to_rsw_rv -->
+<g id="proc~~relative_motion_test~~CallsGraph_node7" class="node">
+<title>proc~from_ijk_to_rsw_rv</title>
+<g id="a_proc~~relative_motion_test~~CallsGraph_node7"><a xlink:href="../proc/from_ijk_to_rsw_rv.html" xlink:title="from_ijk_to_rsw_rv">
+<polygon fill="#d9534f" stroke="#d9534f" points="397.93,-24.27 289.66,-24.27 289.66,0 397.93,0 397.93,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="343.8" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">from_ijk_to_rsw_rv</text>
+</a>
+</g>
+</g>
+<!-- interface~from_ijk_to_rsw&#45;&gt;proc~from_ijk_to_rsw_rv -->
+<g id="proc~~relative_motion_test~~CallsGraph_edge6" class="edge">
+<title>interface~from_ijk_to_rsw&#45;&gt;proc~from_ijk_to_rsw_rv</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M244.53,-41.53C258.83,-37.26 274.99,-32.42 290.01,-27.93"/>
+<polygon fill="#000000" stroke="#000000" points="290.68,-31.38 299.26,-25.16 288.67,-24.67 290.68,-31.38"/>
+</g>
+<!-- proc~cross -->
+<g id="proc~~relative_motion_test~~CallsGraph_node8" class="node">
+<title>proc~cross</title>
+<g id="a_proc~~relative_motion_test~~CallsGraph_node8"><a xlink:href="../proc/cross.html" xlink:title="cross">
+<polygon fill="#d94e8f" stroke="#d94e8f" points="527.82,-171.27 473.82,-171.27 473.82,-147 527.82,-147 527.82,-171.27"/>
+<text xml:space="preserve" text-anchor="middle" x="500.82" y="-155.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">cross</text>
+</a>
+</g>
+</g>
+<!-- proc~from_ijk_to_lvlh_mat&#45;&gt;proc~cross -->
+<g id="proc~~relative_motion_test~~CallsGraph_edge7" class="edge">
+<title>proc~from_ijk_to_lvlh_mat&#45;&gt;proc~cross</title>
+<path fill="none" stroke="#000000" d="M403.85,-146.13C423.55,-148.8 444.94,-151.7 462.51,-154.08"/>
+<polygon fill="#000000" stroke="#000000" points="461.85,-157.52 472.23,-155.4 462.79,-150.59 461.85,-157.52"/>
+</g>
+<!-- proc~uhat_dot -->
+<g id="proc~~relative_motion_test~~CallsGraph_node10" class="node">
+<title>proc~uhat_dot</title>
+<g id="a_proc~~relative_motion_test~~CallsGraph_node10"><a xlink:href="../proc/uhat_dot.html" xlink:title="uhat_dot">
+<polygon fill="#d94e8f" stroke="#d94e8f" points="529.83,-129.27 471.81,-129.27 471.81,-105 529.83,-105 529.83,-129.27"/>
+<text xml:space="preserve" text-anchor="middle" x="500.82" y="-113.54" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">uhat_dot</text>
+</a>
+</g>
+</g>
+<!-- proc~from_ijk_to_lvlh_mat&#45;&gt;proc~uhat_dot -->
+<g id="proc~~relative_motion_test~~CallsGraph_edge8" class="edge">
+<title>proc~from_ijk_to_lvlh_mat&#45;&gt;proc~uhat_dot</title>
+<path fill="none" stroke="#000000" d="M403.85,-130.14C422.76,-127.57 443.22,-124.8 460.38,-122.48"/>
+<polygon fill="#000000" stroke="#000000" points="460.73,-125.96 470.17,-121.15 459.79,-119.03 460.73,-125.96"/>
+</g>
+<!-- proc~unit -->
+<g id="proc~~relative_motion_test~~CallsGraph_node11" class="node">
+<title>proc~unit</title>
+<g id="a_proc~~relative_motion_test~~CallsGraph_node11"><a xlink:href="../proc/unit.html" xlink:title="unit">
+<polygon fill="#d94e8f" stroke="#d94e8f" points="527.82,-87.27 473.82,-87.27 473.82,-63 527.82,-63 527.82,-87.27"/>
+<text xml:space="preserve" text-anchor="middle" x="500.82" y="-71.54" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">unit</text>
+</a>
+</g>
+</g>
+<!-- proc~from_ijk_to_lvlh_mat&#45;&gt;proc~unit -->
+<g id="proc~~relative_motion_test~~CallsGraph_edge9" class="edge">
+<title>proc~from_ijk_to_lvlh_mat&#45;&gt;proc~unit</title>
+<path fill="none" stroke="#000000" d="M383.15,-125.59C390.03,-123.01 397.08,-120.15 403.56,-117.14 420.35,-109.32 422.74,-103.89 439.56,-96.14 446.95,-92.73 455.05,-89.55 462.86,-86.75"/>
+<polygon fill="#000000" stroke="#000000" points="463.84,-90.12 472.15,-83.55 461.56,-83.5 463.84,-90.12"/>
+</g>
+<!-- proc~from_ijk_to_frame_rv -->
+<g id="proc~~relative_motion_test~~CallsGraph_node9" class="node">
+<title>proc~from_ijk_to_frame_rv</title>
+<g id="a_proc~~relative_motion_test~~CallsGraph_node9"><a xlink:href="../proc/from_ijk_to_frame_rv.html" xlink:title="from_ijk_to_frame_rv">
+<polygon fill="#d9534f" stroke="#d9534f" points="562.08,-24.27 439.56,-24.27 439.56,0 562.08,0 562.08,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="500.82" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">from_ijk_to_frame_rv</text>
+</a>
+</g>
+</g>
+<!-- proc~from_ijk_to_lvlh_rv&#45;&gt;proc~from_ijk_to_frame_rv -->
+<g id="proc~~relative_motion_test~~CallsGraph_edge10" class="edge">
+<title>proc~from_ijk_to_lvlh_rv&#45;&gt;proc~from_ijk_to_frame_rv</title>
+<path fill="none" stroke="#000000" d="M391.31,-41.53C407.41,-37.17 425.64,-32.23 442.5,-27.67"/>
+<polygon fill="#000000" stroke="#000000" points="443.14,-31.12 451.88,-25.12 441.31,-24.36 443.14,-31.12"/>
+</g>
+<!-- proc~from_ijk_to_rsw_mat&#45;&gt;proc~cross -->
+<g id="proc~~relative_motion_test~~CallsGraph_edge11" class="edge">
+<title>proc~from_ijk_to_rsw_mat&#45;&gt;proc~cross</title>
+<path fill="none" stroke="#000000" d="M383.15,-108.68C390.03,-111.26 397.08,-114.12 403.56,-117.14 420.35,-124.95 422.74,-130.38 439.56,-138.13 446.95,-141.54 455.05,-144.72 462.86,-147.52"/>
+<polygon fill="#000000" stroke="#000000" points="461.56,-150.77 472.15,-150.72 463.84,-144.15 461.56,-150.77"/>
+</g>
+<!-- proc~from_ijk_to_rsw_mat&#45;&gt;proc~uhat_dot -->
+<g id="proc~~relative_motion_test~~CallsGraph_edge12" class="edge">
+<title>proc~from_ijk_to_rsw_mat&#45;&gt;proc~uhat_dot</title>
+<path fill="none" stroke="#000000" d="M403.41,-104.07C422.35,-106.64 442.91,-109.43 460.15,-111.76"/>
+<polygon fill="#000000" stroke="#000000" points="459.62,-115.22 470,-113.1 460.56,-108.28 459.62,-115.22"/>
+</g>
+<!-- proc~from_ijk_to_rsw_mat&#45;&gt;proc~unit -->
+<g id="proc~~relative_motion_test~~CallsGraph_edge13" class="edge">
+<title>proc~from_ijk_to_rsw_mat&#45;&gt;proc~unit</title>
+<path fill="none" stroke="#000000" d="M403.41,-88.2C423.15,-85.52 444.63,-82.61 462.29,-80.22"/>
+<polygon fill="#000000" stroke="#000000" points="462.63,-83.71 472.07,-78.89 461.69,-76.77 462.63,-83.71"/>
+</g>
+<!-- proc~from_ijk_to_rsw_rv&#45;&gt;proc~from_ijk_to_frame_rv -->
+<g id="proc~~relative_motion_test~~CallsGraph_edge14" class="edge">
+<title>proc~from_ijk_to_rsw_rv&#45;&gt;proc~from_ijk_to_frame_rv</title>
+<path fill="none" stroke="#000000" d="M398.15,-12.13C407.76,-12.13 417.92,-12.13 427.95,-12.13"/>
+<polygon fill="#000000" stroke="#000000" points="427.67,-15.64 437.67,-12.14 427.67,-8.64 427.67,-15.64"/>
+</g>
+</g>
+</svg>
+</div>          <div>
+            <a type="button" class="graph-help" data-bs-toggle="modal" href="#CallsGraph-help-text">Help</a>
+          </div>
+          <div class="modal fade" id="CallsGraph-help-text" tabindex="-1" role="dialog">
+            <div class="modal-dialog modal-lg" role="document">
+              <div class="modal-content">
+                <div class="modal-header">
+                  <h4 class="modal-title" id="-graph-help-label">Graph Key</h4>
+                  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+<p>Nodes of different colours represent the following: </p>
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+ "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<!-- Generated by graphviz version 14.1.2 (20260126.1125)
+ -->
+<!-- Title: Graph Key Pages: 1 -->
+<svg width="641pt" height="28pt"
+ viewBox="0.00 0.00 641.00 28.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(0.873868 0.873868) rotate(0) translate(4 28.27)">
+<title>Graph Key</title>
+<polygon fill="white" stroke="none" points="-4,4 -4,-28.27 729.52,-28.27 729.52,4 -4,4"/>
+<!-- Subroutine -->
+<g id="node1" class="node">
+<title>Subroutine</title>
+<polygon fill="#d9534f" stroke="#d9534f" points="69.27,-24.27 0,-24.27 0,0 69.27,0 69.27,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="34.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Subroutine</text>
+</g>
+<!-- Function -->
+<g id="node2" class="node">
+<title>Function</title>
+<polygon fill="#d94e8f" stroke="#d94e8f" points="143.89,-24.27 87.38,-24.27 87.38,0 143.89,0 143.89,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="115.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Function</text>
+</g>
+<!-- Interface -->
+<g id="node3" class="node">
+<title>Interface</title>
+<polygon fill="#a7506f" stroke="#a7506f" points="221.39,-24.27 161.88,-24.27 161.88,0 221.39,0 221.39,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="191.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Interface</text>
+</g>
+<!-- Type Bound Procedure -->
+<g id="node4" class="node">
+<title>Type Bound Procedure</title>
+<polygon fill="#a7506f" stroke="#a7506f" points="368.27,-24.27 239,-24.27 239,0 368.27,0 368.27,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="303.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Type Bound Procedure</text>
+</g>
+<!-- Unknown Procedure Type -->
+<g id="node5" class="node">
+<title>Unknown Procedure Type</title>
+<polygon fill="#777777" stroke="#777777" points="529.39,-24.27 385.88,-24.27 385.88,0 529.39,0 529.39,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="457.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Unknown Procedure Type</text>
+</g>
+<!-- Program -->
+<g id="node6" class="node">
+<title>Program</title>
+<polygon fill="#f0ad4e" stroke="#f0ad4e" points="603.89,-24.27 547.38,-24.27 547.38,0 603.89,0 603.89,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="575.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Program</text>
+</g>
+<!-- This Page&#39;s Entity -->
+<g id="node7" class="node">
+<title>This Page&#39;s Entity</title>
+<polygon fill="none" stroke="black" points="725.52,-24.27 621.75,-24.27 621.75,0 725.52,0 725.52,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="673.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50">This Page&#39;s Entity</text>
+</g>
+</g>
+</svg>
+
+<p>Solid arrows point from a procedure to one which it calls. Dashed 
+arrows point from an interface to procedures which implement that interface.
+This could include the module procedures in a generic interface or the
+implementation in a submodule of an interface in a parent module.
+</p>
+ </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <br>
+
+
+    
+    
+
+    
+    
+
+
+
+    
+    <section>
+    <h2><span class="anchor" id="src"></span>Source Code</h2>
+    <div class="hl codehilite"><pre><span></span><span class="w">    </span><span class="k">subroutine </span><span class="n">relative_motion_test</span><span class="p">()</span><span class="w"></span>
+
+<span class="w">    </span><span class="k">implicit none</span>
+
+<span class="k">    </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">),</span><span class="k">dimension</span><span class="p">(</span><span class="mi">6</span><span class="p">),</span><span class="k">parameter</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">target_eci_state</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="o">-</span><span class="mi">230167</span><span class="mf">2.24489839_wp</span><span class="p">,</span><span class="w"> </span><span class="p">&amp;</span><span class="w"></span>
+<span class="w">                                                           </span><span class="o">-</span><span class="mi">537107</span><span class="mf">6.10250925_wp</span><span class="p">,</span><span class="w"> </span><span class="p">&amp;</span><span class="w"></span>
+<span class="w">                                                           </span><span class="o">-</span><span class="mi">342114</span><span class="mf">6.71530212_wp</span><span class="p">,</span><span class="w"> </span><span class="p">&amp;</span><span class="w"></span>
+<span class="w">                                                            </span><span class="mi">613</span><span class="mf">3.8624555516_wp</span><span class="p">,</span><span class="w">  </span><span class="p">&amp;</span><span class="w"></span>
+<span class="w">                                                            </span><span class="mi">30</span><span class="mf">6.265184163608_wp</span><span class="p">,</span><span class="w"> </span><span class="p">&amp;</span><span class="w"></span>
+<span class="w">                                                           </span><span class="o">-</span><span class="mi">459</span><span class="mf">7.13439017524_wp</span><span class="w">  </span><span class="p">]</span><span class="w"></span>
+
+<span class="w">    </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">),</span><span class="k">dimension</span><span class="p">(</span><span class="mi">6</span><span class="p">),</span><span class="k">parameter</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">chaser_eci_state</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="o">-</span><span class="mi">225521</span><span class="mf">3.51862763_wp</span><span class="p">,</span><span class="w"> </span><span class="p">&amp;</span><span class="w"></span>
+<span class="w">                                                           </span><span class="o">-</span><span class="mi">536655</span><span class="mf">3.94133467_wp</span><span class="p">,</span><span class="w"> </span><span class="p">&amp;</span><span class="w"></span>
+<span class="w">                                                           </span><span class="o">-</span><span class="mi">345387</span><span class="mf">1.15040494_wp</span><span class="p">,</span><span class="w"> </span><span class="p">&amp;</span><span class="w"></span>
+<span class="w">                                                            </span><span class="mi">615</span><span class="mf">6.89588163809_wp</span><span class="p">,</span><span class="w"> </span><span class="p">&amp;</span><span class="w"></span>
+<span class="w">                                                            </span><span class="mi">35</span><span class="mf">6.79933181917_wp</span><span class="p">,</span><span class="w">  </span><span class="p">&amp;</span><span class="w"></span>
+<span class="w">                                                           </span><span class="o">-</span><span class="mi">456</span><span class="mf">5.88915429063_wp</span><span class="w">  </span><span class="p">]</span><span class="w"></span>
+
+<span class="w">    </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">),</span><span class="k">dimension</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">r_12_I</span><span class="p">,</span><span class="w"> </span><span class="n">r1_I</span><span class="p">,</span><span class="w"> </span><span class="n">r2_I</span><span class="w"></span>
+<span class="w">    </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">),</span><span class="k">dimension</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">v_12_I</span><span class="p">,</span><span class="w"> </span><span class="n">v1_I</span><span class="p">,</span><span class="w"> </span><span class="n">v2_I</span><span class="w"></span>
+<span class="w">    </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">),</span><span class="k">dimension</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">r_12_R</span><span class="p">,</span><span class="w"> </span><span class="n">v_12_R</span><span class="w"></span>
+<span class="w">    </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">),</span><span class="k">dimension</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span><span class="mi">3</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">c</span><span class="p">,</span><span class="n">cdot</span><span class="w"></span>
+
+<span class="w">    </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">),</span><span class="k">parameter</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">mu</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">39860</span><span class="mf">0.4418_wp</span><span class="w">  </span><span class="c">! gravitational parameter [km^3/s^2]</span>
+
+<span class="w">    </span><span class="k">write</span><span class="p">(</span><span class="o">*</span><span class="p">,</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="s1">&#39;&#39;</span><span class="w"></span>
+<span class="w">    </span><span class="k">write</span><span class="p">(</span><span class="o">*</span><span class="p">,</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="s1">&#39;---------------&#39;</span><span class="w"></span>
+<span class="w">    </span><span class="k">write</span><span class="p">(</span><span class="o">*</span><span class="p">,</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="s1">&#39; relative_motion_test&#39;</span><span class="w"></span>
+<span class="w">    </span><span class="k">write</span><span class="p">(</span><span class="o">*</span><span class="p">,</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="s1">&#39;---------------&#39;</span><span class="w"></span>
+<span class="w">    </span><span class="k">write</span><span class="p">(</span><span class="o">*</span><span class="p">,</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="s1">&#39;&#39;</span><span class="w"></span>
+
+<span class="w">    </span><span class="n">r1_I</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">target_eci_state</span><span class="p">(</span><span class="mi">1</span><span class="p">:</span><span class="mi">3</span><span class="p">)</span><span class="w"></span>
+<span class="w">    </span><span class="n">v1_I</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">target_eci_state</span><span class="p">(</span><span class="mi">4</span><span class="p">:</span><span class="mi">6</span><span class="p">)</span><span class="w"></span>
+<span class="w">    </span><span class="n">r2_I</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">chaser_eci_state</span><span class="p">(</span><span class="mi">1</span><span class="p">:</span><span class="mi">3</span><span class="p">)</span><span class="w"></span>
+<span class="w">    </span><span class="n">v2_I</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">chaser_eci_state</span><span class="p">(</span><span class="mi">4</span><span class="p">:</span><span class="mi">6</span><span class="p">)</span><span class="w"></span>
+<span class="w">    </span><span class="n">r_12_I</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">r2_I</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">r1_I</span><span class="w"></span>
+<span class="w">    </span><span class="n">v_12_I</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">v2_I</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">v1_I</span><span class="w"></span>
+
+<span class="w">    </span><span class="k">call </span><span class="n">from_ijk_to_lvlh</span><span class="p">(</span><span class="n">mu</span><span class="p">,</span><span class="n">r1_I</span><span class="p">,</span><span class="n">v1_I</span><span class="p">,</span><span class="n">c</span><span class="o">=</span><span class="n">c</span><span class="p">,</span><span class="n">cdot</span><span class="o">=</span><span class="n">cdot</span><span class="p">)</span><span class="w"></span>
+
+<span class="w">    </span><span class="n">r_12_R</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">matmul</span><span class="p">(</span><span class="w"> </span><span class="n">c</span><span class="p">,</span><span class="w"> </span><span class="n">r_12_I</span><span class="w"> </span><span class="p">)</span><span class="w"></span>
+<span class="w">    </span><span class="n">v_12_R</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">matmul</span><span class="p">(</span><span class="w"> </span><span class="n">cdot</span><span class="p">,</span><span class="w"> </span><span class="n">r_12_I</span><span class="w"> </span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="nb">matmul</span><span class="p">(</span><span class="w"> </span><span class="n">c</span><span class="p">,</span><span class="w"> </span><span class="n">v_12_I</span><span class="w"> </span><span class="p">)</span><span class="w"></span>
+
+<span class="w">    </span><span class="k">write</span><span class="p">(</span><span class="o">*</span><span class="p">,</span><span class="s1">&#39;(A,*(D30.16,1X))&#39;</span><span class="p">)</span><span class="w"> </span><span class="s1">&#39;r_12_LVLH : &#39;</span><span class="p">,</span><span class="w"> </span><span class="n">r_12_R</span><span class="w"></span>
+<span class="w">    </span><span class="k">write</span><span class="p">(</span><span class="o">*</span><span class="p">,</span><span class="s1">&#39;(A,*(D30.16,1X))&#39;</span><span class="p">)</span><span class="w"> </span><span class="s1">&#39;v_12_LVLH : &#39;</span><span class="p">,</span><span class="w"> </span><span class="n">v_12_R</span><span class="w"></span>
+<span class="w">    </span><span class="k">write</span><span class="p">(</span><span class="o">*</span><span class="p">,</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="s1">&#39;&#39;</span><span class="w"></span>
+
+<span class="w">    </span><span class="k">call </span><span class="n">from_ijk_to_rsw</span><span class="p">(</span><span class="n">mu</span><span class="p">,</span><span class="n">r1_I</span><span class="p">,</span><span class="n">v1_I</span><span class="p">,</span><span class="n">c</span><span class="o">=</span><span class="n">c</span><span class="p">,</span><span class="n">cdot</span><span class="o">=</span><span class="n">cdot</span><span class="p">)</span><span class="w"></span>
+
+<span class="w">    </span><span class="n">r_12_R</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">matmul</span><span class="p">(</span><span class="w"> </span><span class="n">c</span><span class="p">,</span><span class="w"> </span><span class="n">r_12_I</span><span class="w"> </span><span class="p">)</span><span class="w"></span>
+<span class="w">    </span><span class="n">v_12_R</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">matmul</span><span class="p">(</span><span class="w"> </span><span class="n">cdot</span><span class="p">,</span><span class="w"> </span><span class="n">r_12_I</span><span class="w"> </span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="nb">matmul</span><span class="p">(</span><span class="w"> </span><span class="n">c</span><span class="p">,</span><span class="w"> </span><span class="n">v_12_I</span><span class="w"> </span><span class="p">)</span><span class="w"></span>
+
+<span class="w">    </span><span class="k">write</span><span class="p">(</span><span class="o">*</span><span class="p">,</span><span class="s1">&#39;(A,*(D30.16,1X))&#39;</span><span class="p">)</span><span class="w"> </span><span class="s1">&#39;r_12_RSW : &#39;</span><span class="p">,</span><span class="w"> </span><span class="n">r_12_R</span><span class="w"></span>
+<span class="w">    </span><span class="k">write</span><span class="p">(</span><span class="o">*</span><span class="p">,</span><span class="s1">&#39;(A,*(D30.16,1X))&#39;</span><span class="p">)</span><span class="w"> </span><span class="s1">&#39;v_12_RSW : &#39;</span><span class="p">,</span><span class="w"> </span><span class="n">v_12_R</span><span class="w"></span>
+<span class="w">    </span><span class="k">write</span><span class="p">(</span><span class="o">*</span><span class="p">,</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="s1">&#39;&#39;</span><span class="w"></span>
+
+<span class="w">    </span><span class="k">end subroutine </span><span class="n">relative_motion_test</span><span class="w"></span>
+</pre></div>
+
+    </section>
+    <br>
+    
+    </div>
+  </div>
+
+      <hr>
+    </div> <!-- /container -->
+    <footer>
+      <div class="container">
+        <div class="row justify-content-between">
+          <div class="col">
+            <p>
+              fortran-astrodynamics-toolkit
+ was developed by Jacob Williams<br>              &copy; 2026 
+</p>
+          </div>
+          <div class="col">
+            <p class="text-end">
+              Documentation generated by
+              <a href="https://github.com/Fortran-FOSS-Programmers/ford">FORD</a>
+            </p>
+          </div>
+        </div>
+        <br>
+      </div> <!-- /container -->
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,4296 @@
+<!-- -*- mode: jinja2 -*- -->
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+      <meta name="description" content="A modern Fortran library for Astrodynamics">
+    <meta name="author" content="Jacob Williams" >
+    <link rel="icon" href="../favicon.png">
+
+    <title>maneuver_module &ndash; fortran-astrodynamics-toolkit</title>
+
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
+          integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+            integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+    <!-- Font Awesome -->
+    <link href="../css/fontawesome.min.css" rel="stylesheet">
+    <link href="../css/brands.min.css" rel="stylesheet">
+    <link href="../css/regular.min.css" rel="stylesheet">
+    <link href="../css/solid.min.css" rel="stylesheet">
+    <link href="../css/v4-font-face.min.css" rel="stylesheet">
+    <link href="../css/v4-shims.min.css" rel="stylesheet">
+    <!-- MathJax -->
+    <script type="text/x-mathjax-config">
+      MathJax.Hub.Config({
+        TeX: { equationNumbers: { autoNumber: "AMS" } }
+      });
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js?config=TeX-AMS-MML_HTMLorMML" async
+            integrity="sha256-DViIOMYdwlM/axqoGDPeUyf0urLoHMN4QACBKyB58Uw=" crossorigin="anonymous"></script>
+    <!-- Other scripts and stylesheets -->
+    <link href="../css/local.css" rel="stylesheet">
+    <link href="../css/pygments.css" rel="stylesheet">
+    <script src="../js/svg-pan-zoom.min.js"></script>
+  </head>
+
+  <body>
+
+    <!-- Fixed navbar -->
+    <div class="container-fluid mb-sm-4 mb-xl-2">
+      <nav class="navbar navbar-expand-lg navbar-dark bg-dark fixed-top">
+        <div class="container">
+          <a class="navbar-brand" href="../index.html">fortran-astrodynamics-toolkit </a>
+          <button type="button" class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#navbar"
+                  aria-expanded="false" aria-controls="navbar" aria-label="Toggle navigation">
+                  <span class="navbar-toggler-icon">
+          </button>
+
+          <div id="navbar" class="navbar-collapse collapse">
+            <ul class="navbar-nav">
+                  <li class="nav-item">
+                    <a class="nav-link" href="../lists/files.html">Source Files</a>
+                  </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="../lists/modules.html">Modules</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="../lists/procedures.html">Procedures</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="../lists/absint.html">Abstract Interfaces</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="../lists/types.html">Derived Types</a>
+                </li>
+            </ul>
+              <div class="d-flex align-items-end flex-grow-1">
+                <form action="../search.html" role="search" class="ms-auto">
+                  <input type="text" class="form-control" aria-label="Search" placeholder="Search" name="q" id="tipue_search_input" autocomplete="off" required>
+                </form>
+              </div>
+          </div><!--/.nav-collapse -->
+        </div>
+      </nav>
+    </div>
+
+    <div class="container">
+  <div class="row">
+    <h1>maneuver_module
+      <small>Module</small>
+      
+    </h1>
+      <div class="container p-2 mb-4 bg-light border rounded-3">
+    <div class="row align-items-center justify-content-between" id="info-bar">
+      <div class="col">
+        <ul class="list-inline" style="margin-bottom:0px;display:inline">
+
+            <li class="list-inline-item" id="statements"><i class="fa fa-list-ol"></i>
+              <a data-bs-toggle="tooltip" data-bs-placement="bottom" data-bs-html="true"
+                 title=" 2.7% of total for modules and submodules.">472 statements</a>
+            </li>
+
+            <li class="list-inline-item" id="source-file">
+              <i class="fa fa-code"></i>
+              <a href="../src/maneuver_module.f90"> Source File</a>
+            </li>
+        </ul>
+      </div>
+      <div class="col">
+        <nav aria-label="breadcrumb">
+          <ol class="breadcrumb justify-content-end mb-0">
+                <li class="breadcrumb-item"><a href='../sourcefile/maneuver_module.f90.html'>maneuver_module.f90</a></li>
+            <li class="breadcrumb-item active" aria-current="page">maneuver_module</li>
+          </ol>
+        </nav>
+      </div>
+    </div>
+  </div>
+  <script>
+    // Enable Bootstrap tooltips
+    (function () {
+      const tooltipTriggerList = document.querySelectorAll('[data-bs-toggle="tooltip"]')
+      const tooltipList = [...tooltipTriggerList].map(tooltipTriggerEl => new bootstrap.Tooltip(tooltipTriggerEl))
+    })();
+  </script>
+
+  </div>
+
+  <div class="row">
+    <div class="col-md-3">
+        <div id="sidebar">
+      <h3>Contents</h3>
+  
+      <div class="card mb-4">
+      <a data-bs-toggle="collapse" href="#vars-0"
+         aria-expanded="false" aria-controls="vars-0">
+         <h4 class="card-header bg-primary text-white">Variables</h4>
+      </a>
+      <div id="vars-0" class="collapse">
+        <div class="list-group list-group-flush">
+            <a class="list-group-item" href="../module/maneuver_module.html#variable-inertial_axes">inertial_axes</a>
+            <a class="list-group-item" href="../module/maneuver_module.html#variable-lvlh_axes">lvlh_axes</a>
+            <a class="list-group-item" href="../module/maneuver_module.html#variable-rsw_axes">rsw_axes</a>
+            <a class="list-group-item" href="../module/maneuver_module.html#variable-vuw_axes">vuw_axes</a>
+        </div>
+      </div>
+    </div>
+
+  
+  
+  
+  
+  
+  
+  
+      <div class="card mb-4">
+      <a data-bs-toggle="collapse" href="#absints-0"
+         aria-expanded="false" aria-controls="absints-0">
+         <h4 class="card-header bg-primary text-white">Abstract Interfaces</h4>
+      </a>
+      <div id="absints-0" class="collapse">
+        <div class="list-group list-group-flush">
+            <a class="list-group-item" href="../module/maneuver_module.html#interface-thrust_func">thrust_func</a>
+            <a class="list-group-item" href="../module/maneuver_module.html#interface-direction_func">direction_func</a>
+        </div>
+      </div>
+    </div>
+
+      <div class="card mb-4">
+      <a data-bs-toggle="collapse" href="#types-0"
+         aria-expanded="false" aria-controls="types-0">
+         <h4 class="card-header bg-primary text-white">Derived Types</h4>
+      </a>
+      <div id="types-0" class="collapse">
+        <div class="list-group list-group-flush">
+            <a class="list-group-item" href="../module/maneuver_module.html#type-engine_class">engine_class</a>
+            <a class="list-group-item" href="../module/maneuver_module.html#type-constant_thrust_engine">constant_thrust_engine</a>
+            <a class="list-group-item" href="../module/maneuver_module.html#type-control_law_class">control_law_class</a>
+            <a class="list-group-item" href="../module/maneuver_module.html#type-quadratic_control_law">quadratic_control_law</a>
+            <a class="list-group-item" href="../module/maneuver_module.html#type-maneuver_frame">maneuver_frame</a>
+            <a class="list-group-item" href="../module/maneuver_module.html#type-maneuver_force">maneuver_force</a>
+        </div>
+      </div>
+    </div>
+
+      <div class="card mb-4">
+      <a data-bs-toggle="collapse" href="#funcs-0"
+         aria-expanded="false" aria-controls="funcs-0">
+         <h4 class="card-header bg-primary text-white">Functions</h4>
+      </a>
+      <div id="funcs-0" class="collapse">
+        <div class="list-group list-group-flush">
+            <a class="list-group-item" href="../module/maneuver_module.html#proc-engine_n_params">engine_n_params</a>
+            <a class="list-group-item" href="../module/maneuver_module.html#proc-control_law_n_params">control_law_n_params</a>
+            <a class="list-group-item" href="../module/maneuver_module.html#proc-constant_thrust_n_params">constant_thrust_n_params</a>
+            <a class="list-group-item" href="../module/maneuver_module.html#proc-quadratic_control_law_n_params">quadratic_control_law_n_params</a>
+            <a class="list-group-item" href="../module/maneuver_module.html#proc-maneuver_frame_name">maneuver_frame_name</a>
+            <a class="list-group-item" href="../module/maneuver_module.html#proc-maneuver_n_params">maneuver_n_params</a>
+        </div>
+      </div>
+    </div>
+
+      <div class="card mb-4">
+      <a data-bs-toggle="collapse" href="#subs-0"
+         aria-expanded="false" aria-controls="subs-0">
+         <h4 class="card-header bg-primary text-white">Subroutines</h4>
+      </a>
+      <div id="subs-0" class="collapse">
+        <div class="list-group list-group-flush">
+            <a class="list-group-item" href="../module/maneuver_module.html#proc-engine_param_partials">engine_param_partials</a>
+            <a class="list-group-item" href="../module/maneuver_module.html#proc-control_law_param_partials">control_law_param_partials</a>
+            <a class="list-group-item" href="../module/maneuver_module.html#proc-initialize_constant_thrust">initialize_constant_thrust</a>
+            <a class="list-group-item" href="../module/maneuver_module.html#proc-constant_thrust">constant_thrust</a>
+            <a class="list-group-item" href="../module/maneuver_module.html#proc-constant_thrust_param_partials">constant_thrust_param_partials</a>
+            <a class="list-group-item" href="../module/maneuver_module.html#proc-initialize_quadratic_control_law">initialize_quadratic_control_law</a>
+            <a class="list-group-item" href="../module/maneuver_module.html#proc-quadratic_control_law_angles">quadratic_control_law_angles</a>
+            <a class="list-group-item" href="../module/maneuver_module.html#proc-quadratic_control_law_direction">quadratic_control_law_direction</a>
+            <a class="list-group-item" href="../module/maneuver_module.html#proc-quadratic_control_law_param_partials">quadratic_control_law_param_partials</a>
+            <a class="list-group-item" href="../module/maneuver_module.html#proc-rotate_from_maneuver_frame">rotate_from_maneuver_frame</a>
+            <a class="list-group-item" href="../module/maneuver_module.html#proc-initialize_maneuver">initialize_maneuver</a>
+            <a class="list-group-item" href="../module/maneuver_module.html#proc-maneuver_acc">maneuver_acc</a>
+            <a class="list-group-item" href="../module/maneuver_module.html#proc-maneuver_mass_rate">maneuver_mass_rate</a>
+            <a class="list-group-item" href="../module/maneuver_module.html#proc-maneuver_param_partials">maneuver_param_partials</a>
+        </div>
+      </div>
+    </div>
+
+  
+  
+  
+  
+  
+  
+  
+
+
+  </div>
+
+    </div>
+
+    <div class="col-md-9" id='text'>
+      <p>Spacecraft engine and finite burn maneuver models, for
+  use with the <a href="../module/force_model_module.html">force_model_module</a>.</p>
+<p>A <a href="../type/maneuver_force.html">maneuver_force</a> is a force that can be added to a <a href="../type/force_model_class.html">force_model_class</a>. It has three parts:</p>
+<ul>
+<li>An engine (<a href="../type/engine_class.html">engine_class</a>), which gives the thrust and the mass flow rate.
+    Currently, there is one model: <a href="../type/constant_thrust_engine.html">constant_thrust_engine</a>.</li>
+<li>A control law (<a href="../type/control_law_class.html">control_law_class</a>), which gives the direction of the thrust as a function
+    of time. Currently, there is one model: <a href="../type/quadratic_control_law.html">quadratic_control_law</a>.</li>
+<li>The frame that the direction is defined in (<a href="../type/maneuver_frame.html">maneuver_frame</a>). This has a body, and
+    the axes. For example, J2000-Earth-LVLH.</li>
+</ul>
+<p>New engine and control law models can be created by extending the two abstract classes.</p>
+<p>The acceleration and mass rate are:</p>
+<p>
+<script type="math/tex; mode=display"> \mathbf{a} = \frac{T}{m} \mathbf{C} \hat{\mathbf{u}}, ~~~ \dot{m} = -\frac{T}{g_0 I_{sp}} </script>
+</p>
+<p>where <script type="math/tex">\hat{\mathbf{u}}</script> is the thrust direction in the maneuver frame, and <script type="math/tex">\mathbf{C}</script> is the rotation
+  matrix from the maneuver frame to the ICRF.</p>
+<h3>Partials</h3>
+<p>All the partials are analytical. They are computed with respect to:</p>
+<ul>
+<li>The position, velocity, and mass of the spacecraft. This
+    includes the change in the orientation of the maneuver frame.</li>
+<li>The parameters of the maneuver: first the ones for the control law, and then the ones for the engine.
+    For a <a href="../type/quadratic_control_law.html">quadratic_control_law</a> and a <a href="../type/constant_thrust_engine.html">constant_thrust_engine</a>, there are nine:
+    <script type="math/tex">[ t_0, \alpha_0, \dot{\alpha}, \ddot{\alpha}, \beta_0, \dot{\beta}, \ddot{\beta}, T, I_{sp} ]</script>
+</li>
+</ul>
+<p>The partials of the propagated state with respect to
+  these can be integrated with the <code>derivs</code> method of <a href="../type/force_model_class.html">force_model_class</a>. The partials with respect to
+  the start and stop times of the burn can also be computed (see <a href="../proc/start_segment.html">start_segment</a>).</p>
+<h3>Notes</h3>
+<ul>
+<li>The thrust is always on when the maneuver is enabled. The control law
+    reference time <code>t0</code> does not start the burn. Since the acceleration is discontinuous at
+    the start and end of a burn, the integration should be stopped there, and
+    the maneuver turned on or off with <code>fm%forces(i)%f%enabled</code>.</li>
+<li>Propellant is only used if the mass is included in the integrated state
+    (see the <code>derivs</code> method of <a href="../type/force_model_class.html">force_model_class</a>).</li>
+</ul>
+<h1>Example</h1>
+<p>A 400 N engine, thrusting along the LVLH x-axis (for a circular orbit, this is the velocity
+  direction), with the declination changing at 0.01 deg/sec:</p>
+<div class="codehilite"><pre><span></span><code><span class="w">    </span><span class="k">type</span><span class="p">(</span><span class="n">constant_thrust_engine</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">engine</span><span class="w"></span>
+<span class="w">    </span><span class="k">type</span><span class="p">(</span><span class="n">quadratic_control_law</span><span class="p">)</span><span class="w">  </span><span class="kd">::</span><span class="w"> </span><span class="n">control</span><span class="w"></span>
+<span class="w">    </span><span class="k">type</span><span class="p">(</span><span class="n">maneuver_force</span><span class="p">)</span><span class="w">         </span><span class="kd">::</span><span class="w"> </span><span class="n">burn</span><span class="w"></span>
+
+<span class="w">    </span><span class="k">call </span><span class="n">engine</span><span class="p">%</span><span class="n">initialize</span><span class="p">(</span><span class="n">thrust</span><span class="o">=</span><span class="mi">40</span><span class="mf">0.0_wp</span><span class="p">,</span><span class="w"> </span><span class="n">isp</span><span class="o">=</span><span class="mi">32</span><span class="mf">0.0_wp</span><span class="p">)</span><span class="w"></span>
+<span class="w">    </span><span class="k">call </span><span class="n">control</span><span class="p">%</span><span class="n">initialize</span><span class="p">(</span><span class="n">t0</span><span class="o">=</span><span class="n">et</span><span class="p">,</span><span class="w"> </span><span class="n">betadot</span><span class="o">=</span><span class="mf">0.01_wp</span><span class="o">*</span><span class="n">deg2rad</span><span class="p">)</span><span class="w"></span>
+<span class="w">    </span><span class="k">call </span><span class="n">burn</span><span class="p">%</span><span class="n">initialize</span><span class="p">(</span><span class="n">engine</span><span class="p">,</span><span class="w"> </span><span class="n">control</span><span class="p">,</span><span class="w"> </span><span class="n">maneuver_frame</span><span class="p">(</span><span class="n">body_earth</span><span class="p">,</span><span class="w"> </span><span class="n">lvlh_axes</span><span class="p">))</span><span class="w"></span>
+
+<span class="w">    </span><span class="k">call </span><span class="n">fm</span><span class="p">%</span><span class="n">initialize</span><span class="p">(</span><span class="n">body_earth</span><span class="p">,</span><span class="w"> </span><span class="n">eph</span><span class="o">=</span><span class="n">eph</span><span class="p">)</span><span class="w"></span>
+<span class="w">    </span><span class="k">call </span><span class="n">fm</span><span class="p">%</span><span class="n">add</span><span class="p">(</span><span class="n">gravity</span><span class="p">)</span><span class="w"></span>
+<span class="w">    </span><span class="k">call </span><span class="n">fm</span><span class="p">%</span><span class="n">add</span><span class="p">(</span><span class="n">burn</span><span class="p">)</span><span class="w"></span>
+
+<span class="w">    </span><span class="n">x</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="n">rv</span><span class="p">,</span><span class="w"> </span><span class="n">mass</span><span class="p">]</span><span class="w"></span>
+<span class="w">    </span><span class="k">call </span><span class="n">fm</span><span class="p">%</span><span class="n">derivs</span><span class="p">(</span><span class="n">et</span><span class="p">,</span><span class="w"> </span><span class="n">x</span><span class="p">,</span><span class="w"> </span><span class="n">xdot</span><span class="p">,</span><span class="w"> </span><span class="n">status_ok</span><span class="p">)</span><span class="w"></span>
+</code></pre></div>
+<br>          <div class="card mb-4">
+      <h3 class="card-header card-title bg-light">Uses</h3>
+      <div class="card-body">
+        <ul class="list-group list-group-flush">
+            <li class="list-group-item">
+              <ul class="list-inline">
+                  <li class="list-inline-item"><a href='numbers_module.html'>numbers_module</a></li>
+                  <li class="list-inline-item"><a href='vector_module.html'>vector_module</a></li>
+                  <li class="list-inline-item"><a href='relative_motion_module.html'>relative_motion_module</a></li>
+                  <li class="list-inline-item"><a href='kind_module.html'>kind_module</a></li>
+                  <li class="list-inline-item"><a href='celestial_body_module.html'>celestial_body_module</a></li>
+                  <li class="list-inline-item"><a href='ephemeris_module.html'>ephemeris_module</a></li>
+                  <li class="list-inline-item"><a href='force_model_module.html'>force_model_module</a></li>
+                  <li class="list-inline-item"><a href='conversion_module.html'>conversion_module</a></li>
+              </ul>
+            </li>
+            <li class="list-group-item">
+              <div class="depgraph"><?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+ "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<!-- Generated by graphviz version 14.1.2 (20260126.1125)
+ -->
+<!-- Title: module~~maneuver_module~~UsesGraph Pages: 1 -->
+<svg id="modulemaneuver_moduleUsesGraph" width="641pt" height="391pt"
+ viewBox="0.00 0.00 641.00 391.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="module~~maneuver_module~~UsesGraph" class="graph" transform="scale(0.482071 0.482071) rotate(0) translate(4 807.47)">
+<title>module~~maneuver_module~~UsesGraph</title>
+<polygon fill="white" stroke="none" points="-4,4 -4,-807.47 1325.68,-807.47 1325.68,4 -4,4"/>
+<!-- module~maneuver_module -->
+<g id="module~~maneuver_module~~UsesGraph_node1" class="node">
+<title>module~maneuver_module</title>
+<polygon fill="none" stroke="black" points="1321.68,-335.2 1209.66,-335.2 1209.66,-310.93 1321.68,-310.93 1321.68,-335.2"/>
+<text xml:space="preserve" text-anchor="middle" x="1265.67" y="-319.47" font-family="Helvetica,sans-Serif" font-size="10.50">maneuver_module</text>
+</g>
+<!-- module~celestial_body_module -->
+<g id="module~~maneuver_module~~UsesGraph_node2" class="node">
+<title>module~celestial_body_module</title>
+<g id="a_module~~maneuver_module~~UsesGraph_node2"><a xlink:href="../module/celestial_body_module.html" xlink:title="celestial_body_module">
+<polygon fill="#337ab7" stroke="#337ab7" points="531.7,-101.2 398.68,-101.2 398.68,-76.93 531.7,-76.93 531.7,-101.2"/>
+<text xml:space="preserve" text-anchor="middle" x="465.19" y="-85.47" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">celestial_body_module</text>
+</a>
+</g>
+</g>
+<!-- module~maneuver_module&#45;&gt;module~celestial_body_module -->
+<g id="module~~maneuver_module~~UsesGraph_edge1" class="edge">
+<title>module~maneuver_module&#45;&gt;module~celestial_body_module</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M1211.29,-310.44C1182.06,-303.16 1145.31,-293.41 1113.02,-283.07"/>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M1111.02,-283.07C1034.79,-258.64 1073.91,-184.6 1014.39,-131.07 943.09,-66.93 909.73,-56.58 813.98,-51.07"/>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M811.98,-51.07C706.89,-28.6 675.05,-2.83 571.08,-30.07 541.55,-37.8 511.57,-55.92 491.27,-70.06"/>
+<polygon fill="#000000" stroke="#000000" points="489.44,-67.06 483.35,-75.73 493.52,-72.75 489.44,-67.06"/>
+</g>
+<!-- module~conversion_module -->
+<g id="module~~maneuver_module~~UsesGraph_node3" class="node">
+<title>module~conversion_module</title>
+<g id="a_module~~maneuver_module~~UsesGraph_node3"><a xlink:href="../module/conversion_module.html" xlink:title="conversion_module">
+<polygon fill="#337ab7" stroke="#337ab7" points="523.08,-181.2 407.31,-181.2 407.31,-156.93 523.08,-156.93 523.08,-181.2"/>
+<text xml:space="preserve" text-anchor="middle" x="465.19" y="-165.47" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">conversion_module</text>
+</a>
+</g>
+</g>
+<!-- module~maneuver_module&#45;&gt;module~conversion_module -->
+<g id="module~~maneuver_module~~UsesGraph_edge2" class="edge">
+<title>module~maneuver_module&#45;&gt;module~conversion_module</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M1111.02,-283.07C1064.82,-267.46 1061.68,-242.98 1014.39,-231.07 972.58,-220.53 960.39,-228.17 917.37,-231.07 871.11,-234.19 859.83,-251.99 813.98,-245.07"/>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M811.98,-245.07C781.4,-239.36 771.02,-242.5 744.6,-226.07 724.29,-213.44 728.92,-198.68 708.6,-186.07 682.03,-169.57 670.8,-176.05 640.84,-167.07"/>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M638.84,-167.07C605.45,-157.05 566.77,-156.55 534.5,-158.98"/>
+<polygon fill="#000000" stroke="#000000" points="534.53,-155.47 524.88,-159.82 535.14,-162.44 534.53,-155.47"/>
+</g>
+<!-- module~ephemeris_module -->
+<g id="module~~maneuver_module~~UsesGraph_node4" class="node">
+<title>module~ephemeris_module</title>
+<g id="a_module~~maneuver_module~~UsesGraph_node4"><a xlink:href="../module/ephemeris_module.html" xlink:title="ephemeris_module">
+<polygon fill="#337ab7" stroke="#337ab7" points="696.97,-63.2 582.7,-63.2 582.7,-38.93 696.97,-38.93 696.97,-63.2"/>
+<text xml:space="preserve" text-anchor="middle" x="639.84" y="-47.47" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">ephemeris_module</text>
+</a>
+</g>
+</g>
+<!-- module~maneuver_module&#45;&gt;module~ephemeris_module -->
+<g id="module~~maneuver_module~~UsesGraph_edge3" class="edge">
+<title>module~maneuver_module&#45;&gt;module~ephemeris_module</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M811.98,-51.07C777.9,-49.11 739.94,-48.91 708.45,-49.28"/>
+<polygon fill="#000000" stroke="#000000" points="708.62,-45.78 698.67,-49.42 708.72,-52.78 708.62,-45.78"/>
+</g>
+<!-- module~force_model_module -->
+<g id="module~~maneuver_module~~UsesGraph_node5" class="node">
+<title>module~force_model_module</title>
+<g id="a_module~~maneuver_module~~UsesGraph_node5"><a xlink:href="../module/force_model_module.html" xlink:title="force_model_module">
+<polygon fill="#337ab7" stroke="#337ab7" points="1173.66,-335.2 1050.39,-335.2 1050.39,-310.93 1173.66,-310.93 1173.66,-335.2"/>
+<text xml:space="preserve" text-anchor="middle" x="1112.02" y="-319.47" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">force_model_module</text>
+</a>
+</g>
+</g>
+<!-- module~maneuver_module&#45;&gt;module~force_model_module -->
+<g id="module~~maneuver_module~~UsesGraph_edge4" class="edge">
+<title>module~maneuver_module&#45;&gt;module~force_model_module</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M1209.49,-323.07C1201.67,-323.07 1193.52,-323.07 1185.43,-323.07"/>
+<polygon fill="#000000" stroke="#000000" points="1185.57,-319.57 1175.57,-323.07 1185.57,-326.57 1185.57,-319.57"/>
+</g>
+<!-- module~kind_module -->
+<g id="module~~maneuver_module~~UsesGraph_node6" class="node">
+<title>module~kind_module</title>
+<g id="a_module~~maneuver_module~~UsesGraph_node6"><a xlink:href="../module/kind_module.html" xlink:title="kind_module">
+<polygon fill="#337ab7" stroke="#337ab7" points="209.04,-141.2 129.27,-141.2 129.27,-116.93 209.04,-116.93 209.04,-141.2"/>
+<text xml:space="preserve" text-anchor="middle" x="169.16" y="-125.47" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">kind_module</text>
+</a>
+</g>
+</g>
+<!-- module~maneuver_module&#45;&gt;module~kind_module -->
+<g id="module~~maneuver_module~~UsesGraph_edge5" class="edge">
+<title>module~maneuver_module&#45;&gt;module~kind_module</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M1111.02,-722.07C965.99,-849.12 357.95,-824.36 245.04,-668.07 184.14,-583.77 172.6,-245.86 170.57,-152.86"/>
+<polygon fill="#000000" stroke="#000000" points="174.07,-152.86 170.37,-142.93 167.07,-153 174.07,-152.86"/>
+</g>
+<!-- module~numbers_module -->
+<g id="module~~maneuver_module~~UsesGraph_node7" class="node">
+<title>module~numbers_module</title>
+<g id="a_module~~maneuver_module~~UsesGraph_node7"><a xlink:href="../module/numbers_module.html" xlink:title="numbers_module">
+<polygon fill="#337ab7" stroke="#337ab7" points="354.43,-299.2 249.91,-299.2 249.91,-274.93 354.43,-274.93 354.43,-299.2"/>
+<text xml:space="preserve" text-anchor="middle" x="302.17" y="-283.47" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">numbers_module</text>
+</a>
+</g>
+</g>
+<!-- module~maneuver_module&#45;&gt;module~numbers_module -->
+<g id="module~~maneuver_module~~UsesGraph_edge6" class="edge">
+<title>module~maneuver_module&#45;&gt;module~numbers_module</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M1111.02,-283.07C1083.83,-275.45 1073.97,-286.52 1050.39,-302.07 1029.86,-315.6 1035.92,-332.19 1014.39,-344.07 867.46,-425.14 802.76,-354.99 640.84,-399.07"/>
+</g>
+<!-- module~relative_motion_module -->
+<g id="module~~maneuver_module~~UsesGraph_node8" class="node">
+<title>module~relative_motion_module</title>
+<g id="a_module~~maneuver_module~~UsesGraph_node8"><a xlink:href="../module/relative_motion_module.html" xlink:title="relative_motion_module">
+<polygon fill="#337ab7" stroke="#337ab7" points="535.08,-299.2 395.31,-299.2 395.31,-274.93 535.08,-274.93 535.08,-299.2"/>
+<text xml:space="preserve" text-anchor="middle" x="465.19" y="-283.47" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">relative_motion_module</text>
+</a>
+</g>
+</g>
+<!-- module~maneuver_module&#45;&gt;module~relative_motion_module -->
+<g id="module~~maneuver_module~~UsesGraph_edge7" class="edge">
+<title>module~maneuver_module&#45;&gt;module~relative_motion_module</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M1111.02,-283.07C1008.52,-249.86 695.61,-268.85 546.65,-280.32"/>
+<polygon fill="#000000" stroke="#000000" points="546.55,-276.82 536.86,-281.08 547.1,-283.79 546.55,-276.82"/>
+</g>
+<!-- module~vector_module -->
+<g id="module~~maneuver_module~~UsesGraph_node9" class="node">
+<title>module~vector_module</title>
+<g id="a_module~~maneuver_module~~UsesGraph_node9"><a xlink:href="../module/vector_module.html" xlink:title="vector_module">
+<polygon fill="#337ab7" stroke="#337ab7" points="510.7,-546.2 419.68,-546.2 419.68,-521.93 510.7,-521.93 510.7,-546.2"/>
+<text xml:space="preserve" text-anchor="middle" x="465.19" y="-530.47" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">vector_module</text>
+</a>
+</g>
+</g>
+<!-- module~maneuver_module&#45;&gt;module~vector_module -->
+<g id="module~~maneuver_module~~UsesGraph_edge8" class="edge">
+<title>module~maneuver_module&#45;&gt;module~vector_module</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M1264.57,-335.42C1263.36,-391.99 1250.02,-627.67 1113.02,-722.07"/>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M1111.02,-722.07C970.47,-818.91 892.47,-692.33 744.6,-607.07 725.8,-596.23 727.57,-584.62 708.6,-574.07 681.27,-558.86 671.94,-558.42 640.84,-555.07"/>
+</g>
+<!-- module~celestial_body_module&#45;&gt;module~kind_module -->
+<g id="module~~maneuver_module~~UsesGraph_edge10" class="edge">
+<title>module~celestial_body_module&#45;&gt;module~kind_module</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M398.35,-95.72C354.75,-100.41 296.36,-107.23 245.04,-115.07 237.13,-116.27 228.78,-117.69 220.63,-119.16"/>
+<polygon fill="#000000" stroke="#000000" points="220.02,-115.71 210.81,-120.96 221.28,-122.6 220.02,-115.71"/>
+</g>
+<!-- module~celestial_body_module&#45;&gt;module~numbers_module -->
+<g id="module~~maneuver_module~~UsesGraph_edge11" class="edge">
+<title>module~celestial_body_module&#45;&gt;module~numbers_module</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M414.59,-101.56C407.45,-105.03 400.71,-109.45 395.31,-115.07 360.24,-151.54 384.49,-179.18 359.31,-223.07 350.08,-239.16 336.4,-254.86 324.86,-266.68"/>
+<polygon fill="#000000" stroke="#000000" points="322.63,-263.96 318,-273.49 327.56,-268.93 322.63,-263.96"/>
+</g>
+<!-- module~base_class_module -->
+<g id="module~~maneuver_module~~UsesGraph_node12" class="node">
+<title>module~base_class_module</title>
+<g id="a_module~~maneuver_module~~UsesGraph_node12"><a xlink:href="../module/base_class_module.html" xlink:title="base_class_module">
+<polygon fill="#337ab7" stroke="#337ab7" points="359.31,-63.2 245.04,-63.2 245.04,-38.93 359.31,-38.93 359.31,-63.2"/>
+<text xml:space="preserve" text-anchor="middle" x="302.17" y="-47.47" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">base_class_module</text>
+</a>
+</g>
+</g>
+<!-- module~celestial_body_module&#45;&gt;module~base_class_module -->
+<g id="module~~maneuver_module~~UsesGraph_edge9" class="edge">
+<title>module~celestial_body_module&#45;&gt;module~base_class_module</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M411.02,-76.52C397.08,-73.23 381.9,-69.65 367.44,-66.23"/>
+<polygon fill="#000000" stroke="#000000" points="368.57,-62.91 358.04,-64.02 366.97,-69.72 368.57,-62.91"/>
+</g>
+<!-- module~conversion_module&#45;&gt;module~kind_module -->
+<g id="module~~maneuver_module~~UsesGraph_edge12" class="edge">
+<title>module~conversion_module&#45;&gt;module~kind_module</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M432.35,-181.68C392.41,-196.69 326.36,-218.59 303.17,-209.07"/>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M301.17,-209.07C276.81,-199.06 268.09,-202.81 245.04,-190.07 224.99,-178.98 205.01,-162.35 190.73,-149.26"/>
+<polygon fill="#000000" stroke="#000000" points="193.42,-146.98 183.74,-142.67 188.62,-152.08 193.42,-146.98"/>
+</g>
+<!-- module~conversion_module&#45;&gt;module~numbers_module -->
+<g id="module~~maneuver_module~~UsesGraph_edge13" class="edge">
+<title>module~conversion_module&#45;&gt;module~numbers_module</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M422.39,-181.6C413.11,-185.26 403.58,-189.73 395.31,-195.07 365.13,-214.53 336.93,-245.26 319.87,-265.78"/>
+<polygon fill="#000000" stroke="#000000" points="317.19,-263.54 313.6,-273.5 322.62,-267.95 317.19,-263.54"/>
+</g>
+<!-- module~ephemeris_module&#45;&gt;module~celestial_body_module -->
+<g id="module~~maneuver_module~~UsesGraph_edge14" class="edge">
+<title>module~ephemeris_module&#45;&gt;module~celestial_body_module</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M582.31,-63.51C566.97,-66.89 550.2,-70.58 534.29,-74.08"/>
+<polygon fill="#000000" stroke="#000000" points="533.94,-70.57 524.92,-76.14 535.44,-77.41 533.94,-70.57"/>
+</g>
+<!-- module~ephemeris_module&#45;&gt;module~kind_module -->
+<g id="module~~maneuver_module~~UsesGraph_edge15" class="edge">
+<title>module~ephemeris_module&#45;&gt;module~kind_module</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M604.43,-38.48C533.05,-14.59 365.49,29.85 245.04,-30.07 213.22,-45.89 191.33,-82.4 179.77,-106.39"/>
+<polygon fill="#000000" stroke="#000000" points="176.66,-104.78 175.69,-115.33 183.02,-107.69 176.66,-104.78"/>
+</g>
+<!-- module~force_model_module&#45;&gt;module~celestial_body_module -->
+<g id="module~~maneuver_module~~UsesGraph_edge17" class="edge">
+<title>module~force_model_module&#45;&gt;module~celestial_body_module</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M1079.13,-310.47C1069.74,-306.47 1059.53,-301.84 1050.39,-297.07 1011.63,-276.84 1006.64,-263.27 966.88,-245.07"/>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M964.88,-245.07C937.59,-232.57 937.21,-219.59 917.37,-197.07 900.21,-177.59 903.15,-165.2 881.37,-151.07 835.16,-121.08 695.23,-99.82 640.84,-91.07"/>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M638.84,-91.07C607.9,-85.95 573.41,-84.69 543.44,-84.98"/>
+<polygon fill="#000000" stroke="#000000" points="543.65,-81.47 533.7,-85.13 543.76,-88.47 543.65,-81.47"/>
+</g>
+<!-- module~force_model_module&#45;&gt;module~conversion_module -->
+<g id="module~~maneuver_module~~UsesGraph_edge18" class="edge">
+<title>module~force_model_module&#45;&gt;module~conversion_module</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M964.88,-245.07C903.9,-217.16 880.3,-255.08 813.98,-245.07"/>
+</g>
+<!-- module~force_model_module&#45;&gt;module~ephemeris_module -->
+<g id="module~~maneuver_module~~UsesGraph_edge20" class="edge">
+<title>module~force_model_module&#45;&gt;module~ephemeris_module</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M1071.22,-310.53C1063.75,-306.98 1056.4,-302.54 1050.39,-297.07 1025.68,-274.58 1035.2,-257.21 1014.39,-231.07 965.17,-169.23 951.14,-150.19 881.37,-113.07 826.98,-84.13 758.38,-68.18 708.37,-59.74"/>
+<polygon fill="#000000" stroke="#000000" points="708.97,-56.29 698.54,-58.14 707.85,-63.2 708.97,-56.29"/>
+</g>
+<!-- module~force_model_module&#45;&gt;module~kind_module -->
+<g id="module~~maneuver_module~~UsesGraph_edge24" class="edge">
+<title>module~force_model_module&#45;&gt;module~kind_module</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M638.84,-734.07C530.5,-741.09 497.97,-750.38 395.31,-715.07 348.87,-699.09 344.77,-680.17 303.17,-654.07"/>
+</g>
+<!-- module~force_model_module&#45;&gt;module~numbers_module -->
+<g id="module~~maneuver_module~~UsesGraph_edge26" class="edge">
+<title>module~force_model_module&#45;&gt;module~numbers_module</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M1109.19,-335.54C1101.73,-381.05 1069.02,-538.42 966.88,-593.07"/>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M964.88,-593.07C937.96,-607.47 738.08,-501.98 708.6,-494.07 603.27,-465.82 565.69,-500.71 466.19,-456.07"/>
+</g>
+<!-- module~force_model_module&#45;&gt;module~vector_module -->
+<g id="module~~maneuver_module~~UsesGraph_edge27" class="edge">
+<title>module~force_model_module&#45;&gt;module~vector_module</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M811.98,-593.07C734.17,-589.03 718.31,-563.41 640.84,-555.07"/>
+</g>
+<!-- module~astro_partials_module -->
+<g id="module~~maneuver_module~~UsesGraph_node11" class="node">
+<title>module~astro_partials_module</title>
+<g id="a_module~~maneuver_module~~UsesGraph_node11"><a xlink:href="../module/astro_partials_module.html" xlink:title="astro_partials_module">
+<polygon fill="#337ab7" stroke="#337ab7" points="704.1,-527.2 575.58,-527.2 575.58,-502.93 704.1,-502.93 704.1,-527.2"/>
+<text xml:space="preserve" text-anchor="middle" x="639.84" y="-511.47" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">astro_partials_module</text>
+</a>
+</g>
+</g>
+<!-- module~force_model_module&#45;&gt;module~astro_partials_module -->
+<g id="module~~maneuver_module~~UsesGraph_edge16" class="edge">
+<title>module~force_model_module&#45;&gt;module~astro_partials_module</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M964.88,-593.07C906.5,-626.07 880.96,-596.54 813.98,-593.07"/>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M811.98,-593.07C760.62,-590.41 755.64,-561.86 708.6,-541.07 701.39,-537.88 693.66,-534.7 686.1,-531.71"/>
+<polygon fill="#000000" stroke="#000000" points="687.58,-528.54 676.99,-528.18 685.05,-535.06 687.58,-528.54"/>
+</g>
+<!-- module~drag_module -->
+<g id="module~~maneuver_module~~UsesGraph_node13" class="node">
+<title>module~drag_module</title>
+<g id="a_module~~maneuver_module~~UsesGraph_node13"><a xlink:href="../module/drag_module.html" xlink:title="drag_module">
+<polygon fill="#337ab7" stroke="#337ab7" points="680.85,-607.2 598.83,-607.2 598.83,-582.93 680.85,-582.93 680.85,-607.2"/>
+<text xml:space="preserve" text-anchor="middle" x="639.84" y="-591.47" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">drag_module</text>
+</a>
+</g>
+</g>
+<!-- module~force_model_module&#45;&gt;module~drag_module -->
+<g id="module~~maneuver_module~~UsesGraph_edge19" class="edge">
+<title>module~force_model_module&#45;&gt;module~drag_module</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M811.98,-593.07C772.03,-591 726.77,-591.66 692.83,-592.75"/>
+<polygon fill="#000000" stroke="#000000" points="692.71,-589.25 682.84,-593.1 692.96,-596.25 692.71,-589.25"/>
+</g>
+<!-- module~geodesy_module -->
+<g id="module~~maneuver_module~~UsesGraph_node14" class="node">
+<title>module~geodesy_module</title>
+<g id="a_module~~maneuver_module~~UsesGraph_node14"><a xlink:href="../module/geodesy_module.html" xlink:title="geodesy_module">
+<polygon fill="#337ab7" stroke="#337ab7" points="516.33,-706.2 414.06,-706.2 414.06,-681.93 516.33,-681.93 516.33,-706.2"/>
+<text xml:space="preserve" text-anchor="middle" x="465.19" y="-690.47" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">geodesy_module</text>
+</a>
+</g>
+</g>
+<!-- module~force_model_module&#45;&gt;module~geodesy_module -->
+<g id="module~~maneuver_module~~UsesGraph_edge21" class="edge">
+<title>module~force_model_module&#45;&gt;module~geodesy_module</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M1110.32,-335.69C1107.24,-379.24 1091.35,-525.01 1014.39,-607.07 966.38,-658.25 664.35,-735.41 640.84,-734.07"/>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M638.84,-734.07C592.85,-737.05 541.57,-722.85 506.94,-710.55"/>
+<polygon fill="#000000" stroke="#000000" points="508.32,-707.33 497.73,-707.17 505.91,-713.9 508.32,-707.33"/>
+</g>
+<!-- module~geopotential_module -->
+<g id="module~~maneuver_module~~UsesGraph_node15" class="node">
+<title>module~geopotential_module</title>
+<g id="a_module~~maneuver_module~~UsesGraph_node15"><a xlink:href="../module/geopotential_module.html" xlink:title="geopotential_module">
+<polygon fill="#337ab7" stroke="#337ab7" points="527.58,-626.2 402.81,-626.2 402.81,-601.93 527.58,-601.93 527.58,-626.2"/>
+<text xml:space="preserve" text-anchor="middle" x="465.19" y="-610.47" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">geopotential_module</text>
+</a>
+</g>
+</g>
+<!-- module~force_model_module&#45;&gt;module~geopotential_module -->
+<g id="module~~maneuver_module~~UsesGraph_edge22" class="edge">
+<title>module~force_model_module&#45;&gt;module~geopotential_module</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M811.98,-593.07C764.98,-590.63 755.39,-610.93 708.6,-616.07 647.85,-622.74 632.2,-616.65 571.08,-616.07 560.85,-615.97 550.06,-615.82 539.44,-615.64"/>
+<polygon fill="#000000" stroke="#000000" points="539.6,-612.15 529.54,-615.47 539.48,-619.14 539.6,-612.15"/>
+</g>
+<!-- module~gravity_module -->
+<g id="module~~maneuver_module~~UsesGraph_node16" class="node">
+<title>module~gravity_module</title>
+<g id="a_module~~maneuver_module~~UsesGraph_node16"><a xlink:href="../module/gravity_module.html" xlink:title="gravity_module">
+<polygon fill="#337ab7" stroke="#337ab7" points="686.85,-687.2 592.83,-687.2 592.83,-662.93 686.85,-662.93 686.85,-687.2"/>
+<text xml:space="preserve" text-anchor="middle" x="639.84" y="-671.47" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">gravity_module</text>
+</a>
+</g>
+</g>
+<!-- module~force_model_module&#45;&gt;module~gravity_module -->
+<g id="module~~maneuver_module~~UsesGraph_edge23" class="edge">
+<title>module~force_model_module&#45;&gt;module~gravity_module</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M964.88,-593.07C879.64,-641.25 765.98,-661.54 698.41,-669.78"/>
+<polygon fill="#000000" stroke="#000000" points="698.19,-666.28 688.66,-670.91 699,-673.23 698.19,-666.28"/>
+</g>
+<!-- module~lighting_module -->
+<g id="module~~maneuver_module~~UsesGraph_node17" class="node">
+<title>module~lighting_module</title>
+<g id="a_module~~maneuver_module~~UsesGraph_node17"><a xlink:href="../module/lighting_module.html" xlink:title="lighting_module">
+<polygon fill="#337ab7" stroke="#337ab7" points="1014.39,-335.2 917.37,-335.2 917.37,-310.93 1014.39,-310.93 1014.39,-335.2"/>
+<text xml:space="preserve" text-anchor="middle" x="965.88" y="-319.47" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">lighting_module</text>
+</a>
+</g>
+</g>
+<!-- module~force_model_module&#45;&gt;module~lighting_module -->
+<g id="module~~maneuver_module~~UsesGraph_edge25" class="edge">
+<title>module~force_model_module&#45;&gt;module~lighting_module</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M1049.89,-323.07C1041.96,-323.07 1033.83,-323.07 1025.93,-323.07"/>
+<polygon fill="#000000" stroke="#000000" points="1026.06,-319.57 1016.06,-323.07 1026.06,-326.57 1026.06,-319.57"/>
+</g>
+<!-- iso_fortran_env -->
+<g id="module~~maneuver_module~~UsesGraph_node10" class="node">
+<title>iso_fortran_env</title>
+<g id="a_module~~maneuver_module~~UsesGraph_node10"><a xlink:href="http://fortranwiki.org/fortran/show/iso_fortran_env" xlink:title="iso_fortran_env">
+<polygon fill="#337ab7" stroke="#337ab7" points="93.27,-141.2 0,-141.2 0,-116.93 93.27,-116.93 93.27,-141.2"/>
+<text xml:space="preserve" text-anchor="middle" x="46.63" y="-125.47" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">iso_fortran_env</text>
+</a>
+</g>
+</g>
+<!-- module~kind_module&#45;&gt;iso_fortran_env -->
+<g id="module~~maneuver_module~~UsesGraph_edge28" class="edge">
+<title>module~kind_module&#45;&gt;iso_fortran_env</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M129.03,-129.07C121.36,-129.07 113.18,-129.07 105.07,-129.07"/>
+<polygon fill="#000000" stroke="#000000" points="105.21,-125.57 95.21,-129.07 105.21,-132.57 105.21,-125.57"/>
+</g>
+<!-- module~numbers_module&#45;&gt;module~kind_module -->
+<g id="module~~maneuver_module~~UsesGraph_edge29" class="edge">
+<title>module~numbers_module&#45;&gt;module~kind_module</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M289.81,-274.47C278.34,-261.67 260.21,-241.21 245.04,-223.07 224.55,-198.56 201.78,-169.74 186.79,-150.53"/>
+<polygon fill="#000000" stroke="#000000" points="189.74,-148.62 180.83,-142.88 184.21,-152.92 189.74,-148.62"/>
+</g>
+<!-- module~relative_motion_module&#45;&gt;module~kind_module -->
+<g id="module~~maneuver_module~~UsesGraph_edge30" class="edge">
+<title>module~relative_motion_module&#45;&gt;module~kind_module</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M440.61,-274.5C409.59,-258.25 353.17,-229.6 303.17,-209.07"/>
+</g>
+<!-- module~relative_motion_module&#45;&gt;module~numbers_module -->
+<g id="module~~maneuver_module~~UsesGraph_edge31" class="edge">
+<title>module~relative_motion_module&#45;&gt;module~numbers_module</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M394.97,-287.07C385.4,-287.07 375.61,-287.07 366.15,-287.07"/>
+<polygon fill="#000000" stroke="#000000" points="366.34,-283.57 356.34,-287.07 366.34,-290.57 366.34,-283.57"/>
+</g>
+<!-- module~vector_module&#45;&gt;module~kind_module -->
+<g id="module~~maneuver_module~~UsesGraph_edge32" class="edge">
+<title>module~vector_module&#45;&gt;module~kind_module</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M449.04,-546.56C410.41,-578.23 310.78,-658.84 303.17,-654.07"/>
+</g>
+<!-- module~vector_module&#45;&gt;module~numbers_module -->
+<g id="module~~maneuver_module~~UsesGraph_edge33" class="edge">
+<title>module~vector_module&#45;&gt;module~numbers_module</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M447.59,-521.49C432.55,-509.49 410.51,-490.3 395.31,-470.07 355.98,-417.72 325.57,-346.03 311.59,-309.89"/>
+<polygon fill="#000000" stroke="#000000" points="315,-308.99 308.18,-300.89 308.45,-311.48 315,-308.99"/>
+</g>
+<!-- module~astro_partials_module&#45;&gt;module~kind_module -->
+<g id="module~~maneuver_module~~UsesGraph_edge34" class="edge">
+<title>module~astro_partials_module&#45;&gt;module~kind_module</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M610.15,-502.51C574.61,-488.95 513.06,-472.04 466.19,-494.07"/>
+</g>
+<!-- module~astro_partials_module&#45;&gt;module~numbers_module -->
+<g id="module~~maneuver_module~~UsesGraph_edge35" class="edge">
+<title>module~astro_partials_module&#45;&gt;module~numbers_module</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M601.49,-502.5C552.67,-486.04 472.59,-458.94 466.19,-456.07"/>
+</g>
+<!-- module~astro_partials_module&#45;&gt;module~relative_motion_module -->
+<g id="module~~maneuver_module~~UsesGraph_edge36" class="edge">
+<title>module~astro_partials_module&#45;&gt;module~relative_motion_module</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M636.18,-502.44C627.95,-466.43 599.44,-362.39 535.08,-308.07 533.98,-307.14 532.84,-306.25 531.66,-305.4"/>
+<polygon fill="#000000" stroke="#000000" points="533.73,-302.56 523.35,-300.41 530.12,-308.56 533.73,-302.56"/>
+</g>
+<!-- module~astro_partials_module&#45;&gt;module~vector_module -->
+<g id="module~~maneuver_module~~UsesGraph_edge37" class="edge">
+<title>module~astro_partials_module&#45;&gt;module~vector_module</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M575.53,-522.03C558.18,-523.95 539.48,-526 522.54,-527.87"/>
+<polygon fill="#000000" stroke="#000000" points="522.19,-524.38 512.63,-528.96 522.96,-531.34 522.19,-524.38"/>
+</g>
+<!-- module~drag_module&#45;&gt;module~kind_module -->
+<g id="module~~maneuver_module~~UsesGraph_edge38" class="edge">
+<title>module~drag_module&#45;&gt;module~kind_module</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M615.66,-607.59C583.28,-623.99 522.18,-651.03 466.19,-654.07"/>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M464.19,-654.07C392.74,-657.94 363.79,-692.11 303.17,-654.07"/>
+</g>
+<!-- module~drag_module&#45;&gt;module~numbers_module -->
+<g id="module~~maneuver_module~~UsesGraph_edge39" class="edge">
+<title>module~drag_module&#45;&gt;module~numbers_module</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M598.57,-595.09C553.94,-594.28 485.67,-590.31 466.19,-574.07"/>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M464.19,-574.07C439.81,-553.73 418.45,-576.82 395.31,-555.07 323.93,-487.99 307.85,-363.16 304.23,-310.97"/>
+<polygon fill="#000000" stroke="#000000" points="307.73,-310.9 303.65,-301.13 300.74,-311.31 307.73,-310.9"/>
+</g>
+<!-- module~drag_module&#45;&gt;module~vector_module -->
+<g id="module~~maneuver_module~~UsesGraph_edge40" class="edge">
+<title>module~drag_module&#45;&gt;module~vector_module</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M603.49,-582.58C577.16,-573.27 540.97,-560.49 512.36,-550.38"/>
+<polygon fill="#000000" stroke="#000000" points="513.82,-547.18 503.22,-547.15 511.49,-553.78 513.82,-547.18"/>
+</g>
+<!-- module~geodesy_module&#45;&gt;module~kind_module -->
+<g id="module~~maneuver_module~~UsesGraph_edge41" class="edge">
+<title>module~geodesy_module&#45;&gt;module~kind_module</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M413.83,-689.77C380.36,-685.03 336.6,-675.05 303.17,-654.07"/>
+</g>
+<!-- module~geodesy_module&#45;&gt;module~numbers_module -->
+<g id="module~~maneuver_module~~UsesGraph_edge42" class="edge">
+<title>module~geodesy_module&#45;&gt;module~numbers_module</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M443.74,-681.53C428.22,-670.99 407.53,-654.54 395.31,-635.07 327.5,-527.08 309.26,-370.17 304.64,-310.92"/>
+<polygon fill="#000000" stroke="#000000" points="308.14,-310.75 303.94,-301.02 301.16,-311.24 308.14,-310.75"/>
+</g>
+<!-- module~geopotential_module&#45;&gt;module~kind_module -->
+<g id="module~~maneuver_module~~UsesGraph_edge43" class="edge">
+<title>module~geopotential_module&#45;&gt;module~kind_module</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M425.79,-626.66C381.55,-640.68 313.57,-660.59 303.17,-654.07"/>
+</g>
+<!-- module~geopotential_module&#45;&gt;module~numbers_module -->
+<g id="module~~maneuver_module~~UsesGraph_edge44" class="edge">
+<title>module~geopotential_module&#45;&gt;module~numbers_module</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M414.12,-601.52C407.13,-598.06 400.56,-593.66 395.31,-588.07 319.86,-507.64 306.11,-367 303.67,-311.03"/>
+<polygon fill="#000000" stroke="#000000" points="307.17,-310.95 303.33,-301.07 300.17,-311.19 307.17,-310.95"/>
+</g>
+<!-- module~gravity_module&#45;&gt;module~kind_module -->
+<g id="module~~maneuver_module~~UsesGraph_edge46" class="edge">
+<title>module~gravity_module&#45;&gt;module~kind_module</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M592.46,-664.97C557.79,-658.51 509.16,-651.74 466.19,-654.07"/>
+</g>
+<!-- module~gravity_module&#45;&gt;module~numbers_module -->
+<g id="module~~maneuver_module~~UsesGraph_edge47" class="edge">
+<title>module~gravity_module&#45;&gt;module~numbers_module</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M624.46,-662.52C600.77,-642.05 554.23,-602.77 535.08,-593.07 506.75,-578.71 490.58,-594.41 466.19,-574.07"/>
+</g>
+<!-- module~gravity_module&#45;&gt;module~vector_module -->
+<g id="module~~maneuver_module~~UsesGraph_edge48" class="edge">
+<title>module~gravity_module&#45;&gt;module~vector_module</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M622.05,-662.65C607.57,-651.44 586.59,-634 571.08,-616.07 551.73,-593.68 558.08,-578.68 535.08,-560.07 530.89,-556.68 526.21,-553.7 521.32,-551.09"/>
+<polygon fill="#000000" stroke="#000000" points="522.97,-548 512.44,-546.88 519.98,-554.33 522.97,-548"/>
+</g>
+<!-- module~gravity_module&#45;&gt;iso_fortran_env -->
+<g id="module~~maneuver_module~~UsesGraph_edge45" class="edge">
+<title>module~gravity_module&#45;&gt;iso_fortran_env</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M614.02,-687.63C593.46,-697.29 563.17,-709.84 535.08,-715.07 406.7,-738.96 339.57,-758.17 245.04,-668.07 88.76,-519.11 55.61,-236.25 49.12,-152.81"/>
+<polygon fill="#000000" stroke="#000000" points="52.61,-152.61 48.41,-142.88 45.63,-153.11 52.61,-152.61"/>
+</g>
+<!-- module~lighting_module&#45;&gt;module~celestial_body_module -->
+<g id="module~~maneuver_module~~UsesGraph_edge49" class="edge">
+<title>module~lighting_module&#45;&gt;module~celestial_body_module</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M811.98,-165.07C786.67,-145.84 772.74,-155.86 744.6,-141.07 727.13,-131.89 726.08,-124.23 708.6,-115.07 680.31,-100.23 672.38,-96.14 640.84,-91.07"/>
+</g>
+<!-- module~lighting_module&#45;&gt;module~conversion_module -->
+<g id="module~~maneuver_module~~UsesGraph_edge50" class="edge">
+<title>module~lighting_module&#45;&gt;module~conversion_module</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M916.96,-322.41C887.29,-322.16 848.42,-322.14 813.98,-323.07"/>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M811.98,-323.07C770.7,-324.18 769.09,-292.33 744.6,-259.07 723.15,-229.94 736.43,-209.18 708.6,-186.07 684.54,-166.09 670.8,-176.05 640.84,-167.07"/>
+</g>
+<!-- module~lighting_module&#45;&gt;module~ephemeris_module -->
+<g id="module~~maneuver_module~~UsesGraph_edge51" class="edge">
+<title>module~lighting_module&#45;&gt;module~ephemeris_module</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M954.67,-310.81C944.51,-298.28 928.81,-278.02 917.37,-259.07 898.26,-227.41 909.67,-207.86 881.37,-184.07 857.55,-164.04 838.76,-183.89 813.98,-165.07"/>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M811.98,-165.07C787.96,-146.82 734.54,-92.47 708.6,-77.07 702.98,-73.73 696.85,-70.68 690.65,-67.93"/>
+<polygon fill="#000000" stroke="#000000" points="692.21,-64.79 681.64,-64.18 689.53,-71.25 692.21,-64.79"/>
+</g>
+<!-- module~lighting_module&#45;&gt;module~kind_module -->
+<g id="module~~maneuver_module~~UsesGraph_edge52" class="edge">
+<title>module~lighting_module&#45;&gt;module~kind_module</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M811.98,-323.07C751.09,-324.71 761.49,-382.83 708.6,-413.07 659.29,-441.26 517.6,-469.91 466.19,-494.07"/>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M464.19,-494.07C435.48,-507.63 420.96,-494.34 395.31,-513.07 334.85,-557.21 366.58,-693.86 303.17,-654.07"/>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M301.17,-654.07C213.31,-598.92 179.54,-248.2 171.92,-152.93"/>
+<polygon fill="#000000" stroke="#000000" points="175.41,-152.67 171.15,-142.97 168.43,-153.21 175.41,-152.67"/>
+</g>
+<!-- module~lighting_module&#45;&gt;module~numbers_module -->
+<g id="module~~maneuver_module~~UsesGraph_edge54" class="edge">
+<title>module~lighting_module&#45;&gt;module~numbers_module</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M811.98,-323.07C758.43,-324.51 758.51,-365.59 708.6,-385.07 679.95,-396.24 670.51,-390.99 640.84,-399.07"/>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M638.84,-399.07C633.97,-400.39 470.8,-458.14 466.19,-456.07"/>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M464.19,-456.07C394.23,-424.68 339.73,-347.37 316.05,-309.17"/>
+<polygon fill="#000000" stroke="#000000" points="319.16,-307.54 310.99,-300.79 313.17,-311.16 319.16,-307.54"/>
+</g>
+<!-- module~lighting_module&#45;&gt;module~vector_module -->
+<g id="module~~maneuver_module~~UsesGraph_edge56" class="edge">
+<title>module~lighting_module&#45;&gt;module~vector_module</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M957.26,-335.62C924.75,-387.42 792.28,-580.73 640.84,-555.07"/>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M638.84,-555.07C599.73,-550.86 555.72,-545.49 521.92,-541.24"/>
+<polygon fill="#000000" stroke="#000000" points="522.73,-537.82 512.37,-540.03 521.85,-544.76 522.73,-537.82"/>
+</g>
+<!-- module~math_module -->
+<g id="module~~maneuver_module~~UsesGraph_node18" class="node">
+<title>module~math_module</title>
+<g id="a_module~~maneuver_module~~UsesGraph_node18"><a xlink:href="../module/math_module.html" xlink:title="math_module">
+<polygon fill="#337ab7" stroke="#337ab7" points="507.7,-341.2 422.68,-341.2 422.68,-316.93 507.7,-316.93 507.7,-341.2"/>
+<text xml:space="preserve" text-anchor="middle" x="465.19" y="-325.47" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">math_module</text>
+</a>
+</g>
+</g>
+<!-- module~lighting_module&#45;&gt;module~math_module -->
+<g id="module~~maneuver_module~~UsesGraph_edge53" class="edge">
+<title>module~lighting_module&#45;&gt;module~math_module</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M811.98,-323.07C708.29,-325.61 587.08,-327.45 519.21,-328.38"/>
+<polygon fill="#000000" stroke="#000000" points="519.45,-324.88 509.5,-328.52 519.54,-331.88 519.45,-324.88"/>
+</g>
+<!-- module~transformation_module -->
+<g id="module~~maneuver_module~~UsesGraph_node19" class="node">
+<title>module~transformation_module</title>
+<g id="a_module~~maneuver_module~~UsesGraph_node19"><a xlink:href="../module/transformation_module.html" xlink:title="transformation_module">
+<polygon fill="#337ab7" stroke="#337ab7" points="881.37,-217.2 744.6,-217.2 744.6,-192.93 881.37,-192.93 881.37,-217.2"/>
+<text xml:space="preserve" text-anchor="middle" x="812.98" y="-201.47" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">transformation_module</text>
+</a>
+</g>
+</g>
+<!-- module~lighting_module&#45;&gt;module~transformation_module -->
+<g id="module~~maneuver_module~~UsesGraph_edge55" class="edge">
+<title>module~lighting_module&#45;&gt;module~transformation_module</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M956.55,-310.66C942.93,-291.22 914.11,-253.51 881.37,-231.07 876.58,-227.78 871.32,-224.84 865.91,-222.21"/>
+<polygon fill="#000000" stroke="#000000" points="867.37,-219.03 856.81,-218.18 864.53,-225.43 867.37,-219.03"/>
+</g>
+<!-- module~math_module&#45;&gt;module~kind_module -->
+<g id="module~~maneuver_module~~UsesGraph_edge57" class="edge">
+<title>module~math_module&#45;&gt;module~kind_module</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M422.44,-320.47C413.06,-317.44 403.47,-313.4 395.31,-308.07 374.73,-294.61 375.95,-284.17 359.31,-266.07 335.25,-239.89 336.07,-222.57 303.17,-209.07"/>
+</g>
+<!-- module~math_module&#45;&gt;module~numbers_module -->
+<g id="module~~maneuver_module~~UsesGraph_edge58" class="edge">
+<title>module~math_module&#45;&gt;module~numbers_module</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M422.31,-318.14C404.07,-313.39 382.38,-307.73 362.53,-302.55"/>
+<polygon fill="#000000" stroke="#000000" points="363.43,-299.17 352.87,-300.03 361.66,-305.94 363.43,-299.17"/>
+</g>
+<!-- module~transformation_module&#45;&gt;module~celestial_body_module -->
+<g id="module~~maneuver_module~~UsesGraph_edge60" class="edge">
+<title>module~transformation_module&#45;&gt;module~celestial_body_module</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M774.5,-192.56C764.55,-188.72 753.97,-184.15 744.6,-179.07 727.25,-169.66 726.08,-162.23 708.6,-153.07 680.31,-138.23 671.68,-137.4 640.84,-129.07"/>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M638.84,-129.07C605.23,-119.99 567.6,-111.12 536.07,-104.05"/>
+<polygon fill="#000000" stroke="#000000" points="537.19,-100.71 526.67,-101.96 535.67,-107.55 537.19,-100.71"/>
+</g>
+<!-- module~transformation_module&#45;&gt;module~ephemeris_module -->
+<g id="module~~maneuver_module~~UsesGraph_edge61" class="edge">
+<title>module~transformation_module&#45;&gt;module~ephemeris_module</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M763.88,-192.51C756.76,-189.04 750.02,-184.64 744.6,-179.07 711.1,-144.59 742.13,-111.52 708.6,-77.07 705.71,-74.09 702.43,-71.45 698.93,-69.11"/>
+<polygon fill="#000000" stroke="#000000" points="700.95,-66.24 690.53,-64.33 697.49,-72.32 700.95,-66.24"/>
+</g>
+<!-- module~transformation_module&#45;&gt;module~kind_module -->
+<g id="module~~maneuver_module~~UsesGraph_edge63" class="edge">
+<title>module~transformation_module&#45;&gt;module~kind_module</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M301.17,-129.07C274.76,-127.09 245.27,-126.91 220.96,-127.31"/>
+<polygon fill="#000000" stroke="#000000" points="220.92,-123.81 211,-127.51 221.07,-130.81 220.92,-123.81"/>
+</g>
+<!-- module~transformation_module&#45;&gt;module~numbers_module -->
+<g id="module~~maneuver_module~~UsesGraph_edge64" class="edge">
+<title>module~transformation_module&#45;&gt;module~numbers_module</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M760.12,-217.65C743.71,-221.35 725.45,-225.18 708.6,-228.07 570.36,-251.77 533.49,-242.01 395.31,-266.07 385.56,-267.77 375.3,-269.83 365.29,-271.99"/>
+<polygon fill="#000000" stroke="#000000" points="364.64,-268.55 355.63,-274.13 366.15,-275.38 364.64,-268.55"/>
+</g>
+<!-- module~transformation_module&#45;&gt;module~vector_module -->
+<g id="module~~maneuver_module~~UsesGraph_edge66" class="edge">
+<title>module~transformation_module&#45;&gt;module~vector_module</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M803.79,-217.67C773.55,-263.2 663.38,-421.11 535.08,-508.07 530.12,-511.43 524.67,-514.43 519.07,-517.09"/>
+<polygon fill="#000000" stroke="#000000" points="518.06,-513.71 510.29,-520.92 520.86,-520.13 518.06,-513.71"/>
+</g>
+<!-- module~transformation_module&#45;&gt;iso_fortran_env -->
+<g id="module~~maneuver_module~~UsesGraph_edge59" class="edge">
+<title>module~transformation_module&#45;&gt;iso_fortran_env</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M638.84,-129.07C564.76,-109.06 542.78,-124.39 466.19,-129.07"/>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M464.19,-129.07C392.76,-133.43 374.54,-134.4 303.17,-129.07"/>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M301.17,-129.07C259.29,-125.94 250.78,-112.76 209.04,-108.07 173.81,-104.1 164.44,-103.62 129.27,-108.07 119.46,-109.31 109.14,-111.36 99.27,-113.7"/>
+<polygon fill="#000000" stroke="#000000" points="98.67,-110.24 89.82,-116.08 100.37,-117.03 98.67,-110.24"/>
+</g>
+<!-- module~iau_orientation_module -->
+<g id="module~~maneuver_module~~UsesGraph_node20" class="node">
+<title>module~iau_orientation_module</title>
+<g id="a_module~~maneuver_module~~UsesGraph_node20"><a xlink:href="../module/iau_orientation_module.html" xlink:title="iau_orientation_module">
+<polygon fill="#337ab7" stroke="#337ab7" points="708.6,-219.2 571.08,-219.2 571.08,-194.93 708.6,-194.93 708.6,-219.2"/>
+<text xml:space="preserve" text-anchor="middle" x="639.84" y="-203.47" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">iau_orientation_module</text>
+</a>
+</g>
+</g>
+<!-- module~transformation_module&#45;&gt;module~iau_orientation_module -->
+<g id="module~~maneuver_module~~UsesGraph_edge62" class="edge">
+<title>module~transformation_module&#45;&gt;module~iau_orientation_module</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M744.34,-205.86C736.41,-205.95 728.25,-206.05 720.17,-206.14"/>
+<polygon fill="#000000" stroke="#000000" points="720.3,-202.64 710.34,-206.26 720.38,-209.64 720.3,-202.64"/>
+</g>
+<!-- module~time_module -->
+<g id="module~~maneuver_module~~UsesGraph_node21" class="node">
+<title>module~time_module</title>
+<g id="a_module~~maneuver_module~~UsesGraph_node21"><a xlink:href="../module/time_module.html" xlink:title="time_module">
+<polygon fill="#337ab7" stroke="#337ab7" points="342.81,-181.2 261.54,-181.2 261.54,-156.93 342.81,-156.93 342.81,-181.2"/>
+<text xml:space="preserve" text-anchor="middle" x="302.17" y="-165.47" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">time_module</text>
+</a>
+</g>
+</g>
+<!-- module~transformation_module&#45;&gt;module~time_module -->
+<g id="module~~maneuver_module~~UsesGraph_edge65" class="edge">
+<title>module~transformation_module&#45;&gt;module~time_module</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M464.19,-129.07C424.46,-131.5 380.7,-142.96 348.84,-153"/>
+<polygon fill="#000000" stroke="#000000" points="347.97,-149.6 339.53,-156 350.12,-156.26 347.97,-149.6"/>
+</g>
+<!-- module~iau_orientation_module&#45;&gt;module~conversion_module -->
+<g id="module~~maneuver_module~~UsesGraph_edge67" class="edge">
+<title>module~iau_orientation_module&#45;&gt;module~conversion_module</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M581.83,-194.52C566.74,-191.2 550.28,-187.58 534.65,-184.13"/>
+<polygon fill="#000000" stroke="#000000" points="535.44,-180.72 524.92,-181.99 533.93,-187.56 535.44,-180.72"/>
+</g>
+<!-- module~iau_orientation_module&#45;&gt;module~kind_module -->
+<g id="module~~maneuver_module~~UsesGraph_edge68" class="edge">
+<title>module~iau_orientation_module&#45;&gt;module~kind_module</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M570.96,-204.37C539.05,-203.99 500.55,-204.82 466.19,-209.07"/>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M464.19,-209.07C393.17,-217.86 369.38,-236.25 303.17,-209.07"/>
+</g>
+<!-- module~iau_orientation_module&#45;&gt;module~numbers_module -->
+<g id="module~~maneuver_module~~UsesGraph_edge69" class="edge">
+<title>module~iau_orientation_module&#45;&gt;module~numbers_module</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M464.19,-209.07C412.18,-215.51 358.78,-247.34 328.42,-268.3"/>
+<polygon fill="#000000" stroke="#000000" points="326.78,-265.17 320.63,-273.8 330.82,-270.89 326.78,-265.17"/>
+</g>
+<!-- module~time_module&#45;&gt;module~kind_module -->
+<g id="module~~maneuver_module~~UsesGraph_edge70" class="edge">
+<title>module~time_module&#45;&gt;module~kind_module</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M261.15,-156.85C248.21,-152.9 233.69,-148.46 220.12,-144.32"/>
+<polygon fill="#000000" stroke="#000000" points="221.52,-141.09 210.93,-141.52 219.47,-147.78 221.52,-141.09"/>
+</g>
+</g>
+</svg>
+</div>                <script>
+                  var panmodulemaneuver_moduleUsesGraph = svgPanZoom('#modulemaneuver_moduleUsesGraph',
+                    {zoomEnabled: true, controlIconsEnabled: true, fit: true, center: true,}
+                  );
+                </script>          <div>
+            <a type="button" class="graph-help" data-bs-toggle="modal" href="#UsesGraph-help-text">Help</a>
+          </div>
+          <div class="modal fade" id="UsesGraph-help-text" tabindex="-1" role="dialog">
+            <div class="modal-dialog modal-lg" role="document">
+              <div class="modal-content">
+                <div class="modal-header">
+                  <h4 class="modal-title" id="-graph-help-label">Graph Key</h4>
+                  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+<p>Nodes of different colours represent the following: </p>
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+ "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<!-- Generated by graphviz version 14.1.2 (20260126.1125)
+ -->
+<!-- Title: Graph Key Pages: 1 -->
+<svg width="511pt" height="32pt"
+ viewBox="0.00 0.00 511.00 32.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(4 28.27)">
+<title>Graph Key</title>
+<polygon fill="white" stroke="none" points="-4,4 -4,-28.27 506.88,-28.27 506.88,4 -4,4"/>
+<!-- Module -->
+<g id="node1" class="node">
+<title>Module</title>
+<polygon fill="#337ab7" stroke="#337ab7" points="54,-24.27 0,-24.27 0,0 54,0 54,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="27" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Module</text>
+</g>
+<!-- Submodule -->
+<g id="node2" class="node">
+<title>Submodule</title>
+<polygon fill="#5bc0de" stroke="#5bc0de" points="144.13,-24.27 71.87,-24.27 71.87,0 144.13,0 144.13,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="108" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Submodule</text>
+</g>
+<!-- Subroutine -->
+<g id="node3" class="node">
+<title>Subroutine</title>
+<polygon fill="#d9534f" stroke="#d9534f" points="231.63,-24.27 162.37,-24.27 162.37,0 231.63,0 231.63,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="197" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Subroutine</text>
+</g>
+<!-- Function -->
+<g id="node4" class="node">
+<title>Function</title>
+<polygon fill="#d94e8f" stroke="#d94e8f" points="306.26,-24.27 249.74,-24.27 249.74,0 306.26,0 306.26,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="278" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Function</text>
+</g>
+<!-- Program -->
+<g id="node5" class="node">
+<title>Program</title>
+<polygon fill="#f0ad4e" stroke="#f0ad4e" points="381.26,-24.27 324.74,-24.27 324.74,0 381.26,0 381.26,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="353" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Program</text>
+</g>
+<!-- This Page&#39;s Entity -->
+<g id="node6" class="node">
+<title>This Page&#39;s Entity</title>
+<polygon fill="none" stroke="black" points="502.88,-24.27 399.12,-24.27 399.12,0 502.88,0 502.88,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="451" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50">This Page&#39;s Entity</text>
+</g>
+</g>
+</svg>
+
+<p>Solid arrows point from a submodule to the (sub)module which it is
+descended from. Dashed arrows point from a module or program unit to 
+modules which it uses.
+</p>
+ </div>
+            </div>
+          </div>
+        </div>
+            </li>
+        </ul>
+      </div>
+    </div>
+
+          <div class="card">
+      <h3 class="card-header card-title bg-light">Used by</h3>
+      <div class="card-body">
+        <ul class="list-group list-group-flush">
+            <li class="list-group-item">
+              <div class="depgraph"><?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+ "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<!-- Generated by graphviz version 14.1.2 (20260126.1125)
+ -->
+<!-- Title: module~~maneuver_module~~UsedByGraph Pages: 1 -->
+<svg id="modulemaneuver_moduleUsedByGraph" width="325pt" height="32pt"
+ viewBox="0.00 0.00 325.00 32.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="module~~maneuver_module~~UsedByGraph" class="graph" transform="scale(1 1) rotate(0) translate(4 28.27)">
+<title>module~~maneuver_module~~UsedByGraph</title>
+<polygon fill="white" stroke="none" points="-4,4 -4,-28.27 321.04,-28.27 321.04,4 -4,4"/>
+<!-- module~maneuver_module -->
+<g id="module~~maneuver_module~~UsedByGraph_node1" class="node">
+<title>module~maneuver_module</title>
+<polygon fill="none" stroke="black" points="112.02,-24.27 0,-24.27 0,0 112.02,0 112.02,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="56.01" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50">maneuver_module</text>
+</g>
+<!-- module~fortran_astrodynamics_toolkit -->
+<g id="module~~maneuver_module~~UsedByGraph_node2" class="node">
+<title>module~fortran_astrodynamics_toolkit</title>
+<g id="a_module~~maneuver_module~~UsedByGraph_node2"><a xlink:href="../module/fortran_astrodynamics_toolkit.html" xlink:title="fortran_astrodynamics_toolkit">
+<polygon fill="#337ab7" stroke="#337ab7" points="317.04,-24.27 148.02,-24.27 148.02,0 317.04,0 317.04,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="232.53" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">fortran_astrodynamics_toolkit</text>
+</a>
+</g>
+</g>
+<!-- module~fortran_astrodynamics_toolkit&#45;&gt;module~maneuver_module -->
+<g id="module~~maneuver_module~~UsedByGraph_edge1" class="edge">
+<title>module~fortran_astrodynamics_toolkit&#45;&gt;module~maneuver_module</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M147.59,-12.13C139.5,-12.13 131.36,-12.13 123.47,-12.13"/>
+<polygon fill="#000000" stroke="#000000" points="123.62,-8.64 113.62,-12.14 123.62,-15.64 123.62,-8.64"/>
+</g>
+</g>
+</svg>
+</div>          <div>
+            <a type="button" class="graph-help" data-bs-toggle="modal" href="#UsedByGraph-help-text">Help</a>
+          </div>
+          <div class="modal fade" id="UsedByGraph-help-text" tabindex="-1" role="dialog">
+            <div class="modal-dialog modal-lg" role="document">
+              <div class="modal-content">
+                <div class="modal-header">
+                  <h4 class="modal-title" id="-graph-help-label">Graph Key</h4>
+                  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+<p>Nodes of different colours represent the following: </p>
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+ "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<!-- Generated by graphviz version 14.1.2 (20260126.1125)
+ -->
+<!-- Title: Graph Key Pages: 1 -->
+<svg width="511pt" height="32pt"
+ viewBox="0.00 0.00 511.00 32.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(4 28.27)">
+<title>Graph Key</title>
+<polygon fill="white" stroke="none" points="-4,4 -4,-28.27 506.88,-28.27 506.88,4 -4,4"/>
+<!-- Module -->
+<g id="node1" class="node">
+<title>Module</title>
+<polygon fill="#337ab7" stroke="#337ab7" points="54,-24.27 0,-24.27 0,0 54,0 54,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="27" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Module</text>
+</g>
+<!-- Submodule -->
+<g id="node2" class="node">
+<title>Submodule</title>
+<polygon fill="#5bc0de" stroke="#5bc0de" points="144.13,-24.27 71.87,-24.27 71.87,0 144.13,0 144.13,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="108" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Submodule</text>
+</g>
+<!-- Subroutine -->
+<g id="node3" class="node">
+<title>Subroutine</title>
+<polygon fill="#d9534f" stroke="#d9534f" points="231.63,-24.27 162.37,-24.27 162.37,0 231.63,0 231.63,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="197" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Subroutine</text>
+</g>
+<!-- Function -->
+<g id="node4" class="node">
+<title>Function</title>
+<polygon fill="#d94e8f" stroke="#d94e8f" points="306.26,-24.27 249.74,-24.27 249.74,0 306.26,0 306.26,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="278" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Function</text>
+</g>
+<!-- Program -->
+<g id="node5" class="node">
+<title>Program</title>
+<polygon fill="#f0ad4e" stroke="#f0ad4e" points="381.26,-24.27 324.74,-24.27 324.74,0 381.26,0 381.26,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="353" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Program</text>
+</g>
+<!-- This Page&#39;s Entity -->
+<g id="node6" class="node">
+<title>This Page&#39;s Entity</title>
+<polygon fill="none" stroke="black" points="502.88,-24.27 399.12,-24.27 399.12,0 502.88,0 502.88,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="451" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50">This Page&#39;s Entity</text>
+</g>
+</g>
+</svg>
+
+<p>Solid arrows point from a submodule to the (sub)module which it is
+descended from. Dashed arrows point from a module or program unit to 
+modules which it uses.
+</p>
+ </div>
+            </div>
+          </div>
+        </div>
+            </li>
+        </ul>
+      </div>
+    </div>
+
+      <br>
+
+
+        <section>
+          <h2>Variables</h2>
+            <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Visibility</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+<th></th><th scope="col">Initial</th>        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-inertial_axes"></span>
+              integer,
+            </td>
+              <td>public,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>inertial_axes</strong></td>
+<td> =</td>
+                <td>0</td>
+            <td>
+                <p>the J2000 (ICRF) axes</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-lvlh_axes"></span>
+              integer,
+            </td>
+              <td>public,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>lvlh_axes</strong></td>
+<td> =</td>
+                <td>1</td>
+            <td>
+                <p>the LVLH axes (see <a href="../module/relative_motion_module.html">relative_motion_module</a>)</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-rsw_axes"></span>
+              integer,
+            </td>
+              <td>public,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>rsw_axes</strong></td>
+<td> =</td>
+                <td>2</td>
+            <td>
+                <p>the RSW axes (see <a href="../module/relative_motion_module.html">relative_motion_module</a>)</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-vuw_axes"></span>
+              integer,
+            </td>
+              <td>public,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>vuw_axes</strong></td>
+<td> =</td>
+                <td>3</td>
+            <td>
+                <p>the VUW axes (see <a href="../module/relative_motion_module.html">relative_motion_module</a>)</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+        </section>
+        <br>
+
+
+
+        <section>
+          <h2>Abstract Interfaces</h2>
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="interface-thrust_func"></span><h3>abstract interface
+        
+    </h3></div>
+    <ul class="list-group">
+      <li class="list-group-item">
+            <h3>
+    private  subroutine thrust_func(me, et, rv, mass, central_body, eph, thrust, mdot, status_ok, dthrust, dmdot)  
+
+    </h3>
+  <p>Compute the thrust and mass rate of an engine.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-me~66"></span>
+              class(<a href='../type/engine_class.html'>engine_class</a>),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>me</strong></td>
+            <td>
+                
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-et~25"></span>
+              real(kind=wp),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>et</strong></td>
+            <td>
+                <p>ephemeris time [sec]</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-rv~10"></span>
+              real(kind=wp),
+            </td>
+<td>intent(in),</td>
+              <td></td>            <td>
+              dimension(6)
+            </td>
+            <td>::</td>
+            <td><strong>rv</strong></td>
+            <td>
+                <p>state of the spacecraft w.r.t. the
+central body (ICRF) [km, km/s]</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-mass"></span>
+              real(kind=wp),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>mass</strong></td>
+            <td>
+                <p>spacecraft mass [kg]</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-central_body"></span>
+              type(<a href='../type/celestial_body.html'>celestial_body</a>),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>central_body</strong></td>
+            <td>
+                <p>the central body</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-eph~5"></span>
+              class(<a href='../type/ephemeris_class.html'>ephemeris_class</a>),
+            </td>
+<td>intent(in),</td>
+              <td></td>            <td>
+              pointer
+            </td>
+            <td>::</td>
+            <td><strong>eph</strong></td>
+            <td>
+                <p>the ephemeris (may not be associated)</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-thrust~2"></span>
+              real(kind=wp),
+            </td>
+<td>intent(out)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>thrust</strong></td>
+            <td>
+                <p>thrust [N]</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-mdot"></span>
+              real(kind=wp),
+            </td>
+<td>intent(out)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>mdot</strong></td>
+            <td>
+                <p>time derivative of the spacecraft mass
+(negative if mass is being used) [kg/s]</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-status_ok~16"></span>
+              logical,
+            </td>
+<td>intent(out)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>status_ok</strong></td>
+            <td>
+                <p>true if there were no problems</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-dthrust"></span>
+              real(kind=wp),
+            </td>
+<td>intent(out),</td>
+              <td>optional,</td>            <td>
+              dimension(7)
+            </td>
+            <td>::</td>
+            <td><strong>dthrust</strong></td>
+            <td>
+                <p>partials of <code>thrust</code> with respect
+to <script type="math/tex">[\mathbf{r},\mathbf{v},m]</script>
+</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-dmdot"></span>
+              real(kind=wp),
+            </td>
+<td>intent(out),</td>
+              <td>optional,</td>            <td>
+              dimension(7)
+            </td>
+            <td>::</td>
+            <td><strong>dmdot</strong></td>
+            <td>
+                <p>partials of <code>mdot</code> with respect
+to <script type="math/tex">[\mathbf{r},\mathbf{v},m]</script>
+</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+      </li>
+    </ul>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="interface-direction_func"></span><h3>abstract interface
+        
+    </h3></div>
+    <ul class="list-group">
+      <li class="list-group-item">
+            <h3>
+    private  subroutine direction_func(me, et, u, status_ok)  
+
+    </h3>
+  <p>Compute the thrust direction.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-me~67"></span>
+              class(<a href='../type/control_law_class.html'>control_law_class</a>),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>me</strong></td>
+            <td>
+                
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-et~26"></span>
+              real(kind=wp),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>et</strong></td>
+            <td>
+                <p>ephemeris time [sec]</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-u~12"></span>
+              real(kind=wp),
+            </td>
+<td>intent(out),</td>
+              <td></td>            <td>
+              dimension(3)
+            </td>
+            <td>::</td>
+            <td><strong>u</strong></td>
+            <td>
+                <p>thrust direction in the maneuver frame (unit vector)</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-status_ok~17"></span>
+              logical,
+            </td>
+<td>intent(out)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>status_ok</strong></td>
+            <td>
+                <p>true if there were no problems</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+      </li>
+    </ul>
+  </div>
+
+        </section>
+        <br>
+
+        <section>
+          <h2>Derived Types</h2>
+              <div class="card">
+    <div class="card-header codesum">
+      <span class="anchor" id="type-engine_class"></span>
+      <h3>
+        type, public, abstract&nbsp;::&nbsp;
+        <a href='../type/engine_class.html'>engine_class</a>
+        
+      </h3>
+    </div>
+    <div class="card-body">
+      <p>The base abstract class for a spacecraft engine.</p><a href="../type/engine_class.html" class="pull-right"><emph>Read more&hellip;</emph></a>
+
+
+
+
+        <h4>Type-Bound Procedures</h4>
+        <table class="table table-striped varlist">
+          <tbody>
+              <tr>
+                <td>  procedure(<a href='../interface/thrust_func.html'>thrust_func</a>), public, deferred ::
+  <strong><a href='../type/engine_class.html#boundprocedure-get_thrust'>get_thrust</a></strong></td>
+                  <td><p>compute the thrust and mass rate</p></td>
+              </tr>
+              <tr>
+                <td>  procedure, public ::
+  <strong><a href='../type/engine_class.html#boundprocedure-n_params'>n_params</a></strong> => <a href='/home/runner/work/Fortran-Astrodynamics-Toolkit/Fortran-Astrodynamics-Toolkit/doc/proc/engine_n_params.html'>engine_n_params</a></td>
+                  <td><p>the number of parameters (zero unless overridden)</p></td>
+              </tr>
+              <tr>
+                <td>  procedure, public ::
+  <strong><a href='../type/engine_class.html#boundprocedure-get_param_partials'>get_param_partials</a></strong> => <a href='/home/runner/work/Fortran-Astrodynamics-Toolkit/Fortran-Astrodynamics-Toolkit/doc/proc/engine_param_partials.html'>engine_param_partials</a></td>
+                  <td><p>compute the partials with respect to the parameters</p></td>
+              </tr>
+          </tbody>
+        </table>
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum">
+      <span class="anchor" id="type-constant_thrust_engine"></span>
+      <h3>
+        type, public, extends(<a href='../type/engine_class.html'>engine_class</a>)&nbsp;::&nbsp;
+        <a href='../type/constant_thrust_engine.html'>constant_thrust_engine</a>
+        
+      </h3>
+    </div>
+    <div class="card-body">
+      <p>An engine with constant thrust and specific impulse.</p><a href="../type/constant_thrust_engine.html" class="pull-right"><emph>Read more&hellip;</emph></a>
+
+        <h4>Components</h4>
+          <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Visibility</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+<th></th><th scope="col">Initial</th>        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-thrust"></span>
+              real(kind=wp),
+            </td>
+              <td>public</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>thrust</strong></td>
+<td> =</td>
+                <td>zero</td>
+            <td>
+<p>thrust [N]</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-isp"></span>
+              real(kind=wp),
+            </td>
+              <td>public</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>isp</strong></td>
+<td> =</td>
+                <td>zero</td>
+            <td>
+<p>specific impulse [sec]</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+
+
+        <h4>Type-Bound Procedures</h4>
+        <table class="table table-striped varlist">
+          <tbody>
+              <tr>
+                <td>  procedure, public ::
+  <strong><a href='../type/constant_thrust_engine.html#boundprocedure-initialize~6'>initialize</a></strong> => <a href='/home/runner/work/Fortran-Astrodynamics-Toolkit/Fortran-Astrodynamics-Toolkit/doc/proc/initialize_constant_thrust.html'>initialize_constant_thrust</a></td>
+                  <td></td>
+              </tr>
+              <tr>
+                <td>  procedure, public ::
+  <strong><a href='../type/constant_thrust_engine.html#boundprocedure-get_thrust~2'>get_thrust</a></strong> => <a href='/home/runner/work/Fortran-Astrodynamics-Toolkit/Fortran-Astrodynamics-Toolkit/doc/proc/constant_thrust.html'>constant_thrust</a></td>
+                  <td></td>
+              </tr>
+              <tr>
+                <td>  procedure, public ::
+  <strong><a href='../type/constant_thrust_engine.html#boundprocedure-n_params~2'>n_params</a></strong> => <a href='/home/runner/work/Fortran-Astrodynamics-Toolkit/Fortran-Astrodynamics-Toolkit/doc/proc/constant_thrust_n_params.html'>constant_thrust_n_params</a></td>
+                  <td></td>
+              </tr>
+              <tr>
+                <td>  procedure, public ::
+  <strong><a href='../type/constant_thrust_engine.html#boundprocedure-get_param_partials~2'>get_param_partials</a></strong> => <a href='/home/runner/work/Fortran-Astrodynamics-Toolkit/Fortran-Astrodynamics-Toolkit/doc/proc/constant_thrust_param_partials.html'>constant_thrust_param_partials</a></td>
+                  <td></td>
+              </tr>
+          </tbody>
+        </table>
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum">
+      <span class="anchor" id="type-control_law_class"></span>
+      <h3>
+        type, public, abstract&nbsp;::&nbsp;
+        <a href='../type/control_law_class.html'>control_law_class</a>
+        
+      </h3>
+    </div>
+    <div class="card-body">
+      <p>The base abstract class for a control law, which is the thrust
+direction in the maneuver frame as a function of time.</p><a href="../type/control_law_class.html" class="pull-right"><emph>Read more&hellip;</emph></a>
+
+
+
+
+        <h4>Type-Bound Procedures</h4>
+        <table class="table table-striped varlist">
+          <tbody>
+              <tr>
+                <td>  procedure(<a href='../interface/direction_func.html'>direction_func</a>), public, deferred ::
+  <strong><a href='../type/control_law_class.html#boundprocedure-get_direction'>get_direction</a></strong></td>
+                  <td><p>compute the thrust direction</p></td>
+              </tr>
+              <tr>
+                <td>  procedure, public ::
+  <strong><a href='../type/control_law_class.html#boundprocedure-n_params~3'>n_params</a></strong> => <a href='/home/runner/work/Fortran-Astrodynamics-Toolkit/Fortran-Astrodynamics-Toolkit/doc/proc/control_law_n_params.html'>control_law_n_params</a></td>
+                  <td><p>the number of parameters (zero unless overridden)</p></td>
+              </tr>
+              <tr>
+                <td>  procedure, public ::
+  <strong><a href='../type/control_law_class.html#boundprocedure-get_param_partials~3'>get_param_partials</a></strong> => <a href='/home/runner/work/Fortran-Astrodynamics-Toolkit/Fortran-Astrodynamics-Toolkit/doc/proc/control_law_param_partials.html'>control_law_param_partials</a></td>
+                  <td><p>compute the partials with respect to the parameters</p></td>
+              </tr>
+          </tbody>
+        </table>
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum">
+      <span class="anchor" id="type-quadratic_control_law"></span>
+      <h3>
+        type, public, extends(<a href='../type/control_law_class.html'>control_law_class</a>)&nbsp;::&nbsp;
+        <a href='../type/quadratic_control_law.html'>quadratic_control_law</a>
+        
+      </h3>
+    </div>
+    <div class="card-body">
+      <p>Right ascension <script type="math/tex">\alpha</script> and declination <script type="math/tex">\beta</script> that are quadratic functions of time:</p><a href="../type/quadratic_control_law.html" class="pull-right"><emph>Read more&hellip;</emph></a>
+
+        <h4>Components</h4>
+          <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Visibility</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+<th></th><th scope="col">Initial</th>        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-t0~8"></span>
+              real(kind=wp),
+            </td>
+              <td>public</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>t0</strong></td>
+<td> =</td>
+                <td>zero</td>
+            <td>
+<p>reference ephemeris time [sec]</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-alpha0~2"></span>
+              real(kind=wp),
+            </td>
+              <td>public</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>alpha0</strong></td>
+<td> =</td>
+                <td>zero</td>
+            <td>
+<p>right ascension at <code>t0</code> [rad]</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-alphadot"></span>
+              real(kind=wp),
+            </td>
+              <td>public</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>alphadot</strong></td>
+<td> =</td>
+                <td>zero</td>
+            <td>
+<p>right ascension rate at <code>t0</code> [rad/s]</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-alphaddot"></span>
+              real(kind=wp),
+            </td>
+              <td>public</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>alphaddot</strong></td>
+<td> =</td>
+                <td>zero</td>
+            <td>
+<p>right ascension acceleration [rad/s^2]</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-beta0"></span>
+              real(kind=wp),
+            </td>
+              <td>public</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>beta0</strong></td>
+<td> =</td>
+                <td>zero</td>
+            <td>
+<p>declination at <code>t0</code> [rad]</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-betadot"></span>
+              real(kind=wp),
+            </td>
+              <td>public</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>betadot</strong></td>
+<td> =</td>
+                <td>zero</td>
+            <td>
+<p>declination rate at <code>t0</code> [rad/s]</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-betaddot"></span>
+              real(kind=wp),
+            </td>
+              <td>public</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>betaddot</strong></td>
+<td> =</td>
+                <td>zero</td>
+            <td>
+<p>declination acceleration [rad/s^2]</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+
+
+        <h4>Type-Bound Procedures</h4>
+        <table class="table table-striped varlist">
+          <tbody>
+              <tr>
+                <td>  procedure, public ::
+  <strong><a href='../type/quadratic_control_law.html#boundprocedure-initialize~7'>initialize</a></strong> => <a href='/home/runner/work/Fortran-Astrodynamics-Toolkit/Fortran-Astrodynamics-Toolkit/doc/proc/initialize_quadratic_control_law.html'>initialize_quadratic_control_law</a></td>
+                  <td></td>
+              </tr>
+              <tr>
+                <td>  procedure, public ::
+  <strong><a href='../type/quadratic_control_law.html#boundprocedure-get_angles'>get_angles</a></strong> => <a href='/home/runner/work/Fortran-Astrodynamics-Toolkit/Fortran-Astrodynamics-Toolkit/doc/proc/quadratic_control_law_angles.html'>quadratic_control_law_angles</a></td>
+                  <td></td>
+              </tr>
+              <tr>
+                <td>  procedure, public ::
+  <strong><a href='../type/quadratic_control_law.html#boundprocedure-get_direction~2'>get_direction</a></strong> => <a href='/home/runner/work/Fortran-Astrodynamics-Toolkit/Fortran-Astrodynamics-Toolkit/doc/proc/quadratic_control_law_direction.html'>quadratic_control_law_direction</a></td>
+                  <td></td>
+              </tr>
+              <tr>
+                <td>  procedure, public ::
+  <strong><a href='../type/quadratic_control_law.html#boundprocedure-n_params~4'>n_params</a></strong> => <a href='/home/runner/work/Fortran-Astrodynamics-Toolkit/Fortran-Astrodynamics-Toolkit/doc/proc/quadratic_control_law_n_params.html'>quadratic_control_law_n_params</a></td>
+                  <td></td>
+              </tr>
+              <tr>
+                <td>  procedure, public ::
+  <strong><a href='../type/quadratic_control_law.html#boundprocedure-get_param_partials~4'>get_param_partials</a></strong> => <a href='/home/runner/work/Fortran-Astrodynamics-Toolkit/Fortran-Astrodynamics-Toolkit/doc/proc/quadratic_control_law_param_partials.html'>quadratic_control_law_param_partials</a></td>
+                  <td></td>
+              </tr>
+          </tbody>
+        </table>
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum">
+      <span class="anchor" id="type-maneuver_frame"></span>
+      <h3>
+        type, public&nbsp;::&nbsp;
+        <a href='../type/maneuver_frame.html'>maneuver_frame</a>
+        
+      </h3>
+    </div>
+    <div class="card-body">
+      <p>The frame that the thrust direction is defined in, which is the axes, and the
+body that they are relative to. For example, J2000-Earth-LVLH is
+<code>maneuver_frame(body_earth,lvlh_axes)</code>.</p><a href="../type/maneuver_frame.html" class="pull-right"><emph>Read more&hellip;</emph></a>
+
+        <h4>Components</h4>
+          <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Visibility</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+<th></th><th scope="col">Initial</th>        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-body"></span>
+              type(<a href='../type/celestial_body.html'>celestial_body</a>),
+            </td>
+              <td>public</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>body</strong></td>
+<td> =</td>
+                <td>body_earth</td>
+            <td>
+<p>the state of the spacecraft with respect to this
+body is used to compute the axes
+(it is not used for <code>inertial_axes</code>)</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-axes"></span>
+              integer,
+            </td>
+              <td>public</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>axes</strong></td>
+<td> =</td>
+                <td>inertial_axes</td>
+            <td>
+<p>the axes: <code>inertial_axes</code>, <code>lvlh_axes</code>, <code>rsw_axes</code>, or <code>vuw_axes</code></p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+
+
+        <h4>Type-Bound Procedures</h4>
+        <table class="table table-striped varlist">
+          <tbody>
+              <tr>
+                <td>  procedure, public ::
+  <strong><a href='../type/maneuver_frame.html#boundprocedure-name~3'>name</a></strong> => <a href='/home/runner/work/Fortran-Astrodynamics-Toolkit/Fortran-Astrodynamics-Toolkit/doc/proc/maneuver_frame_name.html'>maneuver_frame_name</a></td>
+                  <td></td>
+              </tr>
+              <tr>
+                <td>  procedure, public ::
+  <strong><a href='../type/maneuver_frame.html#boundprocedure-rotate'>rotate</a></strong> => <a href='/home/runner/work/Fortran-Astrodynamics-Toolkit/Fortran-Astrodynamics-Toolkit/doc/proc/rotate_from_maneuver_frame.html'>rotate_from_maneuver_frame</a></td>
+                  <td></td>
+              </tr>
+          </tbody>
+        </table>
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum">
+      <span class="anchor" id="type-maneuver_force"></span>
+      <h3>
+        type, public, extends(<a href='../type/force_class.html'>force_class</a>)&nbsp;::&nbsp;
+        <a href='../type/maneuver_force.html'>maneuver_force</a>
+        
+      </h3>
+    </div>
+    <div class="card-body">
+      <p>A finite burn maneuver.</p>
+
+        <h4>Components</h4>
+          <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Visibility</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+<th></th><th scope="col">Initial</th>        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-name~5"></span>
+              character(len=:),
+            </td>
+              <td>public,</td>
+            <td>
+              allocatable
+            </td>
+            <td>::</td>
+            <td><strong>name</strong></td>
+                <td></td>
+                <td></td>
+            <td>
+<p>name of the force (used for error messages)</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-enabled"></span>
+              logical,
+            </td>
+              <td>public</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>enabled</strong></td>
+<td> =</td>
+                <td>.true.</td>
+            <td>
+<p>if false, the force is ignored by the <a href="../type/force_model_class.html">force_model_class</a></p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-has_central_gravity"></span>
+              logical,
+            </td>
+              <td>public</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>has_central_gravity</strong></td>
+<td> =</td>
+                <td>.false.</td>
+            <td>
+<p>if this force includes the point mass
+gravity of the central body. Only one force in
+a <a href="../type/force_model_class.html">force_model_class</a> can have this.</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-engine"></span>
+              class(<a href='../type/engine_class.html'>engine_class</a>),
+            </td>
+              <td>public,</td>
+            <td>
+              allocatable
+            </td>
+            <td>::</td>
+            <td><strong>engine</strong></td>
+                <td></td>
+                <td></td>
+            <td>
+<p>the engine</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-control_law"></span>
+              class(<a href='../type/control_law_class.html'>control_law_class</a>),
+            </td>
+              <td>public,</td>
+            <td>
+              allocatable
+            </td>
+            <td>::</td>
+            <td><strong>control_law</strong></td>
+                <td></td>
+                <td></td>
+            <td>
+<p>the control law</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-frame"></span>
+              type(<a href='../type/maneuver_frame.html'>maneuver_frame</a>),
+            </td>
+              <td>public</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>frame</strong></td>
+                <td></td>
+                <td></td>
+            <td>
+<p>the frame for the thrust direction</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+
+
+        <h4>Type-Bound Procedures</h4>
+        <table class="table table-striped varlist">
+          <tbody>
+              <tr>
+                <td>  procedure, public ::
+  <strong><a href='../type/maneuver_force.html#boundprocedure-initialize~8'>initialize</a></strong> => <a href='/home/runner/work/Fortran-Astrodynamics-Toolkit/Fortran-Astrodynamics-Toolkit/doc/proc/initialize_maneuver.html'>initialize_maneuver</a></td>
+                  <td></td>
+              </tr>
+              <tr>
+                <td>  procedure, public ::
+  <strong><a href='../type/maneuver_force.html#boundprocedure-get_acc'>get_acc</a></strong> => <a href='/home/runner/work/Fortran-Astrodynamics-Toolkit/Fortran-Astrodynamics-Toolkit/doc/proc/maneuver_acc.html'>maneuver_acc</a></td>
+                  <td></td>
+              </tr>
+              <tr>
+                <td>  procedure, public ::
+  <strong><a href='../type/maneuver_force.html#boundprocedure-get_mass_rate'>get_mass_rate</a></strong> => <a href='/home/runner/work/Fortran-Astrodynamics-Toolkit/Fortran-Astrodynamics-Toolkit/doc/proc/maneuver_mass_rate.html'>maneuver_mass_rate</a></td>
+                  <td></td>
+              </tr>
+              <tr>
+                <td>  procedure, public ::
+  <strong><a href='../type/maneuver_force.html#boundprocedure-n_params~5'>n_params</a></strong> => <a href='/home/runner/work/Fortran-Astrodynamics-Toolkit/Fortran-Astrodynamics-Toolkit/doc/proc/maneuver_n_params.html'>maneuver_n_params</a></td>
+                  <td></td>
+              </tr>
+              <tr>
+                <td>  procedure, public ::
+  <strong><a href='../type/maneuver_force.html#boundprocedure-get_param_partials~5'>get_param_partials</a></strong> => <a href='/home/runner/work/Fortran-Astrodynamics-Toolkit/Fortran-Astrodynamics-Toolkit/doc/proc/maneuver_param_partials.html'>maneuver_param_partials</a></td>
+                  <td></td>
+              </tr>
+          </tbody>
+        </table>
+    </div>
+  </div>
+
+        </section>
+        <br>
+
+        <section>
+          <h2>Functions</h2>
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-engine_n_params"></span> <h3>private pure function <a href='../proc/engine_n_params.html'>engine_n_params</a>(me) result(n)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>The default number of parameters for an <a href="../type/engine_class.html">engine_class</a>, which is zero.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-me~68"></span>
+              class(<a href='../type/engine_class.html'>engine_class</a>),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>me</strong></td>
+            <td>
+
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+    <h4>
+    Return Value
+    <small>integer</small>
+    </h4>
+    <p>number of parameters</p>
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-control_law_n_params"></span> <h3>private pure function <a href='../proc/control_law_n_params.html'>control_law_n_params</a>(me) result(n)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>The default number of parameters for a <a href="../type/control_law_class.html">control_law_class</a>, which is zero.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-me~70"></span>
+              class(<a href='../type/control_law_class.html'>control_law_class</a>),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>me</strong></td>
+            <td>
+
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+    <h4>
+    Return Value
+    <small>integer</small>
+    </h4>
+    <p>number of parameters</p>
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-constant_thrust_n_params"></span> <h3>private pure function <a href='../proc/constant_thrust_n_params.html'>constant_thrust_n_params</a>(me) result(n)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>Number of parameters for a <a href="../type/constant_thrust_engine.html">constant_thrust_engine</a>.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-me~74"></span>
+              class(<a href='../type/constant_thrust_engine.html'>constant_thrust_engine</a>),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>me</strong></td>
+            <td>
+
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+    <h4>
+    Return Value
+    <small>integer</small>
+    </h4>
+    
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-quadratic_control_law_n_params"></span> <h3>private pure function <a href='../proc/quadratic_control_law_n_params.html'>quadratic_control_law_n_params</a>(me) result(n)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>Number of parameters for a <a href="../type/quadratic_control_law.html">quadratic_control_law</a>.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-me~79"></span>
+              class(<a href='../type/quadratic_control_law.html'>quadratic_control_law</a>),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>me</strong></td>
+            <td>
+
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+    <h4>
+    Return Value
+    <small>integer</small>
+    </h4>
+    
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-maneuver_frame_name"></span> <h3>private pure function <a href='../proc/maneuver_frame_name.html'>maneuver_frame_name</a>(me) result(name)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>The name of a <a href="../type/maneuver_frame.html">maneuver_frame</a>. For example, <code>J2000-Earth-LVLH</code>.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-me~81"></span>
+              class(<a href='../type/maneuver_frame.html'>maneuver_frame</a>),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>me</strong></td>
+            <td>
+
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+    <h4>
+    Return Value
+    <small>character(len=:), allocatable</small>
+    </h4>
+    
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-maneuver_n_params"></span> <h3>private pure function <a href='../proc/maneuver_n_params.html'>maneuver_n_params</a>(me) result(n)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>Number of parameters for a <a href="../type/maneuver_force.html">maneuver_force</a>: the ones for the
+control law, and then the ones for the engine.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-me~86"></span>
+              class(<a href='../type/maneuver_force.html'>maneuver_force</a>),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>me</strong></td>
+            <td>
+
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+    <h4>
+    Return Value
+    <small>integer</small>
+    </h4>
+    
+
+    </div>
+  </div>
+
+        </section>
+        <br>
+
+        <section>
+          <h2>Subroutines</h2>
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-engine_param_partials"></span> <h3>private  subroutine <a href='../proc/engine_param_partials.html'>engine_param_partials</a>(me, et, rv, mass, central_body, eph, dthrust, dmdot, status_ok)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>The default parameter partials for an <a href="../type/engine_class.html">engine_class</a>.
+This is only valid if there aren't any parameters.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-me~69"></span>
+              class(<a href='../type/engine_class.html'>engine_class</a>),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>me</strong></td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-et~27"></span>
+              real(kind=wp),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>et</strong></td>
+            <td>
+<p>ephemeris time [sec]</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-rv~11"></span>
+              real(kind=wp),
+            </td>
+<td>intent(in),</td>
+              <td></td>            <td>
+              dimension(6)
+            </td>
+            <td>::</td>
+            <td><strong>rv</strong></td>
+            <td>
+<p>state of the spacecraft w.r.t. the
+central body (ICRF) [km, km/s]</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-mass~2"></span>
+              real(kind=wp),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>mass</strong></td>
+            <td>
+<p>spacecraft mass [kg]</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-central_body~2"></span>
+              type(<a href='../type/celestial_body.html'>celestial_body</a>),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>central_body</strong></td>
+            <td>
+<p>the central body</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-eph~6"></span>
+              class(<a href='../type/ephemeris_class.html'>ephemeris_class</a>),
+            </td>
+<td>intent(in),</td>
+              <td></td>            <td>
+              pointer
+            </td>
+            <td>::</td>
+            <td><strong>eph</strong></td>
+            <td>
+<p>the ephemeris (may not be associated)</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-dthrust~2"></span>
+              real(kind=wp),
+            </td>
+<td>intent(out),</td>
+              <td></td>            <td>
+              dimension(:)
+            </td>
+            <td>::</td>
+            <td><strong>dthrust</strong></td>
+            <td>
+<p>partials of the thrust with respect to
+the parameters (size is <code>n_params()</code>)</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-dmdot~2"></span>
+              real(kind=wp),
+            </td>
+<td>intent(out),</td>
+              <td></td>            <td>
+              dimension(:)
+            </td>
+            <td>::</td>
+            <td><strong>dmdot</strong></td>
+            <td>
+<p>partials of the mass rate with respect to
+the parameters (size is <code>n_params()</code>)</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-status_ok~18"></span>
+              logical,
+            </td>
+<td>intent(out)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>status_ok</strong></td>
+            <td>
+<p>true if there were no problems</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-control_law_param_partials"></span> <h3>private  subroutine <a href='../proc/control_law_param_partials.html'>control_law_param_partials</a>(me, et, du, status_ok)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>The default parameter partials for a <a href="../type/control_law_class.html">control_law_class</a>.
+This is only valid if there aren't any parameters.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-me~71"></span>
+              class(<a href='../type/control_law_class.html'>control_law_class</a>),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>me</strong></td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-et~28"></span>
+              real(kind=wp),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>et</strong></td>
+            <td>
+<p>ephemeris time [sec]</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-du"></span>
+              real(kind=wp),
+            </td>
+<td>intent(out),</td>
+              <td></td>            <td>
+              dimension(:,:)
+            </td>
+            <td>::</td>
+            <td><strong>du</strong></td>
+            <td>
+<p>partials of the thrust direction (in the maneuver
+frame) with respect to the parameters
+(size is <code>3 x n_params()</code>)</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-status_ok~19"></span>
+              logical,
+            </td>
+<td>intent(out)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>status_ok</strong></td>
+            <td>
+<p>true if there were no problems</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-initialize_constant_thrust"></span> <h3>private  subroutine <a href='../proc/initialize_constant_thrust.html'>initialize_constant_thrust</a>(me, thrust, isp)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>Initialize a <a href="../type/constant_thrust_engine.html">constant_thrust_engine</a>.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-me~72"></span>
+              class(<a href='../type/constant_thrust_engine.html'>constant_thrust_engine</a>),
+            </td>
+<td>intent(out)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>me</strong></td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-thrust~3"></span>
+              real(kind=wp),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>thrust</strong></td>
+            <td>
+<p>thrust (must be &gt;=0) [N]</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-isp~2"></span>
+              real(kind=wp),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>isp</strong></td>
+            <td>
+<p>specific impulse (must be &gt;0) [sec]</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-constant_thrust"></span> <h3>private  subroutine <a href='../proc/constant_thrust.html'>constant_thrust</a>(me, et, rv, mass, central_body, eph, thrust, mdot, status_ok, dthrust, dmdot)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>Thrust and mass rate for a <a href="../type/constant_thrust_engine.html">constant_thrust_engine</a>.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-me~73"></span>
+              class(<a href='../type/constant_thrust_engine.html'>constant_thrust_engine</a>),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>me</strong></td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-et~29"></span>
+              real(kind=wp),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>et</strong></td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-rv~12"></span>
+              real(kind=wp),
+            </td>
+<td>intent(in),</td>
+              <td></td>            <td>
+              dimension(6)
+            </td>
+            <td>::</td>
+            <td><strong>rv</strong></td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-mass~3"></span>
+              real(kind=wp),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>mass</strong></td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-central_body~3"></span>
+              type(<a href='../type/celestial_body.html'>celestial_body</a>),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>central_body</strong></td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-eph~7"></span>
+              class(<a href='../type/ephemeris_class.html'>ephemeris_class</a>),
+            </td>
+<td>intent(in),</td>
+              <td></td>            <td>
+              pointer
+            </td>
+            <td>::</td>
+            <td><strong>eph</strong></td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-thrust~4"></span>
+              real(kind=wp),
+            </td>
+<td>intent(out)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>thrust</strong></td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-mdot~2"></span>
+              real(kind=wp),
+            </td>
+<td>intent(out)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>mdot</strong></td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-status_ok~20"></span>
+              logical,
+            </td>
+<td>intent(out)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>status_ok</strong></td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-dthrust~3"></span>
+              real(kind=wp),
+            </td>
+<td>intent(out),</td>
+              <td>optional,</td>            <td>
+              dimension(7)
+            </td>
+            <td>::</td>
+            <td><strong>dthrust</strong></td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-dmdot~3"></span>
+              real(kind=wp),
+            </td>
+<td>intent(out),</td>
+              <td>optional,</td>            <td>
+              dimension(7)
+            </td>
+            <td>::</td>
+            <td><strong>dmdot</strong></td>
+            <td>
+
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-constant_thrust_param_partials"></span> <h3>private  subroutine <a href='../proc/constant_thrust_param_partials.html'>constant_thrust_param_partials</a>(me, et, rv, mass, central_body, eph, dthrust, dmdot, status_ok)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>Partials with respect to the thrust and specific
+impulse for a <a href="../type/constant_thrust_engine.html">constant_thrust_engine</a>.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-me~75"></span>
+              class(<a href='../type/constant_thrust_engine.html'>constant_thrust_engine</a>),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>me</strong></td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-et~30"></span>
+              real(kind=wp),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>et</strong></td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-rv~13"></span>
+              real(kind=wp),
+            </td>
+<td>intent(in),</td>
+              <td></td>            <td>
+              dimension(6)
+            </td>
+            <td>::</td>
+            <td><strong>rv</strong></td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-mass~4"></span>
+              real(kind=wp),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>mass</strong></td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-central_body~4"></span>
+              type(<a href='../type/celestial_body.html'>celestial_body</a>),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>central_body</strong></td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-eph~8"></span>
+              class(<a href='../type/ephemeris_class.html'>ephemeris_class</a>),
+            </td>
+<td>intent(in),</td>
+              <td></td>            <td>
+              pointer
+            </td>
+            <td>::</td>
+            <td><strong>eph</strong></td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-dthrust~4"></span>
+              real(kind=wp),
+            </td>
+<td>intent(out),</td>
+              <td></td>            <td>
+              dimension(:)
+            </td>
+            <td>::</td>
+            <td><strong>dthrust</strong></td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-dmdot~4"></span>
+              real(kind=wp),
+            </td>
+<td>intent(out),</td>
+              <td></td>            <td>
+              dimension(:)
+            </td>
+            <td>::</td>
+            <td><strong>dmdot</strong></td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-status_ok~21"></span>
+              logical,
+            </td>
+<td>intent(out)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>status_ok</strong></td>
+            <td>
+
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-initialize_quadratic_control_law"></span> <h3>private  subroutine <a href='../proc/initialize_quadratic_control_law.html'>initialize_quadratic_control_law</a>(me, t0, alpha0, beta0, alphadot, betadot, alphaddot, betaddot)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>Initialize a <a href="../type/quadratic_control_law.html">quadratic_control_law</a>.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-me~76"></span>
+              class(<a href='../type/quadratic_control_law.html'>quadratic_control_law</a>),
+            </td>
+<td>intent(out)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>me</strong></td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-t0~9"></span>
+              real(kind=wp),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>t0</strong></td>
+            <td>
+<p>reference ephemeris time [sec]</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-alpha0~3"></span>
+              real(kind=wp),
+            </td>
+<td>intent(in),</td>
+              <td>optional</td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>alpha0</strong></td>
+            <td>
+<p>right ascension at <code>t0</code> [rad] [default is 0]</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-beta0~2"></span>
+              real(kind=wp),
+            </td>
+<td>intent(in),</td>
+              <td>optional</td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>beta0</strong></td>
+            <td>
+<p>declination at <code>t0</code> [rad] [default is 0]</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-alphadot~2"></span>
+              real(kind=wp),
+            </td>
+<td>intent(in),</td>
+              <td>optional</td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>alphadot</strong></td>
+            <td>
+<p>right ascension rate at <code>t0</code> [rad/s] [default is 0]</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-betadot~2"></span>
+              real(kind=wp),
+            </td>
+<td>intent(in),</td>
+              <td>optional</td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>betadot</strong></td>
+            <td>
+<p>declination rate at <code>t0</code> [rad/s] [default is 0]</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-alphaddot~2"></span>
+              real(kind=wp),
+            </td>
+<td>intent(in),</td>
+              <td>optional</td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>alphaddot</strong></td>
+            <td>
+<p>right ascension acceleration [rad/s^2] [default is 0]</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-betaddot~2"></span>
+              real(kind=wp),
+            </td>
+<td>intent(in),</td>
+              <td>optional</td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>betaddot</strong></td>
+            <td>
+<p>declination acceleration [rad/s^2] [default is 0]</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-quadratic_control_law_angles"></span> <h3>private pure subroutine <a href='../proc/quadratic_control_law_angles.html'>quadratic_control_law_angles</a>(me, et, alpha, beta)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>Right ascension and declination for a <a href="../type/quadratic_control_law.html">quadratic_control_law</a>.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-me~77"></span>
+              class(<a href='../type/quadratic_control_law.html'>quadratic_control_law</a>),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>me</strong></td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-et~31"></span>
+              real(kind=wp),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>et</strong></td>
+            <td>
+<p>ephemeris time [sec]</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-alpha~6"></span>
+              real(kind=wp),
+            </td>
+<td>intent(out)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>alpha</strong></td>
+            <td>
+<p>right ascension [rad]</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-beta~3"></span>
+              real(kind=wp),
+            </td>
+<td>intent(out)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>beta</strong></td>
+            <td>
+<p>declination [rad]</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-quadratic_control_law_direction"></span> <h3>private  subroutine <a href='../proc/quadratic_control_law_direction.html'>quadratic_control_law_direction</a>(me, et, u, status_ok)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>Thrust direction for a <a href="../type/quadratic_control_law.html">quadratic_control_law</a>.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-me~78"></span>
+              class(<a href='../type/quadratic_control_law.html'>quadratic_control_law</a>),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>me</strong></td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-et~32"></span>
+              real(kind=wp),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>et</strong></td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-u~13"></span>
+              real(kind=wp),
+            </td>
+<td>intent(out),</td>
+              <td></td>            <td>
+              dimension(3)
+            </td>
+            <td>::</td>
+            <td><strong>u</strong></td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-status_ok~22"></span>
+              logical,
+            </td>
+<td>intent(out)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>status_ok</strong></td>
+            <td>
+
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-quadratic_control_law_param_partials"></span> <h3>private  subroutine <a href='../proc/quadratic_control_law_param_partials.html'>quadratic_control_law_param_partials</a>(me, et, du, status_ok)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>Partials of the thrust direction with respect to the
+parameters for a <a href="../type/quadratic_control_law.html">quadratic_control_law</a>.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-me~80"></span>
+              class(<a href='../type/quadratic_control_law.html'>quadratic_control_law</a>),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>me</strong></td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-et~33"></span>
+              real(kind=wp),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>et</strong></td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-du~2"></span>
+              real(kind=wp),
+            </td>
+<td>intent(out),</td>
+              <td></td>            <td>
+              dimension(:,:)
+            </td>
+            <td>::</td>
+            <td><strong>du</strong></td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-status_ok~23"></span>
+              logical,
+            </td>
+<td>intent(out)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>status_ok</strong></td>
+            <td>
+
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-rotate_from_maneuver_frame"></span> <h3>private  subroutine <a href='../proc/rotate_from_maneuver_frame.html'>rotate_from_maneuver_frame</a>(me, et, rv, central_body, eph, u, w, status_ok, rotmat, dwdr, dwdv)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>Rotate a vector from the <a href="../type/maneuver_frame.html">maneuver_frame</a> to the ICRF. Optionally,
+compute the partials of the rotated vector with respect to the state of the spacecraft
+(for a constant vector in the maneuver frame).</p><a href="../proc/rotate_from_maneuver_frame.html" class="pull-right"><emph>Read more&hellip;</emph></a>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-me~82"></span>
+              class(<a href='../type/maneuver_frame.html'>maneuver_frame</a>),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>me</strong></td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-et~34"></span>
+              real(kind=wp),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>et</strong></td>
+            <td>
+<p>ephemeris time [sec]</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-rv~14"></span>
+              real(kind=wp),
+            </td>
+<td>intent(in),</td>
+              <td></td>            <td>
+              dimension(6)
+            </td>
+            <td>::</td>
+            <td><strong>rv</strong></td>
+            <td>
+<p>state of the spacecraft w.r.t. the
+central body (ICRF) [km, km/s]</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-central_body~5"></span>
+              type(<a href='../type/celestial_body.html'>celestial_body</a>),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>central_body</strong></td>
+            <td>
+<p>the central body</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-eph~9"></span>
+              class(<a href='../type/ephemeris_class.html'>ephemeris_class</a>),
+            </td>
+<td>intent(in),</td>
+              <td></td>            <td>
+              pointer
+            </td>
+            <td>::</td>
+            <td><strong>eph</strong></td>
+            <td>
+<p>the ephemeris (only required if <code>me%body</code> is
+not the central body)</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-u~14"></span>
+              real(kind=wp),
+            </td>
+<td>intent(in),</td>
+              <td></td>            <td>
+              dimension(3)
+            </td>
+            <td>::</td>
+            <td><strong>u</strong></td>
+            <td>
+<p>vector in the maneuver frame</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-w~27"></span>
+              real(kind=wp),
+            </td>
+<td>intent(out),</td>
+              <td></td>            <td>
+              dimension(3)
+            </td>
+            <td>::</td>
+            <td><strong>w</strong></td>
+            <td>
+<p>vector in the ICRF</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-status_ok~24"></span>
+              logical,
+            </td>
+<td>intent(out)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>status_ok</strong></td>
+            <td>
+<p>true if there were no problems</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-rotmat~8"></span>
+              real(kind=wp),
+            </td>
+<td>intent(out),</td>
+              <td>optional,</td>            <td>
+              dimension(3,3)
+            </td>
+            <td>::</td>
+            <td><strong>rotmat</strong></td>
+            <td>
+<p>rotation matrix from the maneuver frame to the ICRF</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-dwdr"></span>
+              real(kind=wp),
+            </td>
+<td>intent(out),</td>
+              <td>optional,</td>            <td>
+              dimension(3,3)
+            </td>
+            <td>::</td>
+            <td><strong>dwdr</strong></td>
+            <td>
+<p>
+<script type="math/tex"> \partial \mathbf{w}/\partial \mathbf{r} </script> [1/km]</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-dwdv"></span>
+              real(kind=wp),
+            </td>
+<td>intent(out),</td>
+              <td>optional,</td>            <td>
+              dimension(3,3)
+            </td>
+            <td>::</td>
+            <td><strong>dwdv</strong></td>
+            <td>
+<p>
+<script type="math/tex"> \partial \mathbf{w}/\partial \mathbf{v} </script> [s/km]</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-initialize_maneuver"></span> <h3>private  subroutine <a href='../proc/initialize_maneuver.html'>initialize_maneuver</a>(me, engine, control_law, frame)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>Initialize a <a href="../type/maneuver_force.html">maneuver_force</a>.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-me~83"></span>
+              class(<a href='../type/maneuver_force.html'>maneuver_force</a>),
+            </td>
+<td>intent(out)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>me</strong></td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-engine~2"></span>
+              class(<a href='../type/engine_class.html'>engine_class</a>),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>engine</strong></td>
+            <td>
+<p>the engine (a copy of this is made)</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-control_law~2"></span>
+              class(<a href='../type/control_law_class.html'>control_law_class</a>),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>control_law</strong></td>
+            <td>
+<p>the control law (a copy of this is made)</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-frame~2"></span>
+              type(<a href='../type/maneuver_frame.html'>maneuver_frame</a>),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>frame</strong></td>
+            <td>
+<p>the frame for the thrust direction</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-maneuver_acc"></span> <h3>private  subroutine <a href='../proc/maneuver_acc.html'>maneuver_acc</a>(me, et, rv, mass, central_body, eph, acc, status_ok, dadr, dadv, dadm)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>Acceleration due to a <a href="../type/maneuver_force.html">maneuver_force</a>.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-me~84"></span>
+              class(<a href='../type/maneuver_force.html'>maneuver_force</a>),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>me</strong></td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-et~35"></span>
+              real(kind=wp),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>et</strong></td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-rv~15"></span>
+              real(kind=wp),
+            </td>
+<td>intent(in),</td>
+              <td></td>            <td>
+              dimension(6)
+            </td>
+            <td>::</td>
+            <td><strong>rv</strong></td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-mass~5"></span>
+              real(kind=wp),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>mass</strong></td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-central_body~6"></span>
+              type(<a href='../type/celestial_body.html'>celestial_body</a>),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>central_body</strong></td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-eph~10"></span>
+              class(<a href='../type/ephemeris_class.html'>ephemeris_class</a>),
+            </td>
+<td>intent(in),</td>
+              <td></td>            <td>
+              pointer
+            </td>
+            <td>::</td>
+            <td><strong>eph</strong></td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-acc~9"></span>
+              real(kind=wp),
+            </td>
+<td>intent(out),</td>
+              <td></td>            <td>
+              dimension(3)
+            </td>
+            <td>::</td>
+            <td><strong>acc</strong></td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-status_ok~25"></span>
+              logical,
+            </td>
+<td>intent(out)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>status_ok</strong></td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-dadr~3"></span>
+              real(kind=wp),
+            </td>
+<td>intent(out),</td>
+              <td>optional,</td>            <td>
+              dimension(3,3)
+            </td>
+            <td>::</td>
+            <td><strong>dadr</strong></td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-dadv~4"></span>
+              real(kind=wp),
+            </td>
+<td>intent(out),</td>
+              <td>optional,</td>            <td>
+              dimension(3,3)
+            </td>
+            <td>::</td>
+            <td><strong>dadv</strong></td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-dadm"></span>
+              real(kind=wp),
+            </td>
+<td>intent(out),</td>
+              <td>optional,</td>            <td>
+              dimension(3)
+            </td>
+            <td>::</td>
+            <td><strong>dadm</strong></td>
+            <td>
+
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-maneuver_mass_rate"></span> <h3>private  subroutine <a href='../proc/maneuver_mass_rate.html'>maneuver_mass_rate</a>(me, et, rv, mass, central_body, eph, mdot, status_ok, dmdot)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>Mass rate due to a <a href="../type/maneuver_force.html">maneuver_force</a>.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-me~85"></span>
+              class(<a href='../type/maneuver_force.html'>maneuver_force</a>),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>me</strong></td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-et~36"></span>
+              real(kind=wp),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>et</strong></td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-rv~16"></span>
+              real(kind=wp),
+            </td>
+<td>intent(in),</td>
+              <td></td>            <td>
+              dimension(6)
+            </td>
+            <td>::</td>
+            <td><strong>rv</strong></td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-mass~6"></span>
+              real(kind=wp),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>mass</strong></td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-central_body~7"></span>
+              type(<a href='../type/celestial_body.html'>celestial_body</a>),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>central_body</strong></td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-eph~11"></span>
+              class(<a href='../type/ephemeris_class.html'>ephemeris_class</a>),
+            </td>
+<td>intent(in),</td>
+              <td></td>            <td>
+              pointer
+            </td>
+            <td>::</td>
+            <td><strong>eph</strong></td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-mdot~4"></span>
+              real(kind=wp),
+            </td>
+<td>intent(out)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>mdot</strong></td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-status_ok~26"></span>
+              logical,
+            </td>
+<td>intent(out)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>status_ok</strong></td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-dmdot~5"></span>
+              real(kind=wp),
+            </td>
+<td>intent(out),</td>
+              <td>optional,</td>            <td>
+              dimension(7)
+            </td>
+            <td>::</td>
+            <td><strong>dmdot</strong></td>
+            <td>
+
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-maneuver_param_partials"></span> <h3>private  subroutine <a href='../proc/maneuver_param_partials.html'>maneuver_param_partials</a>(me, et, rv, mass, central_body, eph, dadp, dmdotdp, status_ok)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>Partials of the acceleration and mass rate with respect
+to the parameters for a <a href="../type/maneuver_force.html">maneuver_force</a>.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-me~87"></span>
+              class(<a href='../type/maneuver_force.html'>maneuver_force</a>),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>me</strong></td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-et~37"></span>
+              real(kind=wp),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>et</strong></td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-rv~17"></span>
+              real(kind=wp),
+            </td>
+<td>intent(in),</td>
+              <td></td>            <td>
+              dimension(6)
+            </td>
+            <td>::</td>
+            <td><strong>rv</strong></td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-mass~7"></span>
+              real(kind=wp),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>mass</strong></td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-central_body~8"></span>
+              type(<a href='../type/celestial_body.html'>celestial_body</a>),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>central_body</strong></td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-eph~12"></span>
+              class(<a href='../type/ephemeris_class.html'>ephemeris_class</a>),
+            </td>
+<td>intent(in),</td>
+              <td></td>            <td>
+              pointer
+            </td>
+            <td>::</td>
+            <td><strong>eph</strong></td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-dadp"></span>
+              real(kind=wp),
+            </td>
+<td>intent(out),</td>
+              <td></td>            <td>
+              dimension(:,:)
+            </td>
+            <td>::</td>
+            <td><strong>dadp</strong></td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-dmdotdp"></span>
+              real(kind=wp),
+            </td>
+<td>intent(out),</td>
+              <td></td>            <td>
+              dimension(:)
+            </td>
+            <td>::</td>
+            <td><strong>dmdotdp</strong></td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-status_ok~27"></span>
+              logical,
+            </td>
+<td>intent(out)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>status_ok</strong></td>
+            <td>
+
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+    </div>
+  </div>
+
+        </section>
+        <br>
+
+
+
+    </div>
+  </div>
+
+      <hr>
+    </div> <!-- /container -->
+    <footer>
+      <div class="container">
+        <div class="row justify-content-between">
+          <div class="col">
+            <p>
+              fortran-astrodynamics-toolkit
+ was developed by Jacob Williams<br>              &copy; 2026 
+</p>
+          </div>
+          <div class="col">
+            <p class="text-end">
+              Documentation generated by
+              <a href="https://github.com/Fortran-FOSS-Programmers/ford">FORD</a>
+            </p>
+          </div>
+        </div>
+        <br>
+      </div> <!-- /container -->
+    </footer>
+  </body>
+</html>

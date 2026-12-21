@@ -1,0 +1,1070 @@
+<!-- -*- mode: jinja2 -*- -->
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+      <meta name="description" content="A modern Fortran library for Astrodynamics">
+    <meta name="author" content="Jacob Williams" >
+    <link rel="icon" href="../favicon.png">
+
+    <title>maneuver_param_partials &ndash; fortran-astrodynamics-toolkit</title>
+
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
+          integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+            integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+    <!-- Font Awesome -->
+    <link href="../css/fontawesome.min.css" rel="stylesheet">
+    <link href="../css/brands.min.css" rel="stylesheet">
+    <link href="../css/regular.min.css" rel="stylesheet">
+    <link href="../css/solid.min.css" rel="stylesheet">
+    <link href="../css/v4-font-face.min.css" rel="stylesheet">
+    <link href="../css/v4-shims.min.css" rel="stylesheet">
+    <!-- MathJax -->
+    <script type="text/x-mathjax-config">
+      MathJax.Hub.Config({
+        TeX: { equationNumbers: { autoNumber: "AMS" } }
+      });
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js?config=TeX-AMS-MML_HTMLorMML" async
+            integrity="sha256-DViIOMYdwlM/axqoGDPeUyf0urLoHMN4QACBKyB58Uw=" crossorigin="anonymous"></script>
+    <!-- Other scripts and stylesheets -->
+    <link href="../css/local.css" rel="stylesheet">
+    <link href="../css/pygments.css" rel="stylesheet">
+    <script src="../js/svg-pan-zoom.min.js"></script>
+  </head>
+
+  <body>
+
+    <!-- Fixed navbar -->
+    <div class="container-fluid mb-sm-4 mb-xl-2">
+      <nav class="navbar navbar-expand-lg navbar-dark bg-dark fixed-top">
+        <div class="container">
+          <a class="navbar-brand" href="../index.html">fortran-astrodynamics-toolkit </a>
+          <button type="button" class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#navbar"
+                  aria-expanded="false" aria-controls="navbar" aria-label="Toggle navigation">
+                  <span class="navbar-toggler-icon">
+          </button>
+
+          <div id="navbar" class="navbar-collapse collapse">
+            <ul class="navbar-nav">
+                  <li class="nav-item">
+                    <a class="nav-link" href="../lists/files.html">Source Files</a>
+                  </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="../lists/modules.html">Modules</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="../lists/procedures.html">Procedures</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="../lists/absint.html">Abstract Interfaces</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="../lists/types.html">Derived Types</a>
+                </li>
+            </ul>
+              <div class="d-flex align-items-end flex-grow-1">
+                <form action="../search.html" role="search" class="ms-auto">
+                  <input type="text" class="form-control" aria-label="Search" placeholder="Search" name="q" id="tipue_search_input" autocomplete="off" required>
+                </form>
+              </div>
+          </div><!--/.nav-collapse -->
+        </div>
+      </nav>
+    </div>
+
+    <div class="container">
+  <div class="row">
+    <h1>maneuver_param_partials
+      <small>Subroutine</small>
+      
+    </h1>
+      <div class="container p-2 mb-4 bg-light border rounded-3">
+    <div class="row align-items-center justify-content-between" id="info-bar">
+      <div class="col">
+        <ul class="list-inline" style="margin-bottom:0px;display:inline">
+
+            <li class="list-inline-item" id="statements"><i class="fa fa-list-ol"></i>
+              <a data-bs-toggle="tooltip" data-bs-placement="bottom" data-bs-html="true"
+                 title=" 0.2% of total for procedures.">40 statements</a>
+            </li>
+
+            <li class="list-inline-item" id="source-file">
+              <i class="fa fa-code"></i>
+              <a href="../src/maneuver_module.f90"> Source File</a>
+            </li>
+        </ul>
+      </div>
+      <div class="col">
+        <nav aria-label="breadcrumb">
+          <ol class="breadcrumb justify-content-end mb-0">
+                <li class="breadcrumb-item"><a href='../sourcefile/maneuver_module.f90.html'>maneuver_module.f90</a></li>
+                <li class="breadcrumb-item"><a href='../module/maneuver_module.html'>maneuver_module</a></li>
+            <li class="breadcrumb-item active" aria-current="page">maneuver_param_partials</li>
+          </ol>
+        </nav>
+      </div>
+    </div>
+  </div>
+  <script>
+    // Enable Bootstrap tooltips
+    (function () {
+      const tooltipTriggerList = document.querySelectorAll('[data-bs-toggle="tooltip"]')
+      const tooltipList = [...tooltipTriggerList].map(tooltipTriggerEl => new bootstrap.Tooltip(tooltipTriggerEl))
+    })();
+  </script>
+
+  </div>
+  
+  <div class="row">
+    <div class="col-md-3 hidden-xs hidden-sm visible-md visible-lg">
+      <div id="sidebar">
+      <h3>Contents</h3>
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+    <div class="card card-primary">
+      <div class="card-header text-left"><h3 class="card-title">Source Code</h3></div>
+      <div class="list-group">
+        <a class="list-group-item" href="../proc/maneuver_param_partials.html#src">maneuver_param_partials</a>
+      </div>
+    </div>
+
+
+  </div>
+
+    </div>
+    
+    <div class="col-md-9" id='text'>
+    <h2>private  subroutine maneuver_param_partials(me, et, rv, mass, central_body, eph, dadp, dmdotdp, status_ok)  
+</h2>
+    
+
+    <p>Partials of the acceleration and mass rate with respect
+to the parameters for a <a href="../type/maneuver_force.html">maneuver_force</a>.</p>
+
+    <h3>Type Bound</h3>
+    <p><a href='../type/maneuver_force.html'>maneuver_force</a></p>
+
+    <h3>Arguments</h3>
+        <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-me~87"></span>
+              class(<a href='../type/maneuver_force.html'>maneuver_force</a>),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>me</strong></td>
+            <td>
+                
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-et~37"></span>
+              real(kind=wp),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>et</strong></td>
+            <td>
+                
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-rv~17"></span>
+              real(kind=wp),
+            </td>
+<td>intent(in),</td>
+              <td></td>            <td>
+              dimension(6)
+            </td>
+            <td>::</td>
+            <td><strong>rv</strong></td>
+            <td>
+                
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-mass~7"></span>
+              real(kind=wp),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>mass</strong></td>
+            <td>
+                
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-central_body~8"></span>
+              type(<a href='../type/celestial_body.html'>celestial_body</a>),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>central_body</strong></td>
+            <td>
+                
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-eph~12"></span>
+              class(<a href='../type/ephemeris_class.html'>ephemeris_class</a>),
+            </td>
+<td>intent(in),</td>
+              <td></td>            <td>
+              pointer
+            </td>
+            <td>::</td>
+            <td><strong>eph</strong></td>
+            <td>
+                
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-dadp"></span>
+              real(kind=wp),
+            </td>
+<td>intent(out),</td>
+              <td></td>            <td>
+              dimension(:,:)
+            </td>
+            <td>::</td>
+            <td><strong>dadp</strong></td>
+            <td>
+                
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-dmdotdp"></span>
+              real(kind=wp),
+            </td>
+<td>intent(out),</td>
+              <td></td>            <td>
+              dimension(:)
+            </td>
+            <td>::</td>
+            <td><strong>dmdotdp</strong></td>
+            <td>
+                
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-status_ok~27"></span>
+              logical,
+            </td>
+<td>intent(out)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>status_ok</strong></td>
+            <td>
+                
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+    <br>
+    <div class="card">
+      <div class="card-header">
+  <h3 class="card-title">Calls</h3>
+      </div>
+      <div class="card-body">
+  <div class="depgraph"><?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+ "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<!-- Generated by graphviz version 14.1.2 (20260126.1125)
+ -->
+<!-- Title: proc~~maneuver_param_partials~~CallsGraph Pages: 1 -->
+<svg id="procmaneuver_param_partialsCallsGraph" width="641pt" height="238pt"
+ viewBox="0.00 0.00 641.00 238.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="proc~~maneuver_param_partials~~CallsGraph" class="graph" transform="scale(0.45216 0.45216) rotate(0) translate(4 522.27)">
+<title>proc~~maneuver_param_partials~~CallsGraph</title>
+<polygon fill="white" stroke="none" points="-4,4 -4,-522.27 1413.64,-522.27 1413.64,4 -4,4"/>
+<!-- proc~maneuver_param_partials -->
+<g id="proc~~maneuver_param_partials~~CallsGraph_node1" class="node">
+<title>proc~maneuver_param_partials</title>
+<polygon fill="none" stroke="black" points="248.52,-413.27 0,-413.27 0,-389 248.52,-389 248.52,-413.27"/>
+<text xml:space="preserve" text-anchor="middle" x="124.26" y="-397.53" font-family="Helvetica,sans-Serif" font-size="10.50">maneuver_force%maneuver_param_partials</text>
+</g>
+<!-- get_direction -->
+<g id="proc~~maneuver_param_partials~~CallsGraph_node2" class="node">
+<title>get_direction</title>
+<polygon fill="#777777" stroke="#777777" points="461.04,-518.27 380.52,-518.27 380.52,-494 461.04,-494 461.04,-518.27"/>
+<text xml:space="preserve" text-anchor="middle" x="420.78" y="-502.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">get_direction</text>
+</g>
+<!-- proc~maneuver_param_partials&#45;&gt;get_direction -->
+<g id="proc~~maneuver_param_partials~~CallsGraph_edge1" class="edge">
+<title>proc~maneuver_param_partials&#45;&gt;get_direction</title>
+<path fill="none" stroke="#000000" d="M143.95,-413.65C172.8,-432.34 230.51,-467.26 284.52,-485.13 311.62,-494.1 343.06,-499.28 368.81,-502.25"/>
+<polygon fill="#000000" stroke="#000000" points="368.38,-505.72 378.7,-503.3 369.12,-498.76 368.38,-505.72"/>
+</g>
+<!-- get_thrust -->
+<g id="proc~~maneuver_param_partials~~CallsGraph_node3" class="node">
+<title>get_thrust</title>
+<polygon fill="#777777" stroke="#777777" points="453.17,-476.27 388.4,-476.27 388.4,-452 453.17,-452 453.17,-476.27"/>
+<text xml:space="preserve" text-anchor="middle" x="420.78" y="-460.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">get_thrust</text>
+</g>
+<!-- proc~maneuver_param_partials&#45;&gt;get_thrust -->
+<g id="proc~~maneuver_param_partials~~CallsGraph_edge2" class="edge">
+<title>proc~maneuver_param_partials&#45;&gt;get_thrust</title>
+<path fill="none" stroke="#000000" d="M168.23,-413.76C200.12,-422.82 244.77,-434.83 284.52,-443.13 315.12,-449.53 349.98,-454.89 376.65,-458.6"/>
+<polygon fill="#000000" stroke="#000000" points="376.03,-462.05 386.41,-459.93 376.97,-455.11 376.03,-462.05"/>
+</g>
+<!-- proc~control_law_n_params -->
+<g id="proc~~maneuver_param_partials~~CallsGraph_node4" class="node">
+<title>proc~control_law_n_params</title>
+<g id="a_proc~~maneuver_param_partials~~CallsGraph_node4"><a xlink:href="../proc/control_law_n_params.html" xlink:title="control_law_class%control_law_n_params">
+<polygon fill="#d94e8f" stroke="#d94e8f" points="536.04,-434.27 305.52,-434.27 305.52,-410 536.04,-410 536.04,-434.27"/>
+<text xml:space="preserve" text-anchor="middle" x="420.78" y="-418.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">control_law_class%control_law_n_params</text>
+</a>
+</g>
+</g>
+<!-- proc~maneuver_param_partials&#45;&gt;proc~control_law_n_params -->
+<g id="proc~~maneuver_param_partials~~CallsGraph_edge3" class="edge">
+<title>proc~maneuver_param_partials&#45;&gt;proc~control_law_n_params</title>
+<path fill="none" stroke="#000000" d="M248.88,-409.95C263.81,-411.01 279.07,-412.1 294.03,-413.17"/>
+<polygon fill="#000000" stroke="#000000" points="293.66,-416.65 303.89,-413.87 294.16,-409.67 293.66,-416.65"/>
+</g>
+<!-- proc~engine_param_partials -->
+<g id="proc~~maneuver_param_partials~~CallsGraph_node5" class="node">
+<title>proc~engine_param_partials</title>
+<g id="a_proc~~maneuver_param_partials~~CallsGraph_node5"><a xlink:href="../proc/engine_param_partials.html" xlink:title="engine_class%engine_param_partials">
+<polygon fill="#d9534f" stroke="#d9534f" points="526.67,-392.27 314.9,-392.27 314.9,-368 526.67,-368 526.67,-392.27"/>
+<text xml:space="preserve" text-anchor="middle" x="420.78" y="-376.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">engine_class%engine_param_partials</text>
+</a>
+</g>
+</g>
+<!-- proc~maneuver_param_partials&#45;&gt;proc~engine_param_partials -->
+<g id="proc~~maneuver_param_partials~~CallsGraph_edge4" class="edge">
+<title>proc~maneuver_param_partials&#45;&gt;proc~engine_param_partials</title>
+<path fill="none" stroke="#000000" d="M248.88,-392.32C266.92,-391.03 285.44,-389.71 303.32,-388.44"/>
+<polygon fill="#000000" stroke="#000000" points="303.44,-391.94 313.16,-387.74 302.94,-384.96 303.44,-391.94"/>
+</g>
+<!-- proc~outer_product -->
+<g id="proc~~maneuver_param_partials~~CallsGraph_node6" class="node">
+<title>proc~outer_product</title>
+<g id="a_proc~~maneuver_param_partials~~CallsGraph_node6"><a xlink:href="../proc/outer_product.html" xlink:title="outer_product">
+<polygon fill="#d94e8f" stroke="#d94e8f" points="727.94,-352.27 642.17,-352.27 642.17,-328 727.94,-328 727.94,-352.27"/>
+<text xml:space="preserve" text-anchor="middle" x="685.05" y="-336.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">outer_product</text>
+</a>
+</g>
+</g>
+<!-- proc~maneuver_param_partials&#45;&gt;proc~outer_product -->
+<g id="proc~~maneuver_param_partials~~CallsGraph_edge5" class="edge">
+<title>proc~maneuver_param_partials&#45;&gt;proc~outer_product</title>
+<path fill="none" stroke="#000000" d="M163.72,-388.55C195.68,-378.69 242.55,-365.59 284.52,-359.13 407.25,-340.25 553.46,-338.48 630.47,-339.12"/>
+<polygon fill="#000000" stroke="#000000" points="630.22,-342.62 640.26,-339.23 630.29,-335.62 630.22,-342.62"/>
+</g>
+<!-- proc~rotate_from_maneuver_frame -->
+<g id="proc~~maneuver_param_partials~~CallsGraph_node7" class="node">
+<title>proc~rotate_from_maneuver_frame</title>
+<g id="a_proc~~maneuver_param_partials~~CallsGraph_node7"><a xlink:href="../proc/rotate_from_maneuver_frame.html" xlink:title="maneuver_frame%rotate_from_maneuver_frame">
+<polygon fill="#d9534f" stroke="#d9534f" points="557.04,-213.27 284.52,-213.27 284.52,-189 557.04,-189 557.04,-213.27"/>
+<text xml:space="preserve" text-anchor="middle" x="420.78" y="-197.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">maneuver_frame%rotate_from_maneuver_frame</text>
+</a>
+</g>
+</g>
+<!-- proc~maneuver_param_partials&#45;&gt;proc~rotate_from_maneuver_frame -->
+<g id="proc~~maneuver_param_partials~~CallsGraph_edge6" class="edge">
+<title>proc~maneuver_param_partials&#45;&gt;proc~rotate_from_maneuver_frame</title>
+<path fill="none" stroke="#000000" d="M143.68,-388.62C193.79,-354.6 332.73,-260.25 392.2,-219.86"/>
+<polygon fill="#000000" stroke="#000000" points="393.8,-223 400.11,-214.49 389.87,-217.21 393.8,-223"/>
+</g>
+<!-- proc~engine_n_params -->
+<g id="proc~~maneuver_param_partials~~CallsGraph_node14" class="node">
+<title>proc~engine_n_params</title>
+<g id="a_proc~~maneuver_param_partials~~CallsGraph_node14"><a xlink:href="../proc/engine_n_params.html" xlink:title="engine_class%engine_n_params">
+<polygon fill="#d94e8f" stroke="#d94e8f" points="777.06,-394.27 593.04,-394.27 593.04,-370 777.06,-370 777.06,-394.27"/>
+<text xml:space="preserve" text-anchor="middle" x="685.05" y="-378.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">engine_class%engine_n_params</text>
+</a>
+</g>
+</g>
+<!-- proc~engine_param_partials&#45;&gt;proc~engine_n_params -->
+<g id="proc~~maneuver_param_partials~~CallsGraph_edge7" class="edge">
+<title>proc~engine_param_partials&#45;&gt;proc~engine_n_params</title>
+<path fill="none" stroke="#000000" d="M526.94,-380.94C544.92,-381.07 563.56,-381.22 581.47,-381.35"/>
+<polygon fill="#000000" stroke="#000000" points="581.27,-384.85 591.29,-381.43 581.32,-377.85 581.27,-384.85"/>
+</g>
+<!-- proc~rotate_from_maneuver_frame&#45;&gt;proc~outer_product -->
+<g id="proc~~maneuver_param_partials~~CallsGraph_edge14" class="edge">
+<title>proc~rotate_from_maneuver_frame&#45;&gt;proc~outer_product</title>
+<path fill="none" stroke="#000000" d="M436.89,-213.44C465.63,-236.29 530.89,-285.58 593.04,-314.13 604.93,-319.6 618.24,-324.18 630.93,-327.9"/>
+<polygon fill="#000000" stroke="#000000" points="629.83,-331.23 640.41,-330.54 631.71,-324.49 629.83,-331.23"/>
+</g>
+<!-- get_rv -->
+<g id="proc~~maneuver_param_partials~~CallsGraph_node8" class="node">
+<title>get_rv</title>
+<polygon fill="#777777" stroke="#777777" points="712.05,-35.27 658.05,-35.27 658.05,-11 712.05,-11 712.05,-35.27"/>
+<text xml:space="preserve" text-anchor="middle" x="685.05" y="-19.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">get_rv</text>
+</g>
+<!-- proc~rotate_from_maneuver_frame&#45;&gt;get_rv -->
+<g id="proc~~maneuver_param_partials~~CallsGraph_edge8" class="edge">
+<title>proc~rotate_from_maneuver_frame&#45;&gt;get_rv</title>
+<path fill="none" stroke="#000000" d="M431.44,-188.64C455.35,-158.64 520.58,-82.26 593.04,-44.13 609.48,-35.48 629.43,-30.37 646.46,-27.36"/>
+<polygon fill="#000000" stroke="#000000" points="646.87,-30.84 656.21,-25.83 645.79,-23.92 646.87,-30.84"/>
+</g>
+<!-- interface~from_lvlh_to_ijk -->
+<g id="proc~~maneuver_param_partials~~CallsGraph_node9" class="node">
+<title>interface~from_lvlh_to_ijk</title>
+<g id="a_proc~~maneuver_param_partials~~CallsGraph_node9"><a xlink:href="../interface/from_lvlh_to_ijk.html" xlink:title="from_lvlh_to_ijk">
+<polygon fill="#a7506f" stroke="#a7506f" points="731.69,-119.27 638.42,-119.27 638.42,-95 731.69,-95 731.69,-119.27"/>
+<text xml:space="preserve" text-anchor="middle" x="685.05" y="-103.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">from_lvlh_to_ijk</text>
+</a>
+</g>
+</g>
+<!-- proc~rotate_from_maneuver_frame&#45;&gt;interface~from_lvlh_to_ijk -->
+<g id="proc~~maneuver_param_partials~~CallsGraph_edge9" class="edge">
+<title>proc~rotate_from_maneuver_frame&#45;&gt;interface~from_lvlh_to_ijk</title>
+<path fill="none" stroke="#000000" d="M447.35,-188.55C480.35,-172.7 539.87,-145.45 593.04,-128.13 603.91,-124.59 615.7,-121.41 627.07,-118.66"/>
+<polygon fill="#000000" stroke="#000000" points="627.83,-122.07 636.78,-116.39 626.24,-115.26 627.83,-122.07"/>
+</g>
+<!-- interface~from_rsw_to_ijk -->
+<g id="proc~~maneuver_param_partials~~CallsGraph_node10" class="node">
+<title>interface~from_rsw_to_ijk</title>
+<g id="a_proc~~maneuver_param_partials~~CallsGraph_node10"><a xlink:href="../interface/from_rsw_to_ijk.html" xlink:title="from_rsw_to_ijk">
+<polygon fill="#a7506f" stroke="#a7506f" points="731.31,-213.27 638.79,-213.27 638.79,-189 731.31,-189 731.31,-213.27"/>
+<text xml:space="preserve" text-anchor="middle" x="685.05" y="-197.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">from_rsw_to_ijk</text>
+</a>
+</g>
+</g>
+<!-- proc~rotate_from_maneuver_frame&#45;&gt;interface~from_rsw_to_ijk -->
+<g id="proc~~maneuver_param_partials~~CallsGraph_edge10" class="edge">
+<title>proc~rotate_from_maneuver_frame&#45;&gt;interface~from_rsw_to_ijk</title>
+<path fill="none" stroke="#000000" d="M557.52,-201.13C582.09,-201.13 606.44,-201.13 627.11,-201.13"/>
+<polygon fill="#000000" stroke="#000000" points="627.01,-204.64 637.01,-201.14 627.01,-197.64 627.01,-204.64"/>
+</g>
+<!-- interface~from_vuw_to_ijk -->
+<g id="proc~~maneuver_param_partials~~CallsGraph_node11" class="node">
+<title>interface~from_vuw_to_ijk</title>
+<g id="a_proc~~maneuver_param_partials~~CallsGraph_node11"><a xlink:href="../interface/from_vuw_to_ijk.html" xlink:title="from_vuw_to_ijk">
+<polygon fill="#a7506f" stroke="#a7506f" points="732.81,-161.27 637.29,-161.27 637.29,-137 732.81,-137 732.81,-161.27"/>
+<text xml:space="preserve" text-anchor="middle" x="685.05" y="-145.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">from_vuw_to_ijk</text>
+</a>
+</g>
+</g>
+<!-- proc~rotate_from_maneuver_frame&#45;&gt;interface~from_vuw_to_ijk -->
+<g id="proc~~maneuver_param_partials~~CallsGraph_edge11" class="edge">
+<title>proc~rotate_from_maneuver_frame&#45;&gt;interface~from_vuw_to_ijk</title>
+<path fill="none" stroke="#000000" d="M485.27,-188.55C528.18,-180.04 584.4,-168.89 626.09,-160.63"/>
+<polygon fill="#000000" stroke="#000000" points="626.56,-164.1 635.69,-158.72 625.2,-157.23 626.56,-164.1"/>
+</g>
+<!-- proc~cross -->
+<g id="proc~~maneuver_param_partials~~CallsGraph_node12" class="node">
+<title>proc~cross</title>
+<g id="a_proc~~maneuver_param_partials~~CallsGraph_node12"><a xlink:href="../proc/cross.html" xlink:title="cross">
+<polygon fill="#d94e8f" stroke="#d94e8f" points="1375.38,-234.27 1321.38,-234.27 1321.38,-210 1375.38,-210 1375.38,-234.27"/>
+<text xml:space="preserve" text-anchor="middle" x="1348.38" y="-218.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">cross</text>
+</a>
+</g>
+</g>
+<!-- proc~rotate_from_maneuver_frame&#45;&gt;proc~cross -->
+<g id="proc~~maneuver_param_partials~~CallsGraph_edge12" class="edge">
+<title>proc~rotate_from_maneuver_frame&#45;&gt;proc~cross</title>
+<path fill="none" stroke="#000000" d="M443.93,-213.67C475.78,-231.02 536.89,-261.85 593.04,-276.13 714.04,-306.92 748.09,-300.13 872.95,-300.13 872.95,-300.13 872.95,-300.13 1033.09,-300.13 1130.58,-300.13 1158.29,-305.91 1251.12,-276.13 1276.21,-268.08 1302.13,-253.1 1320.74,-240.95"/>
+<polygon fill="#000000" stroke="#000000" points="1322.66,-243.88 1329.02,-235.4 1318.76,-238.06 1322.66,-243.88"/>
+</g>
+<!-- proc~cross_matrix -->
+<g id="proc~~maneuver_param_partials~~CallsGraph_node13" class="node">
+<title>proc~cross_matrix</title>
+<g id="a_proc~~maneuver_param_partials~~CallsGraph_node13"><a xlink:href="../proc/cross_matrix.html" xlink:title="cross_matrix">
+<polygon fill="#d94e8f" stroke="#d94e8f" points="724.19,-77.27 645.92,-77.27 645.92,-53 724.19,-53 724.19,-77.27"/>
+<text xml:space="preserve" text-anchor="middle" x="685.05" y="-61.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">cross_matrix</text>
+</a>
+</g>
+</g>
+<!-- proc~rotate_from_maneuver_frame&#45;&gt;proc~cross_matrix -->
+<g id="proc~~maneuver_param_partials~~CallsGraph_edge13" class="edge">
+<title>proc~rotate_from_maneuver_frame&#45;&gt;proc~cross_matrix</title>
+<path fill="none" stroke="#000000" d="M436.27,-188.66C464.49,-165.03 529.62,-113.63 593.04,-86.13 605.94,-80.54 620.55,-76.33 634.22,-73.2"/>
+<polygon fill="#000000" stroke="#000000" points="634.89,-76.64 643.95,-71.14 633.44,-69.79 634.89,-76.64"/>
+</g>
+<!-- proc~unit -->
+<g id="proc~~maneuver_param_partials~~CallsGraph_node15" class="node">
+<title>proc~unit</title>
+<g id="a_proc~~maneuver_param_partials~~CallsGraph_node15"><a xlink:href="../proc/unit.html" xlink:title="unit">
+<polygon fill="#d94e8f" stroke="#d94e8f" points="1375.38,-192.27 1321.38,-192.27 1321.38,-168 1375.38,-168 1375.38,-192.27"/>
+<text xml:space="preserve" text-anchor="middle" x="1348.38" y="-176.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">unit</text>
+</a>
+</g>
+</g>
+<!-- proc~rotate_from_maneuver_frame&#45;&gt;proc~unit -->
+<g id="proc~~maneuver_param_partials~~CallsGraph_edge15" class="edge">
+<title>proc~rotate_from_maneuver_frame&#45;&gt;proc~unit</title>
+<path fill="none" stroke="#000000" d="M478.07,-213.7C563.13,-231.56 729.69,-262.13 872.95,-262.13 872.95,-262.13 872.95,-262.13 1033.09,-262.13 1130.36,-262.13 1164.6,-287.58 1251.12,-243.13 1272.99,-231.9 1266.81,-214.99 1287.12,-201.13 1294.1,-196.37 1302.28,-192.58 1310.31,-189.61"/>
+<polygon fill="#000000" stroke="#000000" points="1311.23,-192.99 1319.62,-186.52 1309.03,-186.35 1311.23,-192.99"/>
+</g>
+<!-- proc~from_lvlh_to_ijk_mat -->
+<g id="proc~~maneuver_param_partials~~CallsGraph_node16" class="node">
+<title>proc~from_lvlh_to_ijk_mat</title>
+<g id="a_proc~~maneuver_param_partials~~CallsGraph_node16"><a xlink:href="../proc/from_lvlh_to_ijk_mat.html" xlink:title="from_lvlh_to_ijk_mat">
+<polygon fill="#d9534f" stroke="#d9534f" points="933.71,-24.27 814.19,-24.27 814.19,0 933.71,0 933.71,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="873.95" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">from_lvlh_to_ijk_mat</text>
+</a>
+</g>
+</g>
+<!-- interface~from_lvlh_to_ijk&#45;&gt;proc~from_lvlh_to_ijk_mat -->
+<g id="proc~~maneuver_param_partials~~CallsGraph_edge16" class="edge">
+<title>interface~from_lvlh_to_ijk&#45;&gt;proc~from_lvlh_to_ijk_mat</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M731.81,-103.36C747.2,-100.4 763.81,-95.21 777.06,-86.13 800.55,-70.05 790.49,-50.5 813.06,-33.13 814.4,-32.11 815.79,-31.13 817.22,-30.19"/>
+<polygon fill="#000000" stroke="#000000" points="818.82,-33.31 825.87,-25.4 815.43,-27.18 818.82,-33.31"/>
+</g>
+<!-- proc~from_lvlh_to_ijk_rv -->
+<g id="proc~~maneuver_param_partials~~CallsGraph_node17" class="node">
+<title>proc~from_lvlh_to_ijk_rv</title>
+<g id="a_proc~~maneuver_param_partials~~CallsGraph_node17"><a xlink:href="../proc/from_lvlh_to_ijk_rv.html" xlink:title="from_lvlh_to_ijk_rv">
+<polygon fill="#d9534f" stroke="#d9534f" points="928.46,-66.27 819.44,-66.27 819.44,-42 928.46,-42 928.46,-66.27"/>
+<text xml:space="preserve" text-anchor="middle" x="873.95" y="-50.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">from_lvlh_to_ijk_rv</text>
+</a>
+</g>
+</g>
+<!-- interface~from_lvlh_to_ijk&#45;&gt;proc~from_lvlh_to_ijk_rv -->
+<g id="proc~~maneuver_param_partials~~CallsGraph_edge17" class="edge">
+<title>interface~from_lvlh_to_ijk&#45;&gt;proc~from_lvlh_to_ijk_rv</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M732.1,-97.41C746.56,-94.11 762.54,-90.22 777.06,-86.13 793.67,-81.46 811.66,-75.66 827.53,-70.28"/>
+<polygon fill="#000000" stroke="#000000" points="828.37,-73.69 836.69,-67.14 826.1,-67.07 828.37,-73.69"/>
+</g>
+<!-- proc~from_rsw_to_ijk_mat -->
+<g id="proc~~maneuver_param_partials~~CallsGraph_node18" class="node">
+<title>proc~from_rsw_to_ijk_mat</title>
+<g id="a_proc~~maneuver_param_partials~~CallsGraph_node18"><a xlink:href="../proc/from_rsw_to_ijk_mat.html" xlink:title="from_rsw_to_ijk_mat">
+<polygon fill="#d9534f" stroke="#d9534f" points="933.33,-234.27 814.56,-234.27 814.56,-210 933.33,-210 933.33,-234.27"/>
+<text xml:space="preserve" text-anchor="middle" x="873.95" y="-218.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">from_rsw_to_ijk_mat</text>
+</a>
+</g>
+</g>
+<!-- interface~from_rsw_to_ijk&#45;&gt;proc~from_rsw_to_ijk_mat -->
+<g id="proc~~maneuver_param_partials~~CallsGraph_edge18" class="edge">
+<title>interface~from_rsw_to_ijk&#45;&gt;proc~from_rsw_to_ijk_mat</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M731.77,-206.27C753.23,-208.68 779.27,-211.61 803.12,-214.29"/>
+<polygon fill="#000000" stroke="#000000" points="802.43,-217.73 812.76,-215.37 803.21,-210.78 802.43,-217.73"/>
+</g>
+<!-- proc~from_rsw_to_ijk_rv -->
+<g id="proc~~maneuver_param_partials~~CallsGraph_node19" class="node">
+<title>proc~from_rsw_to_ijk_rv</title>
+<g id="a_proc~~maneuver_param_partials~~CallsGraph_node19"><a xlink:href="../proc/from_rsw_to_ijk_rv.html" xlink:title="from_rsw_to_ijk_rv">
+<polygon fill="#d9534f" stroke="#d9534f" points="928.08,-192.27 819.81,-192.27 819.81,-168 928.08,-168 928.08,-192.27"/>
+<text xml:space="preserve" text-anchor="middle" x="873.95" y="-176.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">from_rsw_to_ijk_rv</text>
+</a>
+</g>
+</g>
+<!-- interface~from_rsw_to_ijk&#45;&gt;proc~from_rsw_to_ijk_rv -->
+<g id="proc~~maneuver_param_partials~~CallsGraph_edge19" class="edge">
+<title>interface~from_rsw_to_ijk&#45;&gt;proc~from_rsw_to_ijk_rv</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M731.77,-196C754.73,-193.42 782.94,-190.25 808.1,-187.42"/>
+<polygon fill="#000000" stroke="#000000" points="808.36,-190.91 817.91,-186.32 807.58,-183.96 808.36,-190.91"/>
+</g>
+<!-- proc~from_vuw_to_ijk_mat -->
+<g id="proc~~maneuver_param_partials~~CallsGraph_node20" class="node">
+<title>proc~from_vuw_to_ijk_mat</title>
+<g id="a_proc~~maneuver_param_partials~~CallsGraph_node20"><a xlink:href="../proc/from_vuw_to_ijk_mat.html" xlink:title="from_vuw_to_ijk_mat">
+<polygon fill="#d9534f" stroke="#d9534f" points="934.83,-108.27 813.06,-108.27 813.06,-84 934.83,-84 934.83,-108.27"/>
+<text xml:space="preserve" text-anchor="middle" x="873.95" y="-92.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">from_vuw_to_ijk_mat</text>
+</a>
+</g>
+</g>
+<!-- interface~from_vuw_to_ijk&#45;&gt;proc~from_vuw_to_ijk_mat -->
+<g id="proc~~maneuver_param_partials~~CallsGraph_edge20" class="edge">
+<title>interface~from_vuw_to_ijk&#45;&gt;proc~from_vuw_to_ijk_mat</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M733.03,-139.19C747.25,-135.94 762.86,-132.13 777.06,-128.13 793.67,-123.46 811.66,-117.66 827.53,-112.28"/>
+<polygon fill="#000000" stroke="#000000" points="828.37,-115.69 836.69,-109.14 826.1,-109.07 828.37,-115.69"/>
+</g>
+<!-- proc~from_vuw_to_ijk_rv -->
+<g id="proc~~maneuver_param_partials~~CallsGraph_node21" class="node">
+<title>proc~from_vuw_to_ijk_rv</title>
+<g id="a_proc~~maneuver_param_partials~~CallsGraph_node21"><a xlink:href="../proc/from_vuw_to_ijk_rv.html" xlink:title="from_vuw_to_ijk_rv">
+<polygon fill="#d9534f" stroke="#d9534f" points="929.58,-150.27 818.31,-150.27 818.31,-126 929.58,-126 929.58,-150.27"/>
+<text xml:space="preserve" text-anchor="middle" x="873.95" y="-134.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">from_vuw_to_ijk_rv</text>
+</a>
+</g>
+</g>
+<!-- interface~from_vuw_to_ijk&#45;&gt;proc~from_vuw_to_ijk_rv -->
+<g id="proc~~maneuver_param_partials~~CallsGraph_edge21" class="edge">
+<title>interface~from_vuw_to_ijk&#45;&gt;proc~from_vuw_to_ijk_rv</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M733.21,-146.36C755.43,-145.05 782.32,-143.47 806.55,-142.04"/>
+<polygon fill="#000000" stroke="#000000" points="806.55,-145.55 816.32,-141.47 806.13,-138.56 806.55,-145.55"/>
+</g>
+<!-- interface~from_ijk_to_lvlh -->
+<g id="proc~~maneuver_param_partials~~CallsGraph_node22" class="node">
+<title>interface~from_ijk_to_lvlh</title>
+<g id="a_proc~~maneuver_param_partials~~CallsGraph_node22"><a xlink:href="../interface/from_ijk_to_lvlh.html" xlink:title="from_ijk_to_lvlh">
+<polygon fill="#a7506f" stroke="#a7506f" points="1078.73,-24.27 985.46,-24.27 985.46,0 1078.73,0 1078.73,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="1032.09" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">from_ijk_to_lvlh</text>
+</a>
+</g>
+</g>
+<!-- proc~from_lvlh_to_ijk_mat&#45;&gt;interface~from_ijk_to_lvlh -->
+<g id="proc~~maneuver_param_partials~~CallsGraph_edge22" class="edge">
+<title>proc~from_lvlh_to_ijk_mat&#45;&gt;interface~from_ijk_to_lvlh</title>
+<path fill="none" stroke="#000000" d="M933.98,-12.13C947.07,-12.13 960.92,-12.13 973.94,-12.13"/>
+<polygon fill="#000000" stroke="#000000" points="973.61,-15.64 983.61,-12.14 973.61,-8.64 973.61,-15.64"/>
+</g>
+<!-- proc~from_frame_to_ijk_rv -->
+<g id="proc~~maneuver_param_partials~~CallsGraph_node25" class="node">
+<title>proc~from_frame_to_ijk_rv</title>
+<g id="a_proc~~maneuver_param_partials~~CallsGraph_node25"><a xlink:href="../proc/from_frame_to_ijk_rv.html" xlink:title="from_frame_to_ijk_rv">
+<polygon fill="#d9534f" stroke="#d9534f" points="1093.35,-150.27 970.83,-150.27 970.83,-126 1093.35,-126 1093.35,-150.27"/>
+<text xml:space="preserve" text-anchor="middle" x="1032.09" y="-134.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">from_frame_to_ijk_rv</text>
+</a>
+</g>
+</g>
+<!-- proc~from_lvlh_to_ijk_rv&#45;&gt;proc~from_frame_to_ijk_rv -->
+<g id="proc~~maneuver_param_partials~~CallsGraph_edge23" class="edge">
+<title>proc~from_lvlh_to_ijk_rv&#45;&gt;proc~from_frame_to_ijk_rv</title>
+<path fill="none" stroke="#000000" d="M919.41,-66.73C924.82,-69.12 930.1,-71.9 934.83,-75.13 955.13,-89.01 950.52,-103.28 970.83,-117.13 972.61,-118.35 974.48,-119.51 976.39,-120.6"/>
+<polygon fill="#000000" stroke="#000000" points="974.48,-123.56 984.99,-124.89 977.61,-117.29 974.48,-123.56"/>
+</g>
+<!-- interface~from_ijk_to_rsw -->
+<g id="proc~~maneuver_param_partials~~CallsGraph_node23" class="node">
+<title>interface~from_ijk_to_rsw</title>
+<g id="a_proc~~maneuver_param_partials~~CallsGraph_node23"><a xlink:href="../interface/from_ijk_to_rsw.html" xlink:title="from_ijk_to_rsw">
+<polygon fill="#a7506f" stroke="#a7506f" points="1078.35,-234.27 985.83,-234.27 985.83,-210 1078.35,-210 1078.35,-234.27"/>
+<text xml:space="preserve" text-anchor="middle" x="1032.09" y="-218.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">from_ijk_to_rsw</text>
+</a>
+</g>
+</g>
+<!-- proc~from_rsw_to_ijk_mat&#45;&gt;interface~from_ijk_to_rsw -->
+<g id="proc~~maneuver_param_partials~~CallsGraph_edge24" class="edge">
+<title>proc~from_rsw_to_ijk_mat&#45;&gt;interface~from_ijk_to_rsw</title>
+<path fill="none" stroke="#000000" d="M933.53,-222.13C946.78,-222.13 960.84,-222.13 974.03,-222.13"/>
+<polygon fill="#000000" stroke="#000000" points="973.84,-225.64 983.84,-222.14 973.84,-218.64 973.84,-225.64"/>
+</g>
+<!-- proc~from_rsw_to_ijk_rv&#45;&gt;proc~from_frame_to_ijk_rv -->
+<g id="proc~~maneuver_param_partials~~CallsGraph_edge25" class="edge">
+<title>proc~from_rsw_to_ijk_rv&#45;&gt;proc~from_frame_to_ijk_rv</title>
+<path fill="none" stroke="#000000" d="M921.79,-167.53C938.01,-163.17 956.37,-158.23 973.35,-153.67"/>
+<polygon fill="#000000" stroke="#000000" points="974.07,-157.1 982.81,-151.12 972.25,-150.34 974.07,-157.1"/>
+</g>
+<!-- interface~from_ijk_to_vuw -->
+<g id="proc~~maneuver_param_partials~~CallsGraph_node24" class="node">
+<title>interface~from_ijk_to_vuw</title>
+<g id="a_proc~~maneuver_param_partials~~CallsGraph_node24"><a xlink:href="../interface/from_ijk_to_vuw.html" xlink:title="from_ijk_to_vuw">
+<polygon fill="#a7506f" stroke="#a7506f" points="1079.85,-108.27 984.33,-108.27 984.33,-84 1079.85,-84 1079.85,-108.27"/>
+<text xml:space="preserve" text-anchor="middle" x="1032.09" y="-92.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">from_ijk_to_vuw</text>
+</a>
+</g>
+</g>
+<!-- proc~from_vuw_to_ijk_mat&#45;&gt;interface~from_ijk_to_vuw -->
+<g id="proc~~maneuver_param_partials~~CallsGraph_edge26" class="edge">
+<title>proc~from_vuw_to_ijk_mat&#45;&gt;interface~from_ijk_to_vuw</title>
+<path fill="none" stroke="#000000" d="M935.31,-96.13C947.54,-96.13 960.38,-96.13 972.54,-96.13"/>
+<polygon fill="#000000" stroke="#000000" points="972.44,-99.64 982.44,-96.14 972.44,-92.64 972.44,-99.64"/>
+</g>
+<!-- proc~from_vuw_to_ijk_rv&#45;&gt;proc~from_frame_to_ijk_rv -->
+<g id="proc~~maneuver_param_partials~~CallsGraph_edge27" class="edge">
+<title>proc~from_vuw_to_ijk_rv&#45;&gt;proc~from_frame_to_ijk_rv</title>
+<path fill="none" stroke="#000000" d="M930,-138.13C939.4,-138.13 949.29,-138.13 959.06,-138.13"/>
+<polygon fill="#000000" stroke="#000000" points="958.91,-141.64 968.91,-138.14 958.91,-134.64 958.91,-141.64"/>
+</g>
+<!-- proc~from_ijk_to_lvlh_mat -->
+<g id="proc~~maneuver_param_partials~~CallsGraph_node26" class="node">
+<title>proc~from_ijk_to_lvlh_mat</title>
+<g id="a_proc~~maneuver_param_partials~~CallsGraph_node26"><a xlink:href="../proc/from_ijk_to_lvlh_mat.html" xlink:title="from_ijk_to_lvlh_mat">
+<polygon fill="#d9534f" stroke="#d9534f" points="1250,-150.27 1130.48,-150.27 1130.48,-126 1250,-126 1250,-150.27"/>
+<text xml:space="preserve" text-anchor="middle" x="1190.24" y="-134.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">from_ijk_to_lvlh_mat</text>
+</a>
+</g>
+</g>
+<!-- interface~from_ijk_to_lvlh&#45;&gt;proc~from_ijk_to_lvlh_mat -->
+<g id="proc~~maneuver_param_partials~~CallsGraph_edge28" class="edge">
+<title>interface~from_ijk_to_lvlh&#45;&gt;proc~from_ijk_to_lvlh_mat</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M1045.3,-24.5C1057.62,-37.06 1077.09,-57.19 1093.35,-75.13 1109.85,-93.36 1109.05,-103.26 1129.35,-117.13 1131.12,-118.35 1132.97,-119.5 1134.88,-120.59"/>
+<polygon fill="#000000" stroke="#000000" points="1132.91,-123.51 1143.42,-124.86 1136.04,-117.25 1132.91,-123.51"/>
+</g>
+<!-- proc~from_ijk_to_lvlh_rv -->
+<g id="proc~~maneuver_param_partials~~CallsGraph_node27" class="node">
+<title>proc~from_ijk_to_lvlh_rv</title>
+<g id="a_proc~~maneuver_param_partials~~CallsGraph_node27"><a xlink:href="../proc/from_ijk_to_lvlh_rv.html" xlink:title="from_ijk_to_lvlh_rv">
+<polygon fill="#d9534f" stroke="#d9534f" points="1244.75,-24.27 1135.73,-24.27 1135.73,0 1244.75,0 1244.75,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="1190.24" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">from_ijk_to_lvlh_rv</text>
+</a>
+</g>
+</g>
+<!-- interface~from_ijk_to_lvlh&#45;&gt;proc~from_ijk_to_lvlh_rv -->
+<g id="proc~~maneuver_param_partials~~CallsGraph_edge29" class="edge">
+<title>interface~from_ijk_to_lvlh&#45;&gt;proc~from_ijk_to_lvlh_rv</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M1079.09,-12.13C1093.14,-12.13 1108.87,-12.13 1123.95,-12.13"/>
+<polygon fill="#000000" stroke="#000000" points="1123.79,-15.64 1133.79,-12.14 1123.79,-8.64 1123.79,-15.64"/>
+</g>
+<!-- proc~from_ijk_to_rsw_mat -->
+<g id="proc~~maneuver_param_partials~~CallsGraph_node28" class="node">
+<title>proc~from_ijk_to_rsw_mat</title>
+<g id="a_proc~~maneuver_param_partials~~CallsGraph_node28"><a xlink:href="../proc/from_ijk_to_rsw_mat.html" xlink:title="from_ijk_to_rsw_mat">
+<polygon fill="#d9534f" stroke="#d9534f" points="1249.62,-234.27 1130.85,-234.27 1130.85,-210 1249.62,-210 1249.62,-234.27"/>
+<text xml:space="preserve" text-anchor="middle" x="1190.24" y="-218.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">from_ijk_to_rsw_mat</text>
+</a>
+</g>
+</g>
+<!-- interface~from_ijk_to_rsw&#45;&gt;proc~from_ijk_to_rsw_mat -->
+<g id="proc~~maneuver_param_partials~~CallsGraph_edge30" class="edge">
+<title>interface~from_ijk_to_rsw&#45;&gt;proc~from_ijk_to_rsw_mat</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M1078.67,-222.13C1091.33,-222.13 1105.38,-222.13 1119.09,-222.13"/>
+<polygon fill="#000000" stroke="#000000" points="1118.99,-225.64 1128.99,-222.14 1118.99,-218.64 1118.99,-225.64"/>
+</g>
+<!-- proc~from_ijk_to_rsw_rv -->
+<g id="proc~~maneuver_param_partials~~CallsGraph_node29" class="node">
+<title>proc~from_ijk_to_rsw_rv</title>
+<g id="a_proc~~maneuver_param_partials~~CallsGraph_node29"><a xlink:href="../proc/from_ijk_to_rsw_rv.html" xlink:title="from_ijk_to_rsw_rv">
+<polygon fill="#d9534f" stroke="#d9534f" points="1244.37,-108.27 1136.1,-108.27 1136.1,-84 1244.37,-84 1244.37,-108.27"/>
+<text xml:space="preserve" text-anchor="middle" x="1190.24" y="-92.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">from_ijk_to_rsw_rv</text>
+</a>
+</g>
+</g>
+<!-- interface~from_ijk_to_rsw&#45;&gt;proc~from_ijk_to_rsw_rv -->
+<g id="proc~~maneuver_param_partials~~CallsGraph_edge31" class="edge">
+<title>interface~from_ijk_to_rsw&#45;&gt;proc~from_ijk_to_rsw_rv</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M1045.3,-209.77C1057.62,-197.21 1077.09,-177.08 1093.35,-159.13 1109.85,-140.91 1109.05,-131.01 1129.35,-117.13 1131.12,-115.92 1132.97,-114.77 1134.88,-113.68"/>
+<polygon fill="#000000" stroke="#000000" points="1136.04,-117.02 1143.42,-109.41 1132.91,-110.76 1136.04,-117.02"/>
+</g>
+<!-- proc~from_ijk_to_vuw_mat -->
+<g id="proc~~maneuver_param_partials~~CallsGraph_node30" class="node">
+<title>proc~from_ijk_to_vuw_mat</title>
+<g id="a_proc~~maneuver_param_partials~~CallsGraph_node30"><a xlink:href="../proc/from_ijk_to_vuw_mat.html" xlink:title="from_ijk_to_vuw_mat">
+<polygon fill="#d9534f" stroke="#d9534f" points="1251.12,-192.27 1129.35,-192.27 1129.35,-168 1251.12,-168 1251.12,-192.27"/>
+<text xml:space="preserve" text-anchor="middle" x="1190.24" y="-176.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">from_ijk_to_vuw_mat</text>
+</a>
+</g>
+</g>
+<!-- interface~from_ijk_to_vuw&#45;&gt;proc~from_ijk_to_vuw_mat -->
+<g id="proc~~maneuver_param_partials~~CallsGraph_edge32" class="edge">
+<title>interface~from_ijk_to_vuw&#45;&gt;proc~from_ijk_to_vuw_mat</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M1077.84,-108.7C1083.28,-111.09 1088.59,-113.89 1093.35,-117.13 1113.66,-130.99 1109.05,-145.26 1129.35,-159.13 1131.12,-160.35 1132.97,-161.5 1134.88,-162.59"/>
+<polygon fill="#000000" stroke="#000000" points="1132.91,-165.51 1143.42,-166.86 1136.04,-159.25 1132.91,-165.51"/>
+</g>
+<!-- proc~from_ijk_to_vuw_rv -->
+<g id="proc~~maneuver_param_partials~~CallsGraph_node31" class="node">
+<title>proc~from_ijk_to_vuw_rv</title>
+<g id="a_proc~~maneuver_param_partials~~CallsGraph_node31"><a xlink:href="../proc/from_ijk_to_vuw_rv.html" xlink:title="from_ijk_to_vuw_rv">
+<polygon fill="#d9534f" stroke="#d9534f" points="1245.87,-66.27 1134.6,-66.27 1134.6,-42 1245.87,-42 1245.87,-66.27"/>
+<text xml:space="preserve" text-anchor="middle" x="1190.24" y="-50.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">from_ijk_to_vuw_rv</text>
+</a>
+</g>
+</g>
+<!-- interface~from_ijk_to_vuw&#45;&gt;proc~from_ijk_to_vuw_rv -->
+<g id="proc~~maneuver_param_partials~~CallsGraph_edge33" class="edge">
+<title>interface~from_ijk_to_vuw&#45;&gt;proc~from_ijk_to_vuw_rv</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M1079.94,-83.53C1096.15,-79.17 1114.51,-74.23 1131.5,-69.67"/>
+<polygon fill="#000000" stroke="#000000" points="1132.21,-73.1 1140.96,-67.12 1130.39,-66.34 1132.21,-73.1"/>
+</g>
+<!-- proc~from_ijk_to_lvlh_mat&#45;&gt;proc~cross -->
+<g id="proc~~maneuver_param_partials~~CallsGraph_edge34" class="edge">
+<title>proc~from_ijk_to_lvlh_mat&#45;&gt;proc~cross</title>
+<path fill="none" stroke="#000000" d="M1235.7,-150.73C1241.11,-153.12 1246.39,-155.9 1251.12,-159.13 1271.42,-173.01 1266.81,-187.28 1287.12,-201.13 1294.1,-205.9 1302.28,-209.69 1310.31,-212.66"/>
+<polygon fill="#000000" stroke="#000000" points="1309.03,-215.92 1319.62,-215.75 1311.23,-209.28 1309.03,-215.92"/>
+</g>
+<!-- proc~from_ijk_to_lvlh_mat&#45;&gt;proc~unit -->
+<g id="proc~~maneuver_param_partials~~CallsGraph_edge36" class="edge">
+<title>proc~from_ijk_to_lvlh_mat&#45;&gt;proc~unit</title>
+<path fill="none" stroke="#000000" d="M1238.08,-150.74C1261.08,-156.92 1288.4,-164.27 1309.98,-170.07"/>
+<polygon fill="#000000" stroke="#000000" points="1308.97,-173.43 1319.53,-172.64 1310.79,-166.67 1308.97,-173.43"/>
+</g>
+<!-- proc~uhat_dot -->
+<g id="proc~~maneuver_param_partials~~CallsGraph_node33" class="node">
+<title>proc~uhat_dot</title>
+<g id="a_proc~~maneuver_param_partials~~CallsGraph_node33"><a xlink:href="../proc/uhat_dot.html" xlink:title="uhat_dot">
+<polygon fill="#d94e8f" stroke="#d94e8f" points="1377.39,-150.27 1319.37,-150.27 1319.37,-126 1377.39,-126 1377.39,-150.27"/>
+<text xml:space="preserve" text-anchor="middle" x="1348.38" y="-134.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">uhat_dot</text>
+</a>
+</g>
+</g>
+<!-- proc~from_ijk_to_lvlh_mat&#45;&gt;proc~uhat_dot -->
+<g id="proc~~maneuver_param_partials~~CallsGraph_edge35" class="edge">
+<title>proc~from_ijk_to_lvlh_mat&#45;&gt;proc~uhat_dot</title>
+<path fill="none" stroke="#000000" d="M1250.27,-138.13C1269.49,-138.13 1290.36,-138.13 1307.81,-138.13"/>
+<polygon fill="#000000" stroke="#000000" points="1307.76,-141.64 1317.76,-138.14 1307.76,-134.64 1307.76,-141.64"/>
+</g>
+<!-- proc~from_ijk_to_frame_rv -->
+<g id="proc~~maneuver_param_partials~~CallsGraph_node32" class="node">
+<title>proc~from_ijk_to_frame_rv</title>
+<g id="a_proc~~maneuver_param_partials~~CallsGraph_node32"><a xlink:href="../proc/from_ijk_to_frame_rv.html" xlink:title="from_ijk_to_frame_rv">
+<polygon fill="#d9534f" stroke="#d9534f" points="1409.64,-66.27 1287.12,-66.27 1287.12,-42 1409.64,-42 1409.64,-66.27"/>
+<text xml:space="preserve" text-anchor="middle" x="1348.38" y="-50.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">from_ijk_to_frame_rv</text>
+</a>
+</g>
+</g>
+<!-- proc~from_ijk_to_lvlh_rv&#45;&gt;proc~from_ijk_to_frame_rv -->
+<g id="proc~~maneuver_param_partials~~CallsGraph_edge37" class="edge">
+<title>proc~from_ijk_to_lvlh_rv&#45;&gt;proc~from_ijk_to_frame_rv</title>
+<path fill="none" stroke="#000000" d="M1238.08,-24.74C1254.3,-29.1 1272.66,-34.04 1289.64,-38.6"/>
+<polygon fill="#000000" stroke="#000000" points="1288.54,-41.93 1299.1,-41.15 1290.36,-35.17 1288.54,-41.93"/>
+</g>
+<!-- proc~from_ijk_to_rsw_mat&#45;&gt;proc~cross -->
+<g id="proc~~maneuver_param_partials~~CallsGraph_edge38" class="edge">
+<title>proc~from_ijk_to_rsw_mat&#45;&gt;proc~cross</title>
+<path fill="none" stroke="#000000" d="M1249.82,-222.13C1269.89,-222.13 1291.78,-222.13 1309.74,-222.13"/>
+<polygon fill="#000000" stroke="#000000" points="1309.68,-225.64 1319.68,-222.14 1309.68,-218.64 1309.68,-225.64"/>
+</g>
+<!-- proc~from_ijk_to_rsw_mat&#45;&gt;proc~unit -->
+<g id="proc~~maneuver_param_partials~~CallsGraph_edge40" class="edge">
+<title>proc~from_ijk_to_rsw_mat&#45;&gt;proc~unit</title>
+<path fill="none" stroke="#000000" d="M1238.08,-209.53C1261.08,-203.35 1288.4,-196 1309.98,-190.2"/>
+<polygon fill="#000000" stroke="#000000" points="1310.79,-193.6 1319.53,-187.63 1308.97,-186.84 1310.79,-193.6"/>
+</g>
+<!-- proc~from_ijk_to_rsw_mat&#45;&gt;proc~uhat_dot -->
+<g id="proc~~maneuver_param_partials~~CallsGraph_edge39" class="edge">
+<title>proc~from_ijk_to_rsw_mat&#45;&gt;proc~uhat_dot</title>
+<path fill="none" stroke="#000000" d="M1235.7,-209.54C1241.11,-207.15 1246.39,-204.37 1251.12,-201.13 1271.42,-187.26 1266.81,-172.99 1287.12,-159.13 1293.51,-154.77 1300.91,-151.23 1308.28,-148.38"/>
+<polygon fill="#000000" stroke="#000000" points="1309.21,-151.76 1317.51,-145.18 1306.92,-145.14 1309.21,-151.76"/>
+</g>
+<!-- proc~from_ijk_to_rsw_rv&#45;&gt;proc~from_ijk_to_frame_rv -->
+<g id="proc~~maneuver_param_partials~~CallsGraph_edge41" class="edge">
+<title>proc~from_ijk_to_rsw_rv&#45;&gt;proc~from_ijk_to_frame_rv</title>
+<path fill="none" stroke="#000000" d="M1238.08,-83.53C1254.3,-79.17 1272.66,-74.23 1289.64,-69.67"/>
+<polygon fill="#000000" stroke="#000000" points="1290.36,-73.1 1299.1,-67.12 1288.54,-66.34 1290.36,-73.1"/>
+</g>
+<!-- proc~from_ijk_to_vuw_mat&#45;&gt;proc~cross -->
+<g id="proc~~maneuver_param_partials~~CallsGraph_edge42" class="edge">
+<title>proc~from_ijk_to_vuw_mat&#45;&gt;proc~cross</title>
+<path fill="none" stroke="#000000" d="M1238.08,-192.74C1261.08,-198.92 1288.4,-206.27 1309.98,-212.07"/>
+<polygon fill="#000000" stroke="#000000" points="1308.97,-215.43 1319.53,-214.64 1310.79,-208.67 1308.97,-215.43"/>
+</g>
+<!-- proc~from_ijk_to_vuw_mat&#45;&gt;proc~unit -->
+<g id="proc~~maneuver_param_partials~~CallsGraph_edge44" class="edge">
+<title>proc~from_ijk_to_vuw_mat&#45;&gt;proc~unit</title>
+<path fill="none" stroke="#000000" d="M1251.6,-180.13C1271.13,-180.13 1292.21,-180.13 1309.61,-180.13"/>
+<polygon fill="#000000" stroke="#000000" points="1309.49,-183.64 1319.49,-180.14 1309.49,-176.64 1309.49,-183.64"/>
+</g>
+<!-- proc~from_ijk_to_vuw_mat&#45;&gt;proc~uhat_dot -->
+<g id="proc~~maneuver_param_partials~~CallsGraph_edge43" class="edge">
+<title>proc~from_ijk_to_vuw_mat&#45;&gt;proc~uhat_dot</title>
+<path fill="none" stroke="#000000" d="M1238.08,-167.53C1260.47,-161.51 1286.96,-154.39 1308.25,-148.66"/>
+<polygon fill="#000000" stroke="#000000" points="1308.96,-152.09 1317.71,-146.12 1307.15,-145.33 1308.96,-152.09"/>
+</g>
+<!-- proc~from_ijk_to_vuw_rv&#45;&gt;proc~from_ijk_to_frame_rv -->
+<g id="proc~~maneuver_param_partials~~CallsGraph_edge45" class="edge">
+<title>proc~from_ijk_to_vuw_rv&#45;&gt;proc~from_ijk_to_frame_rv</title>
+<path fill="none" stroke="#000000" d="M1246.29,-54.13C1255.69,-54.13 1265.58,-54.13 1275.35,-54.13"/>
+<polygon fill="#000000" stroke="#000000" points="1275.2,-57.64 1285.2,-54.14 1275.2,-50.64 1275.2,-57.64"/>
+</g>
+</g>
+</svg>
+</div>                <script>
+                  var panprocmaneuver_param_partialsCallsGraph = svgPanZoom('#procmaneuver_param_partialsCallsGraph',
+                    {zoomEnabled: true, controlIconsEnabled: true, fit: true, center: true,}
+                  );
+                </script>          <div>
+            <a type="button" class="graph-help" data-bs-toggle="modal" href="#CallsGraph-help-text">Help</a>
+          </div>
+          <div class="modal fade" id="CallsGraph-help-text" tabindex="-1" role="dialog">
+            <div class="modal-dialog modal-lg" role="document">
+              <div class="modal-content">
+                <div class="modal-header">
+                  <h4 class="modal-title" id="-graph-help-label">Graph Key</h4>
+                  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+<p>Nodes of different colours represent the following: </p>
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+ "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<!-- Generated by graphviz version 14.1.2 (20260126.1125)
+ -->
+<!-- Title: Graph Key Pages: 1 -->
+<svg width="641pt" height="28pt"
+ viewBox="0.00 0.00 641.00 28.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(0.873868 0.873868) rotate(0) translate(4 28.27)">
+<title>Graph Key</title>
+<polygon fill="white" stroke="none" points="-4,4 -4,-28.27 729.52,-28.27 729.52,4 -4,4"/>
+<!-- Subroutine -->
+<g id="node1" class="node">
+<title>Subroutine</title>
+<polygon fill="#d9534f" stroke="#d9534f" points="69.27,-24.27 0,-24.27 0,0 69.27,0 69.27,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="34.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Subroutine</text>
+</g>
+<!-- Function -->
+<g id="node2" class="node">
+<title>Function</title>
+<polygon fill="#d94e8f" stroke="#d94e8f" points="143.89,-24.27 87.38,-24.27 87.38,0 143.89,0 143.89,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="115.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Function</text>
+</g>
+<!-- Interface -->
+<g id="node3" class="node">
+<title>Interface</title>
+<polygon fill="#a7506f" stroke="#a7506f" points="221.39,-24.27 161.88,-24.27 161.88,0 221.39,0 221.39,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="191.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Interface</text>
+</g>
+<!-- Type Bound Procedure -->
+<g id="node4" class="node">
+<title>Type Bound Procedure</title>
+<polygon fill="#a7506f" stroke="#a7506f" points="368.27,-24.27 239,-24.27 239,0 368.27,0 368.27,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="303.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Type Bound Procedure</text>
+</g>
+<!-- Unknown Procedure Type -->
+<g id="node5" class="node">
+<title>Unknown Procedure Type</title>
+<polygon fill="#777777" stroke="#777777" points="529.39,-24.27 385.88,-24.27 385.88,0 529.39,0 529.39,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="457.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Unknown Procedure Type</text>
+</g>
+<!-- Program -->
+<g id="node6" class="node">
+<title>Program</title>
+<polygon fill="#f0ad4e" stroke="#f0ad4e" points="603.89,-24.27 547.38,-24.27 547.38,0 603.89,0 603.89,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="575.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Program</text>
+</g>
+<!-- This Page&#39;s Entity -->
+<g id="node7" class="node">
+<title>This Page&#39;s Entity</title>
+<polygon fill="none" stroke="black" points="725.52,-24.27 621.75,-24.27 621.75,0 725.52,0 725.52,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="673.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50">This Page&#39;s Entity</text>
+</g>
+</g>
+</svg>
+
+<p>Solid arrows point from a procedure to one which it calls. Dashed 
+arrows point from an interface to procedures which implement that interface.
+This could include the module procedures in a generic interface or the
+implementation in a submodule of an interface in a parent module.
+</p>
+ </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <br>
+
+
+    
+    
+
+    
+    
+
+
+
+    
+    <section>
+    <h2><span class="anchor" id="src"></span>Source Code</h2>
+    <div class="hl codehilite"><pre><span></span><span class="w">    </span><span class="k">subroutine </span><span class="n">maneuver_param_partials</span><span class="p">(</span><span class="n">me</span><span class="p">,</span><span class="n">et</span><span class="p">,</span><span class="n">rv</span><span class="p">,</span><span class="n">mass</span><span class="p">,</span><span class="n">central_body</span><span class="p">,</span><span class="n">eph</span><span class="p">,</span><span class="n">dadp</span><span class="p">,</span><span class="n">dmdotdp</span><span class="p">,</span><span class="n">status_ok</span><span class="p">)</span><span class="w"></span>
+
+<span class="w">    </span><span class="k">implicit none</span>
+
+<span class="k">    class</span><span class="p">(</span><span class="n">maneuver_force</span><span class="p">),</span><span class="k">intent</span><span class="p">(</span><span class="n">inout</span><span class="p">)</span><span class="w">       </span><span class="kd">::</span><span class="w"> </span><span class="n">me</span><span class="w"></span>
+<span class="w">    </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">),</span><span class="k">intent</span><span class="p">(</span><span class="n">in</span><span class="p">)</span><span class="w">                       </span><span class="kd">::</span><span class="w"> </span><span class="n">et</span><span class="w"></span>
+<span class="w">    </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">),</span><span class="k">dimension</span><span class="p">(</span><span class="mi">6</span><span class="p">),</span><span class="k">intent</span><span class="p">(</span><span class="n">in</span><span class="p">)</span><span class="w">          </span><span class="kd">::</span><span class="w"> </span><span class="n">rv</span><span class="w"></span>
+<span class="w">    </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">),</span><span class="k">intent</span><span class="p">(</span><span class="n">in</span><span class="p">)</span><span class="w">                       </span><span class="kd">::</span><span class="w"> </span><span class="n">mass</span><span class="w"></span>
+<span class="w">    </span><span class="k">type</span><span class="p">(</span><span class="n">celestial_body</span><span class="p">),</span><span class="k">intent</span><span class="p">(</span><span class="n">in</span><span class="p">)</span><span class="w">           </span><span class="kd">::</span><span class="w"> </span><span class="n">central_body</span><span class="w"></span>
+<span class="w">    </span><span class="k">class</span><span class="p">(</span><span class="n">ephemeris_class</span><span class="p">),</span><span class="k">pointer</span><span class="p">,</span><span class="k">intent</span><span class="p">(</span><span class="n">in</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">eph</span><span class="w"></span>
+<span class="w">    </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">),</span><span class="k">dimension</span><span class="p">(:,:),</span><span class="k">intent</span><span class="p">(</span><span class="n">out</span><span class="p">)</span><span class="w">       </span><span class="kd">::</span><span class="w"> </span><span class="n">dadp</span><span class="w"></span>
+<span class="w">    </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">),</span><span class="k">dimension</span><span class="p">(:),</span><span class="k">intent</span><span class="p">(</span><span class="n">out</span><span class="p">)</span><span class="w">         </span><span class="kd">::</span><span class="w"> </span><span class="n">dmdotdp</span><span class="w"></span>
+<span class="w">    </span><span class="kt">logical</span><span class="p">,</span><span class="k">intent</span><span class="p">(</span><span class="n">out</span><span class="p">)</span><span class="w">                       </span><span class="kd">::</span><span class="w"> </span><span class="n">status_ok</span><span class="w"></span>
+
+<span class="w">    </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">),</span><span class="k">dimension</span><span class="p">(:,:),</span><span class="k">allocatable</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">du</span><span class="w">      </span><span class="c">!! partials of `u` w.r.t. the control law parameters</span>
+<span class="w">    </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">),</span><span class="k">dimension</span><span class="p">(:),</span><span class="k">allocatable</span><span class="w">   </span><span class="kd">::</span><span class="w"> </span><span class="n">dthrust</span><span class="w"> </span><span class="c">!! partials of the thrust w.r.t. the engine parameters</span>
+<span class="w">    </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">),</span><span class="k">dimension</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span><span class="mi">3</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">c</span><span class="w"> </span><span class="c">!! rotation matrix from the maneuver frame to the ICRF</span>
+<span class="w">    </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">),</span><span class="k">dimension</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span><span class="w">   </span><span class="kd">::</span><span class="w"> </span><span class="n">u</span><span class="w"> </span><span class="c">!! thrust direction in the maneuver frame</span>
+<span class="w">    </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">),</span><span class="k">dimension</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span><span class="w">   </span><span class="kd">::</span><span class="w"> </span><span class="n">w</span><span class="w"> </span><span class="c">!! thrust direction in the ICRF</span>
+<span class="w">    </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">thrust</span><span class="w"> </span><span class="c">!! thrust [N]</span>
+<span class="w">    </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">mdot</span><span class="w">   </span><span class="c">!! mass rate [kg/s]</span>
+<span class="w">    </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">k</span><span class="w">      </span><span class="c">!! thrust to acceleration conversion factor</span>
+<span class="w">    </span><span class="kt">integer</span><span class="w">  </span><span class="kd">::</span><span class="w"> </span><span class="n">n</span><span class="w">      </span><span class="c">!! number of control law parameters</span>
+
+<span class="w">    </span><span class="n">dadp</span><span class="w">    </span><span class="o">=</span><span class="w"> </span><span class="n">zero</span><span class="w"></span>
+<span class="w">    </span><span class="n">dmdotdp</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">zero</span><span class="w"></span>
+
+<span class="w">    </span><span class="n">status_ok</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">allocated</span><span class="p">(</span><span class="n">me</span><span class="p">%</span><span class="n">engine</span><span class="p">)</span><span class="w"> </span><span class="p">.</span><span class="nb">and</span><span class="p">.</span><span class="w"> </span><span class="nb">allocated</span><span class="p">(</span><span class="n">me</span><span class="p">%</span><span class="n">control_law</span><span class="p">)</span><span class="w"> </span><span class="p">.</span><span class="nb">and</span><span class="p">.</span><span class="w"> </span><span class="n">mass</span><span class="o">&gt;</span><span class="n">zero</span><span class="w"></span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(.</span><span class="nb">not</span><span class="p">.</span><span class="w"> </span><span class="n">status_ok</span><span class="p">)</span><span class="w"> </span><span class="k">return</span>
+
+<span class="k">    </span><span class="n">n</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">control_law</span><span class="p">%</span><span class="n">n_params</span><span class="p">()</span><span class="w"></span>
+<span class="w">    </span><span class="k">allocate</span><span class="p">(</span><span class="n">du</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span><span class="n">n</span><span class="p">),</span><span class="w"> </span><span class="n">dthrust</span><span class="p">(</span><span class="n">me</span><span class="p">%</span><span class="n">engine</span><span class="p">%</span><span class="n">n_params</span><span class="p">()))</span><span class="w"></span>
+
+<span class="w">    </span><span class="k">call </span><span class="n">me</span><span class="p">%</span><span class="n">engine</span><span class="p">%</span><span class="n">get_thrust</span><span class="p">(</span><span class="n">et</span><span class="p">,</span><span class="n">rv</span><span class="p">,</span><span class="n">mass</span><span class="p">,</span><span class="n">central_body</span><span class="p">,</span><span class="n">eph</span><span class="p">,</span><span class="n">thrust</span><span class="p">,</span><span class="n">mdot</span><span class="p">,</span><span class="n">status_ok</span><span class="p">)</span><span class="w"></span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(.</span><span class="nb">not</span><span class="p">.</span><span class="w"> </span><span class="n">status_ok</span><span class="p">)</span><span class="w"> </span><span class="k">return</span>
+<span class="k">    call </span><span class="n">me</span><span class="p">%</span><span class="n">engine</span><span class="p">%</span><span class="n">get_param_partials</span><span class="p">(</span><span class="n">et</span><span class="p">,</span><span class="n">rv</span><span class="p">,</span><span class="n">mass</span><span class="p">,</span><span class="n">central_body</span><span class="p">,</span><span class="n">eph</span><span class="p">,</span><span class="n">dthrust</span><span class="p">,</span><span class="n">dmdotdp</span><span class="p">(</span><span class="n">n</span><span class="o">+</span><span class="mi">1</span><span class="p">:),</span><span class="n">status_ok</span><span class="p">)</span><span class="w"></span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(.</span><span class="nb">not</span><span class="p">.</span><span class="w"> </span><span class="n">status_ok</span><span class="p">)</span><span class="w"> </span><span class="k">return</span>
+<span class="k">    call </span><span class="n">me</span><span class="p">%</span><span class="n">control_law</span><span class="p">%</span><span class="n">get_direction</span><span class="p">(</span><span class="n">et</span><span class="p">,</span><span class="n">u</span><span class="p">,</span><span class="n">status_ok</span><span class="p">)</span><span class="w"></span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(.</span><span class="nb">not</span><span class="p">.</span><span class="w"> </span><span class="n">status_ok</span><span class="p">)</span><span class="w"> </span><span class="k">return</span>
+<span class="k">    call </span><span class="n">me</span><span class="p">%</span><span class="n">control_law</span><span class="p">%</span><span class="n">get_param_partials</span><span class="p">(</span><span class="n">et</span><span class="p">,</span><span class="n">du</span><span class="p">,</span><span class="n">status_ok</span><span class="p">)</span><span class="w"></span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(.</span><span class="nb">not</span><span class="p">.</span><span class="w"> </span><span class="n">status_ok</span><span class="p">)</span><span class="w"> </span><span class="k">return</span>
+<span class="k">    call </span><span class="n">me</span><span class="p">%</span><span class="n">frame</span><span class="p">%</span><span class="n">rotate</span><span class="p">(</span><span class="n">et</span><span class="p">,</span><span class="n">rv</span><span class="p">,</span><span class="n">central_body</span><span class="p">,</span><span class="n">eph</span><span class="p">,</span><span class="n">u</span><span class="p">,</span><span class="n">w</span><span class="p">,</span><span class="n">status_ok</span><span class="p">,</span><span class="n">rotmat</span><span class="o">=</span><span class="n">c</span><span class="p">)</span><span class="w"></span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(.</span><span class="nb">not</span><span class="p">.</span><span class="w"> </span><span class="n">status_ok</span><span class="p">)</span><span class="w"> </span><span class="k">return</span>
+
+<span class="k">    </span><span class="n">k</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">m2km</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">mass</span><span class="w"></span>
+<span class="w">    </span><span class="n">dadp</span><span class="p">(:,</span><span class="mi">1</span><span class="p">:</span><span class="n">n</span><span class="p">)</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">k</span><span class="o">*</span><span class="n">thrust</span><span class="p">)</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="nb">matmul</span><span class="p">(</span><span class="n">c</span><span class="p">,</span><span class="n">du</span><span class="p">)</span><span class="w"></span>
+<span class="w">    </span><span class="n">dadp</span><span class="p">(:,</span><span class="n">n</span><span class="o">+</span><span class="mi">1</span><span class="p">:)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">k</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">outer_product</span><span class="p">(</span><span class="n">w</span><span class="p">,</span><span class="n">dthrust</span><span class="p">)</span><span class="w"></span>
+
+<span class="w">    </span><span class="k">end subroutine </span><span class="n">maneuver_param_partials</span><span class="w"></span>
+</pre></div>
+
+    </section>
+    <br>
+    
+    </div>
+  </div>
+
+      <hr>
+    </div> <!-- /container -->
+    <footer>
+      <div class="container">
+        <div class="row justify-content-between">
+          <div class="col">
+            <p>
+              fortran-astrodynamics-toolkit
+ was developed by Jacob Williams<br>              &copy; 2026 
+</p>
+          </div>
+          <div class="col">
+            <p class="text-end">
+              Documentation generated by
+              <a href="https://github.com/Fortran-FOSS-Programmers/ford">FORD</a>
+            </p>
+          </div>
+        </div>
+        <br>
+      </div> <!-- /container -->
+    </footer>
+  </body>
+</html>

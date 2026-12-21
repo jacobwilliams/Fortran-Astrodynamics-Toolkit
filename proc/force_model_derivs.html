@@ -1,0 +1,871 @@
+<!-- -*- mode: jinja2 -*- -->
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+      <meta name="description" content="A modern Fortran library for Astrodynamics">
+    <meta name="author" content="Jacob Williams" >
+    <link rel="icon" href="../favicon.png">
+
+    <title>force_model_derivs &ndash; fortran-astrodynamics-toolkit</title>
+
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
+          integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+            integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+    <!-- Font Awesome -->
+    <link href="../css/fontawesome.min.css" rel="stylesheet">
+    <link href="../css/brands.min.css" rel="stylesheet">
+    <link href="../css/regular.min.css" rel="stylesheet">
+    <link href="../css/solid.min.css" rel="stylesheet">
+    <link href="../css/v4-font-face.min.css" rel="stylesheet">
+    <link href="../css/v4-shims.min.css" rel="stylesheet">
+    <!-- MathJax -->
+    <script type="text/x-mathjax-config">
+      MathJax.Hub.Config({
+        TeX: { equationNumbers: { autoNumber: "AMS" } }
+      });
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js?config=TeX-AMS-MML_HTMLorMML" async
+            integrity="sha256-DViIOMYdwlM/axqoGDPeUyf0urLoHMN4QACBKyB58Uw=" crossorigin="anonymous"></script>
+    <!-- Other scripts and stylesheets -->
+    <link href="../css/local.css" rel="stylesheet">
+    <link href="../css/pygments.css" rel="stylesheet">
+    <script src="../js/svg-pan-zoom.min.js"></script>
+  </head>
+
+  <body>
+
+    <!-- Fixed navbar -->
+    <div class="container-fluid mb-sm-4 mb-xl-2">
+      <nav class="navbar navbar-expand-lg navbar-dark bg-dark fixed-top">
+        <div class="container">
+          <a class="navbar-brand" href="../index.html">fortran-astrodynamics-toolkit </a>
+          <button type="button" class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#navbar"
+                  aria-expanded="false" aria-controls="navbar" aria-label="Toggle navigation">
+                  <span class="navbar-toggler-icon">
+          </button>
+
+          <div id="navbar" class="navbar-collapse collapse">
+            <ul class="navbar-nav">
+                  <li class="nav-item">
+                    <a class="nav-link" href="../lists/files.html">Source Files</a>
+                  </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="../lists/modules.html">Modules</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="../lists/procedures.html">Procedures</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="../lists/absint.html">Abstract Interfaces</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="../lists/types.html">Derived Types</a>
+                </li>
+            </ul>
+              <div class="d-flex align-items-end flex-grow-1">
+                <form action="../search.html" role="search" class="ms-auto">
+                  <input type="text" class="form-control" aria-label="Search" placeholder="Search" name="q" id="tipue_search_input" autocomplete="off" required>
+                </form>
+              </div>
+          </div><!--/.nav-collapse -->
+        </div>
+      </nav>
+    </div>
+
+    <div class="container">
+  <div class="row">
+    <h1>force_model_derivs
+      <small>Subroutine</small>
+      
+    </h1>
+      <div class="container p-2 mb-4 bg-light border rounded-3">
+    <div class="row align-items-center justify-content-between" id="info-bar">
+      <div class="col">
+        <ul class="list-inline" style="margin-bottom:0px;display:inline">
+
+            <li class="list-inline-item" id="statements"><i class="fa fa-list-ol"></i>
+              <a data-bs-toggle="tooltip" data-bs-placement="bottom" data-bs-html="true"
+                 title=" 0.4% of total for procedures.">69 statements</a>
+            </li>
+
+            <li class="list-inline-item" id="source-file">
+              <i class="fa fa-code"></i>
+              <a href="../src/force_model_module.f90"> Source File</a>
+            </li>
+        </ul>
+      </div>
+      <div class="col">
+        <nav aria-label="breadcrumb">
+          <ol class="breadcrumb justify-content-end mb-0">
+                <li class="breadcrumb-item"><a href='../sourcefile/force_model_module.f90.html'>force_model_module.f90</a></li>
+                <li class="breadcrumb-item"><a href='../module/force_model_module.html'>force_model_module</a></li>
+            <li class="breadcrumb-item active" aria-current="page">force_model_derivs</li>
+          </ol>
+        </nav>
+      </div>
+    </div>
+  </div>
+  <script>
+    // Enable Bootstrap tooltips
+    (function () {
+      const tooltipTriggerList = document.querySelectorAll('[data-bs-toggle="tooltip"]')
+      const tooltipList = [...tooltipTriggerList].map(tooltipTriggerEl => new bootstrap.Tooltip(tooltipTriggerEl))
+    })();
+  </script>
+
+  </div>
+  
+  <div class="row">
+    <div class="col-md-3 hidden-xs hidden-sm visible-md visible-lg">
+      <div id="sidebar">
+      <h3>Contents</h3>
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+    <div class="card card-primary">
+      <div class="card-header text-left"><h3 class="card-title">Source Code</h3></div>
+      <div class="list-group">
+        <a class="list-group-item" href="../proc/force_model_derivs.html#src">force_model_derivs</a>
+      </div>
+    </div>
+
+
+  </div>
+
+    </div>
+    
+    <div class="col-md-9" id='text'>
+    <h2>private  subroutine force_model_derivs(me, et, x, xdot, status_ok, mass)  
+</h2>
+    
+
+    <p>Derivatives of the state, and optionally the mass, the state transition matrix, and the
+partials with respect to the parameters and the segment times, for use with the
+integrators. The size of <code>x</code> determines which:</p>
+<table>
+<thead>
+<tr>
+<th>Size</th>
+<th><code>x</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>6</td>
+<td>
+<script type="math/tex">[\mathbf{r},\mathbf{v}]</script>
+</td>
+</tr>
+<tr>
+<td>42</td>
+<td>
+<script type="math/tex">[\mathbf{r},\mathbf{v},\mathbf{\Phi}]</script>
+</td>
+</tr>
+<tr>
+<td>7</td>
+<td>
+<script type="math/tex">[\mathbf{r},\mathbf{v},m]</script>
+</td>
+</tr>
+<tr>
+<td>56</td>
+<td>
+<script type="math/tex">[\mathbf{r},\mathbf{v},m,\mathbf{\Phi}]</script>
+</td>
+</tr>
+<tr>
+<td>56 + 7<code>n_params()</code></td>
+<td>
+<script type="math/tex">[\mathbf{r},\mathbf{v},m,\mathbf{\Phi},\mathbf{S}]</script>
+</td>
+</tr>
+<tr>
+<td>56 + 7(<code>n_params()</code> + <code>nt</code>)</td>
+<td>
+<script type="math/tex">[\mathbf{r},\mathbf{v},m,\mathbf{\Phi},\mathbf{S},\mathbf{D}]</script>
+</td>
+</tr>
+</tbody>
+</table>
+<p>If the mass is not in the state, then it is constant. So, for a maneuver where
+propellant is being used, the mass should be included.</p>
+<p>The state transition matrix <script type="math/tex">\mathbf{\Phi}</script> is 6x6, or 7x7 if the mass is included. It is stored
+by columns (the same as in <a href="../proc/crtbp_derivs_with_stm.html">crtbp_derivs_with_stm</a>). The initial value is the identity matrix:</p>
+<p>
+<script type="math/tex; mode=display"> \dot{\mathbf{\Phi}} = \mathbf{A} \mathbf{\Phi}, ~~~
+   \mathbf{A} = \left[ \begin{array}{ccc} \mathbf{0} & \mathbf{I} & \mathbf{0} \\
+   \partial \mathbf{a}/\partial \mathbf{r} &
+   \partial \mathbf{a}/\partial \mathbf{v} &
+   \partial \mathbf{a}/\partial m \\
+   \partial \dot{m}/\partial \mathbf{r} &
+   \partial \dot{m}/\partial \mathbf{v} &
+   \partial \dot{m}/\partial m \end{array} \right] </script>
+</p>
+<p>
+<script type="math/tex">\mathbf{S}</script> is the partials of <script type="math/tex">[\mathbf{r},\mathbf{v},m]</script> with respect to the
+parameters <script type="math/tex">\mathbf{p}</script> of all the forces (see <code>get_param_partials</code> for the order). It is
+7 x <code>n_params()</code>, and is also stored by columns. The initial value is normally zero:</p>
+<p>
+<script type="math/tex; mode=display"> \dot{\mathbf{S}} = \mathbf{A} \mathbf{S} + \left[ \begin{array}{c} \mathbf{0} \\
+   \partial \mathbf{a}/\partial \mathbf{p} \\
+   \partial \dot{m}/\partial \mathbf{p} \end{array} \right] </script>
+</p>
+<p>
+<script type="math/tex">\mathbf{D}</script> is the partials of <script type="math/tex">[\mathbf{r},\mathbf{v},m]</script> with respect to <code>nt</code> segment
+times, and is 7 x <code>nt</code>. The derivative is <script type="math/tex"> \dot{\mathbf{D}} = \mathbf{A} \mathbf{D} </script>, and
+the initial value is zero. See <a href="../proc/start_segment.html">start_segment</a> for how to use it.</p>
+
+    <h3>Type Bound</h3>
+    <p><a href='../type/force_model_class.html'>force_model_class</a></p>
+
+    <h3>Arguments</h3>
+        <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-me~99"></span>
+              class(<a href='../type/force_model_class.html'>force_model_class</a>),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>me</strong></td>
+            <td>
+                
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-et~43"></span>
+              real(kind=wp),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>et</strong></td>
+            <td>
+                <p>ephemeris time [sec]</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-x~85"></span>
+              real(kind=wp),
+            </td>
+<td>intent(in),</td>
+              <td></td>            <td>
+              dimension(:)
+            </td>
+            <td>::</td>
+            <td><strong>x</strong></td>
+            <td>
+                <p>state, and optionally the mass, STM, parameter
+partials, and segment time partials</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-xdot~11"></span>
+              real(kind=wp),
+            </td>
+<td>intent(out),</td>
+              <td></td>            <td>
+              dimension(:)
+            </td>
+            <td>::</td>
+            <td><strong>xdot</strong></td>
+            <td>
+                <p>time derivative of <code>x</code> (same size as <code>x</code>)</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-status_ok~33"></span>
+              logical,
+            </td>
+<td>intent(out)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>status_ok</strong></td>
+            <td>
+                <p>true if there were no problems. If false, <code>xdot</code>
+is zero, and see <code>error_message</code>.</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-mass~13"></span>
+              real(kind=wp),
+            </td>
+<td>intent(in),</td>
+              <td>optional</td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>mass</strong></td>
+            <td>
+                <p>spacecraft mass [kg]
+(if not present, the one in the class is used.
+this is ignored if the mass is in <code>x</code>)</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+    <br>
+    <div class="card">
+      <div class="card-header">
+  <h3 class="card-title">Calls</h3>
+      </div>
+      <div class="card-body">
+  <div class="depgraph"><?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+ "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<!-- Generated by graphviz version 14.1.2 (20260126.1125)
+ -->
+<!-- Title: proc~~force_model_derivs~~CallsGraph Pages: 1 -->
+<svg id="procforce_model_derivsCallsGraph" width="641pt" height="125pt"
+ viewBox="0.00 0.00 641.00 125.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="proc~~force_model_derivs~~CallsGraph" class="graph" transform="scale(0.624708 0.624708) rotate(0) translate(4 196.27)">
+<title>proc~~force_model_derivs~~CallsGraph</title>
+<polygon fill="white" stroke="none" points="-4,4 -4,-196.27 1022.08,-196.27 1022.08,4 -4,4"/>
+<!-- proc~force_model_derivs -->
+<g id="proc~~force_model_derivs~~CallsGraph_node1" class="node">
+<title>proc~force_model_derivs</title>
+<polygon fill="none" stroke="black" points="222.27,-66.27 0,-66.27 0,-42 222.27,-42 222.27,-66.27"/>
+<text xml:space="preserve" text-anchor="middle" x="111.13" y="-50.53" font-family="Helvetica,sans-Serif" font-size="10.50">force_model_class%force_model_derivs</text>
+</g>
+<!-- proc~force_model_acc -->
+<g id="proc~~force_model_derivs~~CallsGraph_node2" class="node">
+<title>proc~force_model_acc</title>
+<g id="a_proc~~force_model_derivs~~CallsGraph_node2"><a xlink:href="../proc/force_model_acc.html" xlink:title="force_model_class%force_model_acc">
+<polygon fill="#d9534f" stroke="#d9534f" points="497.79,-129.27 289.02,-129.27 289.02,-105 497.79,-105 497.79,-129.27"/>
+<text xml:space="preserve" text-anchor="middle" x="393.4" y="-113.54" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">force_model_class%force_model_acc</text>
+</a>
+</g>
+</g>
+<!-- proc~force_model_derivs&#45;&gt;proc~force_model_acc -->
+<g id="proc~~force_model_derivs~~CallsGraph_edge1" class="edge">
+<title>proc~force_model_derivs&#45;&gt;proc~force_model_acc</title>
+<path fill="none" stroke="#000000" d="M168.18,-66.73C213.43,-76.9 277.25,-91.25 325.24,-102.04"/>
+<polygon fill="#000000" stroke="#000000" points="324.46,-105.45 334.98,-104.23 325.99,-98.62 324.46,-105.45"/>
+</g>
+<!-- proc~force_model_n_params -->
+<g id="proc~~force_model_derivs~~CallsGraph_node3" class="node">
+<title>proc~force_model_n_params</title>
+<g id="a_proc~~force_model_derivs~~CallsGraph_node3"><a xlink:href="../proc/force_model_n_params.html" xlink:title="force_model_class%force_model_n_params">
+<polygon fill="#d94e8f" stroke="#d94e8f" points="807.06,-24.27 564.54,-24.27 564.54,0 807.06,0 807.06,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="685.8" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">force_model_class%force_model_n_params</text>
+</a>
+</g>
+</g>
+<!-- proc~force_model_derivs&#45;&gt;proc~force_model_n_params -->
+<g id="proc~~force_model_derivs~~CallsGraph_edge2" class="edge">
+<title>proc~force_model_derivs&#45;&gt;proc~force_model_n_params</title>
+<path fill="none" stroke="#000000" d="M190.47,-41.5C212.36,-38.35 236.2,-35.26 258.27,-33.13 356.7,-23.66 468.33,-18.36 552.7,-15.45"/>
+<polygon fill="#000000" stroke="#000000" points="552.77,-18.95 562.65,-15.12 552.53,-11.96 552.77,-18.95"/>
+</g>
+<!-- proc~force_model_param_partials -->
+<g id="proc~~force_model_derivs~~CallsGraph_node4" class="node">
+<title>proc~force_model_param_partials</title>
+<g id="a_proc~~force_model_derivs~~CallsGraph_node4"><a xlink:href="../proc/force_model_param_partials.html" xlink:title="force_model_class%force_model_param_partials">
+<polygon fill="#d9534f" stroke="#d9534f" points="528.54,-66.27 258.27,-66.27 258.27,-42 528.54,-42 528.54,-66.27"/>
+<text xml:space="preserve" text-anchor="middle" x="393.4" y="-50.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">force_model_class%force_model_param_partials</text>
+</a>
+</g>
+</g>
+<!-- proc~force_model_derivs&#45;&gt;proc~force_model_param_partials -->
+<g id="proc~~force_model_derivs~~CallsGraph_edge3" class="edge">
+<title>proc~force_model_derivs&#45;&gt;proc~force_model_param_partials</title>
+<path fill="none" stroke="#000000" d="M222.5,-54.13C230.42,-54.13 238.46,-54.13 246.53,-54.13"/>
+<polygon fill="#000000" stroke="#000000" points="246.44,-57.64 256.44,-54.14 246.44,-50.64 246.44,-57.64"/>
+</g>
+<!-- get_acc -->
+<g id="proc~~force_model_derivs~~CallsGraph_node5" class="node">
+<title>get_acc</title>
+<polygon fill="#777777" stroke="#777777" points="712.8,-150.27 658.8,-150.27 658.8,-126 712.8,-126 712.8,-150.27"/>
+<text xml:space="preserve" text-anchor="middle" x="685.8" y="-134.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">get_acc</text>
+</g>
+<!-- proc~force_model_acc&#45;&gt;get_acc -->
+<g id="proc~~force_model_derivs~~CallsGraph_edge4" class="edge">
+<title>proc~force_model_acc&#45;&gt;get_acc</title>
+<path fill="none" stroke="#000000" d="M498.01,-124.63C549.9,-128.38 609.52,-132.69 647.17,-135.41"/>
+<polygon fill="#000000" stroke="#000000" points="646.85,-138.9 657.07,-136.13 647.35,-131.92 646.85,-138.9"/>
+</g>
+<!-- proc~default_mass_rate -->
+<g id="proc~~force_model_derivs~~CallsGraph_node6" class="node">
+<title>proc~default_mass_rate</title>
+<g id="a_proc~~force_model_derivs~~CallsGraph_node6"><a xlink:href="../proc/default_mass_rate.html" xlink:title="force_class%default_mass_rate">
+<polygon fill="#d9534f" stroke="#d9534f" points="774.43,-192.27 597.16,-192.27 597.16,-168 774.43,-168 774.43,-192.27"/>
+<text xml:space="preserve" text-anchor="middle" x="685.8" y="-176.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">force_class%default_mass_rate</text>
+</a>
+</g>
+</g>
+<!-- proc~force_model_acc&#45;&gt;proc~default_mass_rate -->
+<g id="proc~~force_model_derivs~~CallsGraph_edge5" class="edge">
+<title>proc~force_model_acc&#45;&gt;proc~default_mass_rate</title>
+<path fill="none" stroke="#000000" d="M441.51,-129.69C475.55,-138.54 522.71,-150.33 564.54,-159.13 574.93,-161.32 585.86,-163.46 596.72,-165.48"/>
+<polygon fill="#000000" stroke="#000000" points="596.03,-168.91 606.5,-167.27 597.29,-162.02 596.03,-168.91"/>
+</g>
+<!-- proc~force_name -->
+<g id="proc~~force_model_derivs~~CallsGraph_node9" class="node">
+<title>proc~force_name</title>
+<g id="a_proc~~force_model_derivs~~CallsGraph_node9"><a xlink:href="../proc/force_name.html" xlink:title="force_name">
+<polygon fill="#d94e8f" stroke="#d94e8f" points="723.06,-108.27 648.54,-108.27 648.54,-84 723.06,-84 723.06,-108.27"/>
+<text xml:space="preserve" text-anchor="middle" x="685.8" y="-92.54" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">force_name</text>
+</a>
+</g>
+</g>
+<!-- proc~force_model_acc&#45;&gt;proc~force_name -->
+<g id="proc~~force_model_derivs~~CallsGraph_edge6" class="edge">
+<title>proc~force_model_acc&#45;&gt;proc~force_name</title>
+<path fill="none" stroke="#000000" d="M498.01,-109.64C545.4,-106.22 599.24,-102.32 636.9,-99.6"/>
+<polygon fill="#000000" stroke="#000000" points="636.81,-103.11 646.53,-98.9 636.31,-96.13 636.81,-103.11"/>
+</g>
+<!-- proc~default_n_params -->
+<g id="proc~~force_model_derivs~~CallsGraph_node7" class="node">
+<title>proc~default_n_params</title>
+<g id="a_proc~~force_model_derivs~~CallsGraph_node7"><a xlink:href="../proc/default_n_params.html" xlink:title="force_class%default_n_params">
+<polygon fill="#d94e8f" stroke="#d94e8f" points="1018.08,-45.27 843.06,-45.27 843.06,-21 1018.08,-21 1018.08,-45.27"/>
+<text xml:space="preserve" text-anchor="middle" x="930.57" y="-29.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">force_class%default_n_params</text>
+</a>
+</g>
+</g>
+<!-- proc~force_model_n_params&#45;&gt;proc~default_n_params -->
+<g id="proc~~force_model_derivs~~CallsGraph_edge7" class="edge">
+<title>proc~force_model_n_params&#45;&gt;proc~default_n_params</title>
+<path fill="none" stroke="#000000" d="M807.47,-22.57C815.47,-23.27 823.47,-23.96 831.33,-24.64"/>
+<polygon fill="#000000" stroke="#000000" points="830.97,-28.12 841.24,-25.49 831.57,-21.15 830.97,-28.12"/>
+</g>
+<!-- proc~force_model_param_partials&#45;&gt;proc~force_model_n_params -->
+<g id="proc~~force_model_derivs~~CallsGraph_edge9" class="edge">
+<title>proc~force_model_param_partials&#45;&gt;proc~force_model_n_params</title>
+<path fill="none" stroke="#000000" d="M481.53,-41.53C514.48,-36.77 552.2,-31.31 586.13,-26.41"/>
+<polygon fill="#000000" stroke="#000000" points="586.59,-29.88 595.98,-24.98 585.59,-22.95 586.59,-29.88"/>
+</g>
+<!-- proc~default_param_partials -->
+<g id="proc~~force_model_derivs~~CallsGraph_node8" class="node">
+<title>proc~default_param_partials</title>
+<g id="a_proc~~force_model_derivs~~CallsGraph_node8"><a xlink:href="../proc/default_param_partials.html" xlink:title="force_class%default_param_partials">
+<polygon fill="#d9534f" stroke="#d9534f" points="787.18,-66.27 584.41,-66.27 584.41,-42 787.18,-42 787.18,-66.27"/>
+<text xml:space="preserve" text-anchor="middle" x="685.8" y="-50.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">force_class%default_param_partials</text>
+</a>
+</g>
+</g>
+<!-- proc~force_model_param_partials&#45;&gt;proc~default_param_partials -->
+<g id="proc~~force_model_derivs~~CallsGraph_edge8" class="edge">
+<title>proc~force_model_param_partials&#45;&gt;proc~default_param_partials</title>
+<path fill="none" stroke="#000000" d="M528.98,-54.13C543.61,-54.13 558.39,-54.13 572.71,-54.13"/>
+<polygon fill="#000000" stroke="#000000" points="572.58,-57.64 582.58,-54.14 572.58,-50.64 572.58,-57.64"/>
+</g>
+<!-- proc~force_model_param_partials&#45;&gt;proc~force_name -->
+<g id="proc~~force_model_derivs~~CallsGraph_edge10" class="edge">
+<title>proc~force_model_param_partials&#45;&gt;proc~force_name</title>
+<path fill="none" stroke="#000000" d="M481.53,-66.74C532.54,-74.11 594.99,-83.15 637.1,-89.24"/>
+<polygon fill="#000000" stroke="#000000" points="636.52,-92.69 646.91,-90.66 637.52,-85.76 636.52,-92.69"/>
+</g>
+<!-- proc~default_param_partials&#45;&gt;proc~default_n_params -->
+<g id="proc~~force_model_derivs~~CallsGraph_edge11" class="edge">
+<title>proc~default_param_partials&#45;&gt;proc~default_n_params</title>
+<path fill="none" stroke="#000000" d="M787.65,-45.41C802.04,-44.17 816.83,-42.89 831.17,-41.65"/>
+<polygon fill="#000000" stroke="#000000" points="831.39,-45.14 841.05,-40.79 830.79,-38.17 831.39,-45.14"/>
+</g>
+</g>
+</svg>
+</div>                <script>
+                  var panprocforce_model_derivsCallsGraph = svgPanZoom('#procforce_model_derivsCallsGraph',
+                    {zoomEnabled: true, controlIconsEnabled: true, fit: true, center: true,}
+                  );
+                </script>          <div>
+            <a type="button" class="graph-help" data-bs-toggle="modal" href="#CallsGraph-help-text">Help</a>
+          </div>
+          <div class="modal fade" id="CallsGraph-help-text" tabindex="-1" role="dialog">
+            <div class="modal-dialog modal-lg" role="document">
+              <div class="modal-content">
+                <div class="modal-header">
+                  <h4 class="modal-title" id="-graph-help-label">Graph Key</h4>
+                  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+<p>Nodes of different colours represent the following: </p>
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+ "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<!-- Generated by graphviz version 14.1.2 (20260126.1125)
+ -->
+<!-- Title: Graph Key Pages: 1 -->
+<svg width="641pt" height="28pt"
+ viewBox="0.00 0.00 641.00 28.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(0.873868 0.873868) rotate(0) translate(4 28.27)">
+<title>Graph Key</title>
+<polygon fill="white" stroke="none" points="-4,4 -4,-28.27 729.52,-28.27 729.52,4 -4,4"/>
+<!-- Subroutine -->
+<g id="node1" class="node">
+<title>Subroutine</title>
+<polygon fill="#d9534f" stroke="#d9534f" points="69.27,-24.27 0,-24.27 0,0 69.27,0 69.27,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="34.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Subroutine</text>
+</g>
+<!-- Function -->
+<g id="node2" class="node">
+<title>Function</title>
+<polygon fill="#d94e8f" stroke="#d94e8f" points="143.89,-24.27 87.38,-24.27 87.38,0 143.89,0 143.89,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="115.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Function</text>
+</g>
+<!-- Interface -->
+<g id="node3" class="node">
+<title>Interface</title>
+<polygon fill="#a7506f" stroke="#a7506f" points="221.39,-24.27 161.88,-24.27 161.88,0 221.39,0 221.39,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="191.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Interface</text>
+</g>
+<!-- Type Bound Procedure -->
+<g id="node4" class="node">
+<title>Type Bound Procedure</title>
+<polygon fill="#a7506f" stroke="#a7506f" points="368.27,-24.27 239,-24.27 239,0 368.27,0 368.27,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="303.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Type Bound Procedure</text>
+</g>
+<!-- Unknown Procedure Type -->
+<g id="node5" class="node">
+<title>Unknown Procedure Type</title>
+<polygon fill="#777777" stroke="#777777" points="529.39,-24.27 385.88,-24.27 385.88,0 529.39,0 529.39,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="457.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Unknown Procedure Type</text>
+</g>
+<!-- Program -->
+<g id="node6" class="node">
+<title>Program</title>
+<polygon fill="#f0ad4e" stroke="#f0ad4e" points="603.89,-24.27 547.38,-24.27 547.38,0 603.89,0 603.89,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="575.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Program</text>
+</g>
+<!-- This Page&#39;s Entity -->
+<g id="node7" class="node">
+<title>This Page&#39;s Entity</title>
+<polygon fill="none" stroke="black" points="725.52,-24.27 621.75,-24.27 621.75,0 725.52,0 725.52,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="673.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50">This Page&#39;s Entity</text>
+</g>
+</g>
+</svg>
+
+<p>Solid arrows point from a procedure to one which it calls. Dashed 
+arrows point from an interface to procedures which implement that interface.
+This could include the module procedures in a generic interface or the
+implementation in a submodule of an interface in a parent module.
+</p>
+ </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header">
+  <h3 class="card-title">Called by</h3>
+      </div>
+      <div class="card-body">
+  <div class="depgraph"><?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+ "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<!-- Generated by graphviz version 14.1.2 (20260126.1125)
+ -->
+<!-- Title: proc~~force_model_derivs~~CalledByGraph Pages: 1 -->
+<svg id="procforce_model_derivsCalledByGraph" width="619pt" height="74pt"
+ viewBox="0.00 0.00 619.00 74.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="proc~~force_model_derivs~~CalledByGraph" class="graph" transform="scale(1 1) rotate(0) translate(4 70.27)">
+<title>proc~~force_model_derivs~~CalledByGraph</title>
+<polygon fill="white" stroke="none" points="-4,4 -4,-70.27 614.56,-70.27 614.56,4 -4,4"/>
+<!-- proc~force_model_derivs -->
+<g id="proc~~force_model_derivs~~CalledByGraph_node1" class="node">
+<title>proc~force_model_derivs</title>
+<polygon fill="none" stroke="black" points="610.56,-45.27 388.29,-45.27 388.29,-21 610.56,-21 610.56,-45.27"/>
+<text xml:space="preserve" text-anchor="middle" x="499.43" y="-29.53" font-family="Helvetica,sans-Serif" font-size="10.50">force_model_class%force_model_derivs</text>
+</g>
+<!-- proc~add_to_time_partials -->
+<g id="proc~~force_model_derivs~~CalledByGraph_node2" class="node">
+<title>proc~add_to_time_partials</title>
+<g id="a_proc~~force_model_derivs~~CalledByGraph_node2"><a xlink:href="../proc/add_to_time_partials.html" xlink:title="add_to_time_partials">
+<polygon fill="#d9534f" stroke="#d9534f" points="352.29,-45.27 230.52,-45.27 230.52,-21 352.29,-21 352.29,-45.27"/>
+<text xml:space="preserve" text-anchor="middle" x="291.41" y="-29.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">add_to_time_partials</text>
+</a>
+</g>
+</g>
+<!-- proc~add_to_time_partials&#45;&gt;proc~force_model_derivs -->
+<g id="proc~~force_model_derivs~~CalledByGraph_edge1" class="edge">
+<title>proc~add_to_time_partials&#45;&gt;proc~force_model_derivs</title>
+<path fill="none" stroke="#000000" d="M352.55,-33.13C360.22,-33.13 368.29,-33.13 376.51,-33.13"/>
+<polygon fill="#000000" stroke="#000000" points="376.3,-36.64 386.3,-33.14 376.3,-29.64 376.3,-36.64"/>
+</g>
+<!-- proc~end_segment -->
+<g id="proc~~force_model_derivs~~CalledByGraph_node3" class="node">
+<title>proc~end_segment</title>
+<g id="a_proc~~force_model_derivs~~CalledByGraph_node3"><a xlink:href="../proc/end_segment.html" xlink:title="force_model_class%end_segment">
+<polygon fill="#d9534f" stroke="#d9534f" points="192.64,-66.27 1.87,-66.27 1.87,-42 192.64,-42 192.64,-66.27"/>
+<text xml:space="preserve" text-anchor="middle" x="97.26" y="-50.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">force_model_class%end_segment</text>
+</a>
+</g>
+</g>
+<!-- proc~end_segment&#45;&gt;proc~add_to_time_partials -->
+<g id="proc~~force_model_derivs~~CalledByGraph_edge2" class="edge">
+<title>proc~end_segment&#45;&gt;proc~add_to_time_partials</title>
+<path fill="none" stroke="#000000" d="M192.93,-43.79C201.65,-42.84 210.39,-41.88 218.86,-40.95"/>
+<polygon fill="#000000" stroke="#000000" points="219.15,-44.44 228.71,-39.88 218.39,-37.48 219.15,-44.44"/>
+</g>
+<!-- proc~start_segment -->
+<g id="proc~~force_model_derivs~~CalledByGraph_node4" class="node">
+<title>proc~start_segment</title>
+<g id="a_proc~~force_model_derivs~~CalledByGraph_node4"><a xlink:href="../proc/start_segment.html" xlink:title="force_model_class%start_segment">
+<polygon fill="#d9534f" stroke="#d9534f" points="194.52,-24.27 0,-24.27 0,0 194.52,0 194.52,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="97.26" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">force_model_class%start_segment</text>
+</a>
+</g>
+</g>
+<!-- proc~start_segment&#45;&gt;proc~add_to_time_partials -->
+<g id="proc~~force_model_derivs~~CalledByGraph_edge3" class="edge">
+<title>proc~start_segment&#45;&gt;proc~add_to_time_partials</title>
+<path fill="none" stroke="#000000" d="M194.9,-22.7C203,-23.58 211.09,-24.47 218.95,-25.33"/>
+<polygon fill="#000000" stroke="#000000" points="218.44,-28.79 228.76,-26.4 219.2,-21.83 218.44,-28.79"/>
+</g>
+</g>
+</svg>
+</div>          <div>
+            <a type="button" class="graph-help" data-bs-toggle="modal" href="#CalledByGraph-help-text">Help</a>
+          </div>
+          <div class="modal fade" id="CalledByGraph-help-text" tabindex="-1" role="dialog">
+            <div class="modal-dialog modal-lg" role="document">
+              <div class="modal-content">
+                <div class="modal-header">
+                  <h4 class="modal-title" id="-graph-help-label">Graph Key</h4>
+                  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+<p>Nodes of different colours represent the following: </p>
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+ "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<!-- Generated by graphviz version 14.1.2 (20260126.1125)
+ -->
+<!-- Title: Graph Key Pages: 1 -->
+<svg width="641pt" height="28pt"
+ viewBox="0.00 0.00 641.00 28.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(0.873868 0.873868) rotate(0) translate(4 28.27)">
+<title>Graph Key</title>
+<polygon fill="white" stroke="none" points="-4,4 -4,-28.27 729.52,-28.27 729.52,4 -4,4"/>
+<!-- Subroutine -->
+<g id="node1" class="node">
+<title>Subroutine</title>
+<polygon fill="#d9534f" stroke="#d9534f" points="69.27,-24.27 0,-24.27 0,0 69.27,0 69.27,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="34.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Subroutine</text>
+</g>
+<!-- Function -->
+<g id="node2" class="node">
+<title>Function</title>
+<polygon fill="#d94e8f" stroke="#d94e8f" points="143.89,-24.27 87.38,-24.27 87.38,0 143.89,0 143.89,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="115.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Function</text>
+</g>
+<!-- Interface -->
+<g id="node3" class="node">
+<title>Interface</title>
+<polygon fill="#a7506f" stroke="#a7506f" points="221.39,-24.27 161.88,-24.27 161.88,0 221.39,0 221.39,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="191.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Interface</text>
+</g>
+<!-- Type Bound Procedure -->
+<g id="node4" class="node">
+<title>Type Bound Procedure</title>
+<polygon fill="#a7506f" stroke="#a7506f" points="368.27,-24.27 239,-24.27 239,0 368.27,0 368.27,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="303.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Type Bound Procedure</text>
+</g>
+<!-- Unknown Procedure Type -->
+<g id="node5" class="node">
+<title>Unknown Procedure Type</title>
+<polygon fill="#777777" stroke="#777777" points="529.39,-24.27 385.88,-24.27 385.88,0 529.39,0 529.39,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="457.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Unknown Procedure Type</text>
+</g>
+<!-- Program -->
+<g id="node6" class="node">
+<title>Program</title>
+<polygon fill="#f0ad4e" stroke="#f0ad4e" points="603.89,-24.27 547.38,-24.27 547.38,0 603.89,0 603.89,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="575.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Program</text>
+</g>
+<!-- This Page&#39;s Entity -->
+<g id="node7" class="node">
+<title>This Page&#39;s Entity</title>
+<polygon fill="none" stroke="black" points="725.52,-24.27 621.75,-24.27 621.75,0 725.52,0 725.52,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="673.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50">This Page&#39;s Entity</text>
+</g>
+</g>
+</svg>
+
+<p>Solid arrows point from a procedure to one which it calls. Dashed 
+arrows point from an interface to procedures which implement that interface.
+This could include the module procedures in a generic interface or the
+implementation in a submodule of an interface in a parent module.
+</p>
+ </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <br>
+
+
+    
+    
+
+    
+    
+
+
+
+    
+    <section>
+    <h2><span class="anchor" id="src"></span>Source Code</h2>
+    <div class="hl codehilite"><pre><span></span><span class="w">    </span><span class="k">subroutine </span><span class="n">force_model_derivs</span><span class="p">(</span><span class="n">me</span><span class="p">,</span><span class="n">et</span><span class="p">,</span><span class="n">x</span><span class="p">,</span><span class="n">xdot</span><span class="p">,</span><span class="n">status_ok</span><span class="p">,</span><span class="n">mass</span><span class="p">)</span><span class="w"></span>
+
+<span class="w">    </span><span class="k">implicit none</span>
+
+<span class="k">    class</span><span class="p">(</span><span class="n">force_model_class</span><span class="p">),</span><span class="k">intent</span><span class="p">(</span><span class="n">inout</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">me</span><span class="w"></span>
+<span class="w">    </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">),</span><span class="k">intent</span><span class="p">(</span><span class="n">in</span><span class="p">)</span><span class="w">                    </span><span class="kd">::</span><span class="w"> </span><span class="n">et</span><span class="w">        </span><span class="c">!! ephemeris time [sec]</span>
+<span class="w">    </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">),</span><span class="k">dimension</span><span class="p">(:),</span><span class="k">intent</span><span class="p">(</span><span class="n">in</span><span class="p">)</span><span class="w">       </span><span class="kd">::</span><span class="w"> </span><span class="n">x</span><span class="w">         </span><span class="c">!! state, and optionally the mass, STM, parameter</span>
+<span class="w">                                                        </span><span class="c">!! partials, and segment time partials</span>
+<span class="w">    </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">),</span><span class="k">dimension</span><span class="p">(:),</span><span class="k">intent</span><span class="p">(</span><span class="n">out</span><span class="p">)</span><span class="w">      </span><span class="kd">::</span><span class="w"> </span><span class="n">xdot</span><span class="w">      </span><span class="c">!! time derivative of `x` (same size as `x`)</span>
+<span class="w">    </span><span class="kt">logical</span><span class="p">,</span><span class="k">intent</span><span class="p">(</span><span class="n">out</span><span class="p">)</span><span class="w">                    </span><span class="kd">::</span><span class="w"> </span><span class="n">status_ok</span><span class="w"> </span><span class="c">!! true if there were no problems. If false, `xdot`</span>
+<span class="w">                                                        </span><span class="c">!! is zero, and see `error_message`.</span>
+<span class="w">    </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">),</span><span class="k">intent</span><span class="p">(</span><span class="n">in</span><span class="p">),</span><span class="k">optional</span><span class="w">           </span><span class="kd">::</span><span class="w"> </span><span class="n">mass</span><span class="w">      </span><span class="c">!! spacecraft mass [kg]</span>
+<span class="w">                                                        </span><span class="c">!! (if not present, the one in the class is used.</span>
+<span class="w">                                                        </span><span class="c">!! this is ignored if the mass is in `x`)</span>
+
+<span class="w">    </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">),</span><span class="k">dimension</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span><span class="w">   </span><span class="kd">::</span><span class="w"> </span><span class="n">acc</span><span class="p">,</span><span class="n">dadm</span><span class="w"></span>
+<span class="w">    </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">),</span><span class="k">dimension</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span><span class="mi">3</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">dadr</span><span class="p">,</span><span class="n">dadv</span><span class="w"></span>
+<span class="w">    </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">),</span><span class="k">dimension</span><span class="p">(</span><span class="mi">7</span><span class="p">)</span><span class="w">   </span><span class="kd">::</span><span class="w"> </span><span class="n">dmdot</span><span class="w"></span>
+<span class="w">    </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">),</span><span class="k">dimension</span><span class="p">(</span><span class="mi">7</span><span class="p">,</span><span class="mi">7</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">a</span><span class="w">     </span><span class="c">!! partials of the state derivative w.r.t. the state</span>
+<span class="w">    </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">),</span><span class="k">dimension</span><span class="p">(:,:),</span><span class="k">allocatable</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">dadp</span><span class="w">    </span><span class="c">!! partials of `acc` w.r.t. the parameters</span>
+<span class="w">    </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">),</span><span class="k">dimension</span><span class="p">(:),</span><span class="k">allocatable</span><span class="w">   </span><span class="kd">::</span><span class="w"> </span><span class="n">dmdotdp</span><span class="w"> </span><span class="c">!! partials of `mdot` w.r.t. the parameters</span>
+<span class="w">    </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">m</span><span class="w">    </span><span class="c">!! spacecraft mass</span>
+<span class="w">    </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">mdot</span><span class="w"> </span><span class="c">!! time derivative of the mass</span>
+<span class="w">    </span><span class="kt">integer</span><span class="w">  </span><span class="kd">::</span><span class="w"> </span><span class="n">n</span><span class="w">    </span><span class="c">!! number of state variables: 6 or 7</span>
+<span class="w">    </span><span class="kt">integer</span><span class="w">  </span><span class="kd">::</span><span class="w"> </span><span class="n">np</span><span class="w">   </span><span class="c">!! number of parameters in `x`</span>
+<span class="w">    </span><span class="kt">integer</span><span class="w">  </span><span class="kd">::</span><span class="w"> </span><span class="n">i</span><span class="w">    </span><span class="c">!! counter</span>
+<span class="w">    </span><span class="kt">integer</span><span class="w">  </span><span class="kd">::</span><span class="w"> </span><span class="n">j</span><span class="w">    </span><span class="c">!! index in `x`</span>
+
+<span class="w">    </span><span class="n">xdot</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">zero</span><span class="w"></span>
+
+<span class="w">    </span><span class="n">n</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="w"></span>
+<span class="w">    </span><span class="n">np</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="w"></span>
+<span class="w">    </span><span class="k">select case</span><span class="w"> </span><span class="p">(</span><span class="n">size</span><span class="p">(</span><span class="n">x</span><span class="p">))</span><span class="w"></span>
+<span class="w">    </span><span class="k">case</span><span class="p">(</span><span class="mi">6</span><span class="p">,</span><span class="mi">42</span><span class="p">);</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">6</span><span class="w"></span>
+<span class="w">    </span><span class="k">case</span><span class="p">(</span><span class="mi">7</span><span class="p">,</span><span class="mi">56</span><span class="p">);</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">7</span><span class="w"></span>
+<span class="w">    </span><span class="k">case </span><span class="n">default</span><span class="w"></span>
+<span class="w">        </span><span class="n">np</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">n_params</span><span class="p">()</span><span class="w"></span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nb">mod</span><span class="p">(</span><span class="n">size</span><span class="p">(</span><span class="n">x</span><span class="p">),</span><span class="mi">7</span><span class="p">)</span><span class="o">==</span><span class="mi">0</span><span class="w"> </span><span class="p">.</span><span class="nb">and</span><span class="p">.</span><span class="w"> </span><span class="n">size</span><span class="p">(</span><span class="n">x</span><span class="p">)</span><span class="o">&gt;=</span><span class="mi">56</span><span class="o">+</span><span class="mi">7</span><span class="o">*</span><span class="n">np</span><span class="p">)</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">7</span><span class="w"></span>
+<span class="w">    </span><span class="k">end select</span>
+<span class="k">    </span><span class="n">status_ok</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">n</span><span class="o">&gt;</span><span class="mi">0</span><span class="w"> </span><span class="p">.</span><span class="nb">and</span><span class="p">.</span><span class="w"> </span><span class="n">size</span><span class="p">(</span><span class="n">xdot</span><span class="p">)</span><span class="o">==</span><span class="n">size</span><span class="p">(</span><span class="n">x</span><span class="p">)</span><span class="w"></span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(.</span><span class="nb">not</span><span class="p">.</span><span class="w"> </span><span class="n">status_ok</span><span class="p">)</span><span class="w"> </span><span class="k">then</span>
+<span class="k">        </span><span class="n">me</span><span class="p">%</span><span class="n">error_message</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">&#39;Error in force model: the size of the state vector must be &#39;</span><span class="o">//</span><span class="p">&amp;</span><span class="w"></span>
+<span class="w">                           </span><span class="s1">&#39;6, 42, 7, 56, or 56 + 7*(n_params() + number of segment times)&#39;</span><span class="w"></span>
+<span class="w">        </span><span class="k">return</span>
+<span class="k">    end if</span>
+
+<span class="k">    </span><span class="n">m</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">mass</span><span class="w"></span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nb">present</span><span class="p">(</span><span class="n">mass</span><span class="p">))</span><span class="w"> </span><span class="n">m</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">mass</span><span class="w"></span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">n</span><span class="o">==</span><span class="mi">7</span><span class="p">)</span><span class="w"> </span><span class="n">m</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">x</span><span class="p">(</span><span class="mi">7</span><span class="p">)</span><span class="w"></span>
+
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">size</span><span class="p">(</span><span class="n">x</span><span class="p">)</span><span class="o">==</span><span class="n">n</span><span class="p">)</span><span class="w"> </span><span class="k">then</span>
+<span class="k">        call </span><span class="n">me</span><span class="p">%</span><span class="n">get_acc</span><span class="p">(</span><span class="n">et</span><span class="p">,</span><span class="n">x</span><span class="p">(</span><span class="mi">1</span><span class="p">:</span><span class="mi">6</span><span class="p">),</span><span class="n">acc</span><span class="p">,</span><span class="n">status_ok</span><span class="p">,</span><span class="n">mass</span><span class="o">=</span><span class="n">m</span><span class="p">,</span><span class="n">mdot</span><span class="o">=</span><span class="n">mdot</span><span class="p">)</span><span class="w"></span>
+<span class="w">    </span><span class="k">else</span>
+<span class="k">        call </span><span class="n">me</span><span class="p">%</span><span class="n">get_acc</span><span class="p">(</span><span class="n">et</span><span class="p">,</span><span class="n">x</span><span class="p">(</span><span class="mi">1</span><span class="p">:</span><span class="mi">6</span><span class="p">),</span><span class="n">acc</span><span class="p">,</span><span class="n">status_ok</span><span class="p">,</span><span class="n">dadr</span><span class="p">,</span><span class="n">dadv</span><span class="p">,</span><span class="n">mass</span><span class="o">=</span><span class="n">m</span><span class="p">,</span><span class="n">dadm</span><span class="o">=</span><span class="n">dadm</span><span class="p">,</span><span class="n">mdot</span><span class="o">=</span><span class="n">mdot</span><span class="p">,</span><span class="n">dmdot</span><span class="o">=</span><span class="n">dmdot</span><span class="p">)</span><span class="w"></span>
+<span class="w">        </span><span class="n">a</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">zero</span><span class="w"></span>
+<span class="w">        </span><span class="n">a</span><span class="p">(</span><span class="mi">1</span><span class="p">:</span><span class="mi">3</span><span class="p">,</span><span class="mi">4</span><span class="p">:</span><span class="mi">6</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">identity_3x3</span><span class="w"></span>
+<span class="w">        </span><span class="n">a</span><span class="p">(</span><span class="mi">4</span><span class="p">:</span><span class="mi">6</span><span class="p">,</span><span class="mi">1</span><span class="p">:</span><span class="mi">3</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">dadr</span><span class="w"></span>
+<span class="w">        </span><span class="n">a</span><span class="p">(</span><span class="mi">4</span><span class="p">:</span><span class="mi">6</span><span class="p">,</span><span class="mi">4</span><span class="p">:</span><span class="mi">6</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">dadv</span><span class="w"></span>
+<span class="w">        </span><span class="n">a</span><span class="p">(</span><span class="mi">4</span><span class="p">:</span><span class="mi">6</span><span class="p">,</span><span class="mi">7</span><span class="p">)</span><span class="w">   </span><span class="o">=</span><span class="w"> </span><span class="n">dadm</span><span class="w"></span>
+<span class="w">        </span><span class="n">a</span><span class="p">(</span><span class="mi">7</span><span class="p">,:)</span><span class="w">     </span><span class="o">=</span><span class="w"> </span><span class="n">dmdot</span><span class="w"></span>
+<span class="w">    </span><span class="k">end if</span>
+<span class="k">    if</span><span class="w"> </span><span class="p">(.</span><span class="nb">not</span><span class="p">.</span><span class="w"> </span><span class="n">status_ok</span><span class="p">)</span><span class="w"> </span><span class="k">return</span>
+<span class="k">    if</span><span class="w"> </span><span class="p">(</span><span class="n">np</span><span class="o">&gt;</span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="k">then</span>
+<span class="k">        allocate</span><span class="p">(</span><span class="n">dadp</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span><span class="n">np</span><span class="p">),</span><span class="n">dmdotdp</span><span class="p">(</span><span class="n">np</span><span class="p">))</span><span class="w"></span>
+<span class="w">        </span><span class="k">call </span><span class="n">me</span><span class="p">%</span><span class="n">get_param_partials</span><span class="p">(</span><span class="n">et</span><span class="p">,</span><span class="n">x</span><span class="p">(</span><span class="mi">1</span><span class="p">:</span><span class="mi">6</span><span class="p">),</span><span class="n">dadp</span><span class="p">,</span><span class="n">dmdotdp</span><span class="p">,</span><span class="n">status_ok</span><span class="p">,</span><span class="n">mass</span><span class="o">=</span><span class="n">m</span><span class="p">)</span><span class="w"></span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(.</span><span class="nb">not</span><span class="p">.</span><span class="w"> </span><span class="n">status_ok</span><span class="p">)</span><span class="w"> </span><span class="k">return</span>
+<span class="k">    end if</span>
+
+<span class="k">    </span><span class="n">xdot</span><span class="p">(</span><span class="mi">1</span><span class="p">:</span><span class="mi">3</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">x</span><span class="p">(</span><span class="mi">4</span><span class="p">:</span><span class="mi">6</span><span class="p">)</span><span class="w"></span>
+<span class="w">    </span><span class="n">xdot</span><span class="p">(</span><span class="mi">4</span><span class="p">:</span><span class="mi">6</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">acc</span><span class="w"></span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">n</span><span class="o">==</span><span class="mi">7</span><span class="p">)</span><span class="w"> </span><span class="n">xdot</span><span class="p">(</span><span class="mi">7</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">mdot</span><span class="w"></span>
+
+<span class="w">    </span><span class="c">! the columns of the state transition matrix, the parameter partials, and then the segment time partials:</span>
+<span class="w">    </span><span class="k">do </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="n">size</span><span class="p">(</span><span class="n">x</span><span class="p">)</span><span class="o">/</span><span class="n">n</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="w"></span>
+<span class="w">        </span><span class="n">j</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">i</span><span class="o">*</span><span class="n">n</span><span class="w"></span>
+<span class="w">        </span><span class="n">xdot</span><span class="p">(</span><span class="n">j</span><span class="o">+</span><span class="mi">1</span><span class="p">:</span><span class="n">j</span><span class="o">+</span><span class="n">n</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">matmul</span><span class="p">(</span><span class="n">a</span><span class="p">(</span><span class="mi">1</span><span class="p">:</span><span class="n">n</span><span class="p">,</span><span class="mi">1</span><span class="p">:</span><span class="n">n</span><span class="p">),</span><span class="n">x</span><span class="p">(</span><span class="n">j</span><span class="o">+</span><span class="mi">1</span><span class="p">:</span><span class="n">j</span><span class="o">+</span><span class="n">n</span><span class="p">))</span><span class="w"></span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">i</span><span class="o">&gt;</span><span class="n">n</span><span class="w"> </span><span class="p">.</span><span class="nb">and</span><span class="p">.</span><span class="w"> </span><span class="n">i</span><span class="o">&lt;=</span><span class="n">n</span><span class="o">+</span><span class="n">np</span><span class="p">)</span><span class="w"> </span><span class="k">then</span>
+<span class="k">            </span><span class="n">xdot</span><span class="p">(</span><span class="n">j</span><span class="o">+</span><span class="mi">4</span><span class="p">:</span><span class="n">j</span><span class="o">+</span><span class="mi">6</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">xdot</span><span class="p">(</span><span class="n">j</span><span class="o">+</span><span class="mi">4</span><span class="p">:</span><span class="n">j</span><span class="o">+</span><span class="mi">6</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">dadp</span><span class="p">(:,</span><span class="n">i</span><span class="o">-</span><span class="n">n</span><span class="p">)</span><span class="w"></span>
+<span class="w">            </span><span class="n">xdot</span><span class="p">(</span><span class="n">j</span><span class="o">+</span><span class="mi">7</span><span class="p">)</span><span class="w">     </span><span class="o">=</span><span class="w"> </span><span class="n">xdot</span><span class="p">(</span><span class="n">j</span><span class="o">+</span><span class="mi">7</span><span class="p">)</span><span class="w">     </span><span class="o">+</span><span class="w"> </span><span class="n">dmdotdp</span><span class="p">(</span><span class="n">i</span><span class="o">-</span><span class="n">n</span><span class="p">)</span><span class="w"></span>
+<span class="w">        </span><span class="k">end if</span>
+<span class="k">    end do</span>
+
+<span class="k">    end subroutine </span><span class="n">force_model_derivs</span><span class="w"></span>
+</pre></div>
+
+    </section>
+    <br>
+    
+    </div>
+  </div>
+
+      <hr>
+    </div> <!-- /container -->
+    <footer>
+      <div class="container">
+        <div class="row justify-content-between">
+          <div class="col">
+            <p>
+              fortran-astrodynamics-toolkit
+ was developed by Jacob Williams<br>              &copy; 2026 
+</p>
+          </div>
+          <div class="col">
+            <p class="text-end">
+              Documentation generated by
+              <a href="https://github.com/Fortran-FOSS-Programmers/ford">FORD</a>
+            </p>
+          </div>
+        </div>
+        <br>
+      </div> <!-- /container -->
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,666 @@
+<!-- -*- mode: jinja2 -*- -->
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+      <meta name="description" content="A modern Fortran library for Astrodynamics">
+    <meta name="author" content="Jacob Williams" >
+    <link rel="icon" href="../favicon.png">
+
+    <title>base_class_module.f90 &ndash; fortran-astrodynamics-toolkit</title>
+
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
+          integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+            integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+    <!-- Font Awesome -->
+    <link href="../css/fontawesome.min.css" rel="stylesheet">
+    <link href="../css/brands.min.css" rel="stylesheet">
+    <link href="../css/regular.min.css" rel="stylesheet">
+    <link href="../css/solid.min.css" rel="stylesheet">
+    <link href="../css/v4-font-face.min.css" rel="stylesheet">
+    <link href="../css/v4-shims.min.css" rel="stylesheet">
+    <!-- MathJax -->
+    <script type="text/x-mathjax-config">
+      MathJax.Hub.Config({
+        TeX: { equationNumbers: { autoNumber: "AMS" } }
+      });
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js?config=TeX-AMS-MML_HTMLorMML" async
+            integrity="sha256-DViIOMYdwlM/axqoGDPeUyf0urLoHMN4QACBKyB58Uw=" crossorigin="anonymous"></script>
+    <!-- Other scripts and stylesheets -->
+    <link href="../css/local.css" rel="stylesheet">
+    <link href="../css/pygments.css" rel="stylesheet">
+    <script src="../js/svg-pan-zoom.min.js"></script>
+  </head>
+
+  <body>
+
+    <!-- Fixed navbar -->
+    <div class="container-fluid mb-sm-4 mb-xl-2">
+      <nav class="navbar navbar-expand-lg navbar-dark bg-dark fixed-top">
+        <div class="container">
+          <a class="navbar-brand" href="../index.html">fortran-astrodynamics-toolkit </a>
+          <button type="button" class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#navbar"
+                  aria-expanded="false" aria-controls="navbar" aria-label="Toggle navigation">
+                  <span class="navbar-toggler-icon">
+          </button>
+
+          <div id="navbar" class="navbar-collapse collapse">
+            <ul class="navbar-nav">
+                  <li class="nav-item">
+                    <a class="nav-link" href="../lists/files.html">Source Files</a>
+                  </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="../lists/modules.html">Modules</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="../lists/procedures.html">Procedures</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="../lists/absint.html">Abstract Interfaces</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="../lists/types.html">Derived Types</a>
+                </li>
+            </ul>
+              <div class="d-flex align-items-end flex-grow-1">
+                <form action="../search.html" role="search" class="ms-auto">
+                  <input type="text" class="form-control" aria-label="Search" placeholder="Search" name="q" id="tipue_search_input" autocomplete="off" required>
+                </form>
+              </div>
+          </div><!--/.nav-collapse -->
+        </div>
+      </nav>
+    </div>
+
+    <div class="container">
+  <div class="row">
+    <h1>base_class_module.f90
+      <small>Source File</small>
+      
+    </h1>
+      <div class="container p-2 mb-4 bg-light border rounded-3">
+    <div class="row align-items-center justify-content-between" id="info-bar">
+      <div class="col">
+        <ul class="list-inline" style="margin-bottom:0px;display:inline">
+
+            <li class="list-inline-item" id="statements"><i class="fa fa-list-ol"></i>
+              <a data-bs-toggle="tooltip" data-bs-placement="bottom" data-bs-html="true"
+                 title=" 0.2% of total for source files.">28 statements</a>
+            </li>
+
+            <li class="list-inline-item" id="source-file">
+              <i class="fa fa-code"></i>
+              <a href="../src/base_class_module.f90"> Source File</a>
+            </li>
+        </ul>
+      </div>
+      <div class="col">
+        <nav aria-label="breadcrumb">
+          <ol class="breadcrumb justify-content-end mb-0">
+            <li class="breadcrumb-item active" aria-current="page">base_class_module.f90</li>
+          </ol>
+        </nav>
+      </div>
+    </div>
+  </div>
+  <script>
+    // Enable Bootstrap tooltips
+    (function () {
+      const tooltipTriggerList = document.querySelectorAll('[data-bs-toggle="tooltip"]')
+      const tooltipList = [...tooltipTriggerList].map(tooltipTriggerEl => new bootstrap.Tooltip(tooltipTriggerEl))
+    })();
+  </script>
+
+  </div>
+  <div class="row">
+    <div class="col-md-3 hidden-xs hidden-sm visible-md visible-lg">
+        <div id="sidebar">
+      <h3>Contents</h3>
+  
+  
+  
+  
+  
+      <div class="card mb-4">
+      <a data-bs-toggle="collapse" href="#mods-0"
+         aria-expanded="false" aria-controls="mods-0">
+         <h4 class="card-header bg-primary text-white">Modules</h4>
+      </a>
+      <div id="mods-0" class="collapse">
+        <div class="list-group list-group-flush">
+            <a class="list-group-item" href="../module/base_class_module.html">base_class_module</a>
+        </div>
+      </div>
+    </div>
+
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+    <div class="card card-primary">
+      <div class="card-header text-left"><h3 class="card-title">Source Code</h3></div>
+      <div class="list-group">
+        <a class="list-group-item" href="../sourcefile/base_class_module.f90.html#src">base_class_module.f90</a>
+      </div>
+    </div>
+
+
+  </div>
+
+    </div>
+    <div class="col-md-9" id='text'>
+      
+      <br>
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">Files dependent on this one</h3>
+          </div>
+          <div class="card-body">
+            <div class="depgraph"><?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+ "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<!-- Generated by graphviz version 14.1.2 (20260126.1125)
+ -->
+<!-- Title: sourcefile~~base_class_module.f90~~AfferentGraph Pages: 1 -->
+<svg id="sourcefilebase_class_modulef90AfferentGraph" width="641pt" height="161pt"
+ viewBox="0.00 0.00 641.00 161.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="sourcefile~~base_class_module.f90~~AfferentGraph" class="graph" transform="scale(0.393873 0.393873) rotate(0) translate(4 405.61)">
+<title>sourcefile~~base_class_module.f90~~AfferentGraph</title>
+<polygon fill="white" stroke="none" points="-4,4 -4,-405.61 1623.43,-405.61 1623.43,4 -4,4"/>
+<!-- sourcefile~base_class_module.f90 -->
+<g id="sourcefile~~base_class_module.f90~~AfferentGraph_node1" class="node">
+<title>sourcefile~base_class_module.f90</title>
+<polygon fill="none" stroke="black" points="134.52,-349.64 0,-349.64 0,-325.37 134.52,-325.37 134.52,-349.64"/>
+<text xml:space="preserve" text-anchor="middle" x="67.26" y="-333.91" font-family="Helvetica,sans-Serif" font-size="10.50">base_class_module.f90</text>
+</g>
+<!-- sourcefile~celestial_body_module.f90 -->
+<g id="sourcefile~~base_class_module.f90~~AfferentGraph_node2" class="node">
+<title>sourcefile~celestial_body_module.f90</title>
+<g id="a_sourcefile~~base_class_module.f90~~AfferentGraph_node2"><a xlink:href="../sourcefile/celestial_body_module.f90.html" xlink:title="celestial_body_module.f90">
+<polygon fill="#f0ad4e" stroke="#f0ad4e" points="323.79,-329.64 170.52,-329.64 170.52,-305.37 323.79,-305.37 323.79,-329.64"/>
+<text xml:space="preserve" text-anchor="middle" x="247.16" y="-313.91" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">celestial_body_module.f90</text>
+</a>
+</g>
+</g>
+<!-- sourcefile~celestial_body_module.f90&#45;&gt;sourcefile~base_class_module.f90 -->
+<g id="sourcefile~~base_class_module.f90~~AfferentGraph_edge1" class="edge">
+<title>sourcefile~celestial_body_module.f90&#45;&gt;sourcefile~base_class_module.f90</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M170.2,-326.05C162.24,-326.94 154.14,-327.86 146.15,-328.75"/>
+<polygon fill="#000000" stroke="#000000" points="146.03,-325.24 136.48,-329.84 146.81,-332.2 146.03,-325.24"/>
+</g>
+<!-- sourcefile~fortran_astrodynamics_toolkit.f90 -->
+<g id="sourcefile~~base_class_module.f90~~AfferentGraph_node3" class="node">
+<title>sourcefile~fortran_astrodynamics_toolkit.f90</title>
+<g id="a_sourcefile~~base_class_module.f90~~AfferentGraph_node3"><a xlink:href="../sourcefile/fortran_astrodynamics_toolkit.f90.html" xlink:title="fortran_astrodynamics_toolkit.f90">
+<polygon fill="#f0ad4e" stroke="#f0ad4e" points="1619.43,-271.64 1430.16,-271.64 1430.16,-247.37 1619.43,-247.37 1619.43,-271.64"/>
+<text xml:space="preserve" text-anchor="middle" x="1524.8" y="-255.91" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">fortran_astrodynamics_toolkit.f90</text>
+</a>
+</g>
+</g>
+<!-- sourcefile~fortran_astrodynamics_toolkit.f90&#45;&gt;sourcefile~base_class_module.f90 -->
+<g id="sourcefile~~base_class_module.f90~~AfferentGraph_edge2" class="edge">
+<title>sourcefile~fortran_astrodynamics_toolkit.f90&#45;&gt;sourcefile~base_class_module.f90</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M426.05,-376.51C347.25,-370.04 327.1,-380.79 248.16,-376.51"/>
+</g>
+<!-- sourcefile~fortran_astrodynamics_toolkit.f90&#45;&gt;sourcefile~celestial_body_module.f90 -->
+<g id="sourcefile~~base_class_module.f90~~AfferentGraph_edge7" class="edge">
+<title>sourcefile~fortran_astrodynamics_toolkit.f90&#45;&gt;sourcefile~celestial_body_module.f90</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M813.59,-377.51C642.96,-361.84 598.8,-390.87 428.05,-376.51"/>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M426.05,-376.51C374.62,-372.29 318.64,-350.65 283.48,-334.8"/>
+<polygon fill="#000000" stroke="#000000" points="285.19,-331.73 274.64,-330.73 282.26,-338.09 285.19,-331.73"/>
+</g>
+<!-- sourcefile~standish_module.f90 -->
+<g id="sourcefile~~base_class_module.f90~~AfferentGraph_node4" class="node">
+<title>sourcefile~standish_module.f90</title>
+<g id="a_sourcefile~~base_class_module.f90~~AfferentGraph_node4"><a xlink:href="../sourcefile/standish_module.f90.html" xlink:title="standish_module.f90">
+<polygon fill="#f0ad4e" stroke="#f0ad4e" points="676.08,-349.64 554.31,-349.64 554.31,-325.37 676.08,-325.37 676.08,-349.64"/>
+<text xml:space="preserve" text-anchor="middle" x="615.2" y="-333.91" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">standish_module.f90</text>
+</a>
+</g>
+</g>
+<!-- sourcefile~fortran_astrodynamics_toolkit.f90&#45;&gt;sourcefile~standish_module.f90 -->
+<g id="sourcefile~~base_class_module.f90~~AfferentGraph_edge15" class="edge">
+<title>sourcefile~fortran_astrodynamics_toolkit.f90&#45;&gt;sourcefile~standish_module.f90</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M1327.03,-377.51C1104.85,-425.52 1042.61,-388.87 815.59,-377.51"/>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M813.59,-377.51C766.37,-373.17 713.78,-362.21 674.77,-352.85"/>
+<polygon fill="#000000" stroke="#000000" points="675.65,-349.46 665.1,-350.49 673.99,-356.26 675.65,-349.46"/>
+</g>
+<!-- sourcefile~crtbp_module.f90 -->
+<g id="sourcefile~~base_class_module.f90~~AfferentGraph_node5" class="node">
+<title>sourcefile~crtbp_module.f90</title>
+<g id="a_sourcefile~~base_class_module.f90~~AfferentGraph_node5"><a xlink:href="../sourcefile/crtbp_module.f90.html" xlink:title="crtbp_module.f90">
+<polygon fill="#f0ad4e" stroke="#f0ad4e" points="1206.77,-349.64 1101.5,-349.64 1101.5,-325.37 1206.77,-325.37 1206.77,-349.64"/>
+<text xml:space="preserve" text-anchor="middle" x="1154.13" y="-333.91" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">crtbp_module.f90</text>
+</a>
+</g>
+</g>
+<!-- sourcefile~fortran_astrodynamics_toolkit.f90&#45;&gt;sourcefile~crtbp_module.f90 -->
+<g id="sourcefile~~base_class_module.f90~~AfferentGraph_edge16" class="edge">
+<title>sourcefile~fortran_astrodynamics_toolkit.f90&#45;&gt;sourcefile~crtbp_module.f90</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M1510.56,-271.98C1480.96,-298.81 1405.93,-360.89 1329.03,-377.51"/>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M1327.03,-377.51C1303.79,-382.53 1245.59,-366.78 1203.34,-353.58"/>
+<polygon fill="#000000" stroke="#000000" points="1204.46,-350.27 1193.87,-350.58 1202.34,-356.94 1204.46,-350.27"/>
+</g>
+<!-- sourcefile~ephemeris_module.f90 -->
+<g id="sourcefile~~base_class_module.f90~~AfferentGraph_node6" class="node">
+<title>sourcefile~ephemeris_module.f90</title>
+<g id="a_sourcefile~~base_class_module.f90~~AfferentGraph_node6"><a xlink:href="../sourcefile/ephemeris_module.f90.html" xlink:title="ephemeris_module.f90">
+<polygon fill="#f0ad4e" stroke="#f0ad4e" points="494.31,-195.64 359.79,-195.64 359.79,-171.37 494.31,-171.37 494.31,-195.64"/>
+<text xml:space="preserve" text-anchor="middle" x="427.05" y="-179.91" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">ephemeris_module.f90</text>
+</a>
+</g>
+</g>
+<!-- sourcefile~fortran_astrodynamics_toolkit.f90&#45;&gt;sourcefile~ephemeris_module.f90 -->
+<g id="sourcefile~~base_class_module.f90~~AfferentGraph_edge19" class="edge">
+<title>sourcefile~fortran_astrodynamics_toolkit.f90&#45;&gt;sourcefile~ephemeris_module.f90</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M1429.85,-259.51C1355.35,-259.51 1248.58,-259.51 1155.13,-259.51 1155.13,-259.51 1155.13,-259.51 986.74,-259.51 818.62,-259.51 784.22,-188.99 616.2,-183.51"/>
+</g>
+<!-- sourcefile~force_model_module.f90 -->
+<g id="sourcefile~~base_class_module.f90~~AfferentGraph_node7" class="node">
+<title>sourcefile~force_model_module.f90</title>
+<g id="a_sourcefile~~base_class_module.f90~~AfferentGraph_node7"><a xlink:href="../sourcefile/force_model_module.f90.html" xlink:title="force_model_module.f90">
+<polygon fill="#f0ad4e" stroke="#f0ad4e" points="1225.89,-193.64 1082.37,-193.64 1082.37,-169.37 1225.89,-169.37 1225.89,-193.64"/>
+<text xml:space="preserve" text-anchor="middle" x="1154.13" y="-177.91" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">force_model_module.f90</text>
+</a>
+</g>
+</g>
+<!-- sourcefile~fortran_astrodynamics_toolkit.f90&#45;&gt;sourcefile~force_model_module.f90 -->
+<g id="sourcefile~~base_class_module.f90~~AfferentGraph_edge26" class="edge">
+<title>sourcefile~fortran_astrodynamics_toolkit.f90&#45;&gt;sourcefile~force_model_module.f90</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M1327.03,-141.51C1303.79,-136.49 1245.59,-152.24 1203.34,-165.44"/>
+<polygon fill="#000000" stroke="#000000" points="1202.34,-162.08 1193.87,-168.44 1204.46,-168.75 1202.34,-162.08"/>
+</g>
+<!-- sourcefile~halo_orbit_module.f90 -->
+<g id="sourcefile~~base_class_module.f90~~AfferentGraph_node8" class="node">
+<title>sourcefile~halo_orbit_module.f90</title>
+<g id="a_sourcefile~~base_class_module.f90~~AfferentGraph_node8"><a xlink:href="../sourcefile/halo_orbit_module.f90.html" xlink:title="halo_orbit_module.f90">
+<polygon fill="#f0ad4e" stroke="#f0ad4e" points="1393.41,-311.64 1262.64,-311.64 1262.64,-287.37 1393.41,-287.37 1393.41,-311.64"/>
+<text xml:space="preserve" text-anchor="middle" x="1328.03" y="-295.91" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">halo_orbit_module.f90</text>
+</a>
+</g>
+</g>
+<!-- sourcefile~fortran_astrodynamics_toolkit.f90&#45;&gt;sourcefile~halo_orbit_module.f90 -->
+<g id="sourcefile~~base_class_module.f90~~AfferentGraph_edge28" class="edge">
+<title>sourcefile~fortran_astrodynamics_toolkit.f90&#45;&gt;sourcefile~halo_orbit_module.f90</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M1462.44,-272.11C1443.14,-276.07 1421.66,-280.49 1401.66,-284.59"/>
+<polygon fill="#000000" stroke="#000000" points="1400.98,-281.16 1391.89,-286.6 1402.39,-288.02 1400.98,-281.16"/>
+</g>
+<!-- sourcefile~jpl_ephemeris_module.f90 -->
+<g id="sourcefile~~base_class_module.f90~~AfferentGraph_node9" class="node">
+<title>sourcefile~jpl_ephemeris_module.f90</title>
+<g id="a_sourcefile~~base_class_module.f90~~AfferentGraph_node9"><a xlink:href="../sourcefile/jpl_ephemeris_module.f90.html" xlink:title="jpl_ephemeris_module.f90">
+<polygon fill="#f0ad4e" stroke="#f0ad4e" points="691.46,-119.64 538.94,-119.64 538.94,-95.37 691.46,-95.37 691.46,-119.64"/>
+<text xml:space="preserve" text-anchor="middle" x="615.2" y="-103.91" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">jpl_ephemeris_module.f90</text>
+</a>
+</g>
+</g>
+<!-- sourcefile~fortran_astrodynamics_toolkit.f90&#45;&gt;sourcefile~jpl_ephemeris_module.f90 -->
+<g id="sourcefile~~base_class_module.f90~~AfferentGraph_edge29" class="edge">
+<title>sourcefile~fortran_astrodynamics_toolkit.f90&#45;&gt;sourcefile~jpl_ephemeris_module.f90</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M1153.13,-141.51C1131.17,-139.38 849.11,-121.87 702.88,-112.85"/>
+<polygon fill="#000000" stroke="#000000" points="703.44,-109.37 693.24,-112.25 703.01,-116.36 703.44,-109.37"/>
+</g>
+<!-- sourcefile~lighting_module.f90 -->
+<g id="sourcefile~~base_class_module.f90~~AfferentGraph_node10" class="node">
+<title>sourcefile~lighting_module.f90</title>
+<g id="a_sourcefile~~base_class_module.f90~~AfferentGraph_node10"><a xlink:href="../sourcefile/lighting_module.f90.html" xlink:title="lighting_module.f90">
+<polygon fill="#f0ad4e" stroke="#f0ad4e" points="1046.37,-117.64 929.1,-117.64 929.1,-93.37 1046.37,-93.37 1046.37,-117.64"/>
+<text xml:space="preserve" text-anchor="middle" x="987.74" y="-101.91" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">lighting_module.f90</text>
+</a>
+</g>
+</g>
+<!-- sourcefile~fortran_astrodynamics_toolkit.f90&#45;&gt;sourcefile~lighting_module.f90 -->
+<g id="sourcefile~~base_class_module.f90~~AfferentGraph_edge32" class="edge">
+<title>sourcefile~fortran_astrodynamics_toolkit.f90&#45;&gt;sourcefile~lighting_module.f90</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M1153.13,-141.51C1116.49,-137.59 1076.05,-128.8 1044.44,-120.88"/>
+<polygon fill="#000000" stroke="#000000" points="1045.68,-117.58 1035.12,-118.5 1043.95,-124.36 1045.68,-117.58"/>
+</g>
+<!-- sourcefile~maneuver_module.f90 -->
+<g id="sourcefile~~base_class_module.f90~~AfferentGraph_node11" class="node">
+<title>sourcefile~maneuver_module.f90</title>
+<g id="a_sourcefile~~base_class_module.f90~~AfferentGraph_node11"><a xlink:href="../sourcefile/maneuver_module.f90.html" xlink:title="maneuver_module.f90">
+<polygon fill="#f0ad4e" stroke="#f0ad4e" points="1394.16,-231.64 1261.89,-231.64 1261.89,-207.37 1394.16,-207.37 1394.16,-231.64"/>
+<text xml:space="preserve" text-anchor="middle" x="1328.03" y="-215.91" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">maneuver_module.f90</text>
+</a>
+</g>
+</g>
+<!-- sourcefile~fortran_astrodynamics_toolkit.f90&#45;&gt;sourcefile~maneuver_module.f90 -->
+<g id="sourcefile~~base_class_module.f90~~AfferentGraph_edge33" class="edge">
+<title>sourcefile~fortran_astrodynamics_toolkit.f90&#45;&gt;sourcefile~maneuver_module.f90</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M1462.44,-246.91C1443.14,-242.95 1421.66,-238.53 1401.66,-234.43"/>
+<polygon fill="#000000" stroke="#000000" points="1402.39,-231 1391.89,-232.42 1400.98,-237.86 1402.39,-231"/>
+</g>
+<!-- sourcefile~transformation_module.f90 -->
+<g id="sourcefile~~base_class_module.f90~~AfferentGraph_node13" class="node">
+<title>sourcefile~transformation_module.f90</title>
+<g id="a_sourcefile~~base_class_module.f90~~AfferentGraph_node13"><a xlink:href="../sourcefile/transformation_module.f90.html" xlink:title="transformation_module.f90">
+<polygon fill="#f0ad4e" stroke="#f0ad4e" points="893.1,-79.64 736.08,-79.64 736.08,-55.37 893.1,-55.37 893.1,-79.64"/>
+<text xml:space="preserve" text-anchor="middle" x="814.59" y="-63.91" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">transformation_module.f90</text>
+</a>
+</g>
+</g>
+<!-- sourcefile~fortran_astrodynamics_toolkit.f90&#45;&gt;sourcefile~transformation_module.f90 -->
+<g id="sourcefile~~base_class_module.f90~~AfferentGraph_edge34" class="edge">
+<title>sourcefile~fortran_astrodynamics_toolkit.f90&#45;&gt;sourcefile~transformation_module.f90</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M1510.56,-247.04C1480.96,-220.21 1405.93,-158.13 1329.03,-141.51"/>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M1327.03,-141.51C1252.35,-125.37 1231.09,-149.63 1155.13,-141.51"/>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M1153.13,-141.51C1099.65,-135.79 1098.03,-99.48 1046.37,-84.51 1000.85,-71.32 948.28,-66.68 904.83,-65.51"/>
+<polygon fill="#000000" stroke="#000000" points="904.99,-62.01 894.92,-65.3 904.84,-69.01 904.99,-62.01"/>
+</g>
+<!-- sourcefile~standish_module.f90&#45;&gt;sourcefile~base_class_module.f90 -->
+<g id="sourcefile~~base_class_module.f90~~AfferentGraph_edge3" class="edge">
+<title>sourcefile~standish_module.f90&#45;&gt;sourcefile~base_class_module.f90</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M426.05,-338.51C345.23,-340.63 328.88,-380.88 248.16,-376.51"/>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M246.16,-376.51C202.57,-374.15 154.25,-362.99 118.99,-353.21"/>
+<polygon fill="#000000" stroke="#000000" points="120.05,-349.88 109.48,-350.51 118.14,-356.61 120.05,-349.88"/>
+</g>
+<!-- sourcefile~standish_module.f90&#45;&gt;sourcefile~celestial_body_module.f90 -->
+<g id="sourcefile~~base_class_module.f90~~AfferentGraph_edge13" class="edge">
+<title>sourcefile~standish_module.f90&#45;&gt;sourcefile~celestial_body_module.f90</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M553.83,-337.2C517.39,-337.17 470.05,-337.41 428.05,-338.51"/>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M426.05,-338.51C393.52,-339.36 357.85,-336.01 327.06,-331.75"/>
+<polygon fill="#000000" stroke="#000000" points="327.84,-328.32 317.45,-330.36 326.84,-335.25 327.84,-328.32"/>
+</g>
+<!-- sourcefile~standish_module.f90&#45;&gt;sourcefile~ephemeris_module.f90 -->
+<g id="sourcefile~~base_class_module.f90~~AfferentGraph_edge24" class="edge">
+<title>sourcefile~standish_module.f90&#45;&gt;sourcefile~ephemeris_module.f90</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M598.96,-324.91C566.57,-298.11 490.63,-235.28 451.81,-203.17"/>
+<polygon fill="#000000" stroke="#000000" points="454.33,-200.71 444.4,-197.04 449.87,-206.11 454.33,-200.71"/>
+</g>
+<!-- sourcefile~crtbp_module.f90&#45;&gt;sourcefile~celestial_body_module.f90 -->
+<g id="sourcefile~~base_class_module.f90~~AfferentGraph_edge4" class="edge">
+<title>sourcefile~crtbp_module.f90&#45;&gt;sourcefile~celestial_body_module.f90</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M1101.26,-338.93C1068.89,-339.47 1026.35,-339.53 988.74,-337.51"/>
+</g>
+<!-- sourcefile~ephemeris_module.f90&#45;&gt;sourcefile~celestial_body_module.f90 -->
+<g id="sourcefile~~base_class_module.f90~~AfferentGraph_edge5" class="edge">
+<title>sourcefile~ephemeris_module.f90&#45;&gt;sourcefile~celestial_body_module.f90</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M409.31,-196.12C378.11,-219.62 310.87,-270.27 273.87,-298.14"/>
+<polygon fill="#000000" stroke="#000000" points="271.81,-295.31 265.93,-304.12 276.02,-300.9 271.81,-295.31"/>
+</g>
+<!-- sourcefile~force_model_module.f90&#45;&gt;sourcefile~celestial_body_module.f90 -->
+<g id="sourcefile~~base_class_module.f90~~AfferentGraph_edge6" class="edge">
+<title>sourcefile~force_model_module.f90&#45;&gt;sourcefile~celestial_body_module.f90</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M1117.46,-194.11C1084.53,-204.79 1034.04,-218.8 988.74,-221.51"/>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M986.74,-221.51C818.92,-231.56 783.56,-281.7 616.2,-297.51"/>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M614.2,-297.51C531.58,-301.94 510.08,-286.74 428.05,-297.51"/>
+</g>
+<!-- sourcefile~force_model_module.f90&#45;&gt;sourcefile~ephemeris_module.f90 -->
+<g id="sourcefile~~base_class_module.f90~~AfferentGraph_edge18" class="edge">
+<title>sourcefile~force_model_module.f90&#45;&gt;sourcefile~ephemeris_module.f90</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M1081.88,-184.43C1052.95,-185.07 1019.23,-185.15 988.74,-183.51"/>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M986.74,-183.51C822.29,-174.64 780.79,-189.03 616.2,-183.51"/>
+</g>
+<!-- sourcefile~force_model_module.f90&#45;&gt;sourcefile~lighting_module.f90 -->
+<g id="sourcefile~~base_class_module.f90~~AfferentGraph_edge31" class="edge">
+<title>sourcefile~force_model_module.f90&#45;&gt;sourcefile~lighting_module.f90</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M1116.02,-168.97C1105.06,-164.97 1093.12,-160.33 1082.37,-155.51 1061.14,-146 1038.08,-133.71 1020.16,-123.7"/>
+<polygon fill="#000000" stroke="#000000" points="1022,-120.71 1011.57,-118.85 1018.56,-126.81 1022,-120.71"/>
+</g>
+<!-- sourcefile~halo_orbit_module.f90&#45;&gt;sourcefile~celestial_body_module.f90 -->
+<g id="sourcefile~~base_class_module.f90~~AfferentGraph_edge8" class="edge">
+<title>sourcefile~halo_orbit_module.f90&#45;&gt;sourcefile~celestial_body_module.f90</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M1262.35,-301.34C1212.86,-303.38 1143.04,-307.65 1082.37,-316.51 1040.17,-322.67 1031.32,-339.8 988.74,-337.51"/>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M986.74,-337.51C821.53,-325.56 781.6,-288.64 616.2,-297.51"/>
+</g>
+<!-- sourcefile~halo_orbit_module.f90&#45;&gt;sourcefile~crtbp_module.f90 -->
+<g id="sourcefile~~base_class_module.f90~~AfferentGraph_edge17" class="edge">
+<title>sourcefile~halo_orbit_module.f90&#45;&gt;sourcefile~crtbp_module.f90</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M1270.26,-312.06C1253.58,-315.75 1235.23,-319.8 1218.17,-323.57"/>
+<polygon fill="#000000" stroke="#000000" points="1217.67,-320.1 1208.66,-325.68 1219.18,-326.93 1217.67,-320.1"/>
+</g>
+<!-- sourcefile~jpl_ephemeris_module.f90&#45;&gt;sourcefile~celestial_body_module.f90 -->
+<g id="sourcefile~~base_class_module.f90~~AfferentGraph_edge9" class="edge">
+<title>sourcefile~jpl_ephemeris_module.f90&#45;&gt;sourcefile~celestial_body_module.f90</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M569.97,-94.96C519,-80.97 440.59,-61.1 428.05,-67.51"/>
+</g>
+<!-- sourcefile~jpl_ephemeris_module.f90&#45;&gt;sourcefile~ephemeris_module.f90 -->
+<g id="sourcefile~~base_class_module.f90~~AfferentGraph_edge20" class="edge">
+<title>sourcefile~jpl_ephemeris_module.f90&#45;&gt;sourcefile~ephemeris_module.f90</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M583.46,-120.06C552.2,-132.82 503.59,-152.67 469.06,-166.77"/>
+<polygon fill="#000000" stroke="#000000" points="468.17,-163.35 460.23,-170.37 470.82,-169.83 468.17,-163.35"/>
+</g>
+<!-- sourcefile~lighting_module.f90&#45;&gt;sourcefile~celestial_body_module.f90 -->
+<g id="sourcefile~~base_class_module.f90~~AfferentGraph_edge10" class="edge">
+<title>sourcefile~lighting_module.f90&#45;&gt;sourcefile~celestial_body_module.f90</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M972.76,-93.08C955.48,-78.62 924.48,-55.57 893.1,-46.51 694.32,10.89 612.27,26.68 428.05,-67.51"/>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M426.05,-67.51C331.78,-117.59 276.09,-242.45 256.35,-294.33"/>
+<polygon fill="#000000" stroke="#000000" points="253.09,-293.05 252.91,-303.64 259.66,-295.47 253.09,-293.05"/>
+</g>
+<!-- sourcefile~lighting_module.f90&#45;&gt;sourcefile~ephemeris_module.f90 -->
+<g id="sourcefile~~base_class_module.f90~~AfferentGraph_edge21" class="edge">
+<title>sourcefile~lighting_module.f90&#45;&gt;sourcefile~ephemeris_module.f90</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M939.01,-118.13C853.88,-140.2 678.89,-183.51 616.2,-183.51"/>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M614.2,-183.51C578.5,-182.31 538.94,-182.15 505.5,-182.35"/>
+<polygon fill="#000000" stroke="#000000" points="505.89,-178.85 495.92,-182.42 505.94,-185.85 505.89,-178.85"/>
+</g>
+<!-- sourcefile~lighting_module.f90&#45;&gt;sourcefile~transformation_module.f90 -->
+<g id="sourcefile~~base_class_module.f90~~AfferentGraph_edge35" class="edge">
+<title>sourcefile~lighting_module.f90&#45;&gt;sourcefile~transformation_module.f90</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M930.22,-92.96C915.26,-89.64 898.95,-86.02 883.45,-82.58"/>
+<polygon fill="#000000" stroke="#000000" points="884.33,-79.19 873.81,-80.44 882.82,-86.02 884.33,-79.19"/>
+</g>
+<!-- sourcefile~maneuver_module.f90&#45;&gt;sourcefile~celestial_body_module.f90 -->
+<g id="sourcefile~~base_class_module.f90~~AfferentGraph_edge11" class="edge">
+<title>sourcefile~maneuver_module.f90&#45;&gt;sourcefile~celestial_body_module.f90</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M1153.13,-221.51C1080.16,-217.78 1060.93,-210.29 988.74,-221.51"/>
+</g>
+<!-- sourcefile~maneuver_module.f90&#45;&gt;sourcefile~ephemeris_module.f90 -->
+<g id="sourcefile~~base_class_module.f90~~AfferentGraph_edge22" class="edge">
+<title>sourcefile~maneuver_module.f90&#45;&gt;sourcefile~ephemeris_module.f90</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M1261.69,-222.19C1229.57,-223.02 1190.3,-223.31 1155.13,-221.51"/>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M1153.13,-221.51C1078.24,-217.68 1063.6,-187.79 988.74,-183.51"/>
+</g>
+<!-- sourcefile~maneuver_module.f90&#45;&gt;sourcefile~force_model_module.f90 -->
+<g id="sourcefile~~base_class_module.f90~~AfferentGraph_edge27" class="edge">
+<title>sourcefile~maneuver_module.f90&#45;&gt;sourcefile~force_model_module.f90</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M1270.26,-206.96C1255.23,-203.64 1238.85,-200.02 1223.29,-196.58"/>
+<polygon fill="#000000" stroke="#000000" points="1224.12,-193.18 1213.6,-194.44 1222.61,-200.01 1224.12,-193.18"/>
+</g>
+<!-- sourcefile~spice_ephemeris_module.f90 -->
+<g id="sourcefile~~base_class_module.f90~~AfferentGraph_node12" class="node">
+<title>sourcefile~spice_ephemeris_module.f90</title>
+<g id="a_sourcefile~~base_class_module.f90~~AfferentGraph_node12"><a xlink:href="../sourcefile/spice_ephemeris_module.f90.html" xlink:title="spice_ephemeris_module.F90">
+<polygon fill="#f0ad4e" stroke="#f0ad4e" points="700.08,-252.64 530.31,-252.64 530.31,-228.37 700.08,-228.37 700.08,-252.64"/>
+<text xml:space="preserve" text-anchor="middle" x="615.2" y="-236.91" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">spice_ephemeris_module.F90</text>
+</a>
+</g>
+</g>
+<!-- sourcefile~spice_ephemeris_module.f90&#45;&gt;sourcefile~celestial_body_module.f90 -->
+<g id="sourcefile~~base_class_module.f90~~AfferentGraph_edge12" class="edge">
+<title>sourcefile~spice_ephemeris_module.f90&#45;&gt;sourcefile~celestial_body_module.f90</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M584.25,-253.08C548.04,-267.48 484.85,-290.05 428.05,-297.51"/>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M426.05,-297.51C396.53,-301.38 364.2,-305.16 335.29,-308.37"/>
+<polygon fill="#000000" stroke="#000000" points="335.03,-304.87 325.48,-309.45 335.8,-311.83 335.03,-304.87"/>
+</g>
+<!-- sourcefile~spice_ephemeris_module.f90&#45;&gt;sourcefile~ephemeris_module.f90 -->
+<g id="sourcefile~~base_class_module.f90~~AfferentGraph_edge23" class="edge">
+<title>sourcefile~spice_ephemeris_module.f90&#45;&gt;sourcefile~ephemeris_module.f90</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M573.34,-228C545.92,-219.6 509.55,-208.47 480.06,-199.44"/>
+<polygon fill="#000000" stroke="#000000" points="481.16,-196.11 470.57,-196.53 479.11,-202.81 481.16,-196.11"/>
+</g>
+<!-- sourcefile~transformation_module.f90&#45;&gt;sourcefile~celestial_body_module.f90 -->
+<g id="sourcefile~~base_class_module.f90~~AfferentGraph_edge14" class="edge">
+<title>sourcefile~transformation_module.f90&#45;&gt;sourcefile~celestial_body_module.f90</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M735.85,-62.18C699.34,-61.04 655.34,-61.61 616.2,-67.51"/>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M614.2,-67.51C532.39,-79.83 501.71,-29.85 428.05,-67.51"/>
+</g>
+<!-- sourcefile~transformation_module.f90&#45;&gt;sourcefile~ephemeris_module.f90 -->
+<g id="sourcefile~~base_class_module.f90~~AfferentGraph_edge25" class="edge">
+<title>sourcefile~transformation_module.f90&#45;&gt;sourcefile~ephemeris_module.f90</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M614.2,-67.51C576.39,-73.2 564.02,-68.49 530.31,-86.51 494.81,-105.48 462.71,-140.13 444.3,-162.46"/>
+<polygon fill="#000000" stroke="#000000" points="441.76,-160.04 438.22,-170.02 447.21,-164.42 441.76,-160.04"/>
+</g>
+<!-- sourcefile~transformation_module.f90&#45;&gt;sourcefile~jpl_ephemeris_module.f90 -->
+<g id="sourcefile~~base_class_module.f90~~AfferentGraph_edge30" class="edge">
+<title>sourcefile~transformation_module.f90&#45;&gt;sourcefile~jpl_ephemeris_module.f90</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M751.4,-80.11C731.76,-84.09 709.87,-88.53 689.53,-92.65"/>
+<polygon fill="#000000" stroke="#000000" points="689,-89.19 679.89,-94.6 690.39,-96.05 689,-89.19"/>
+</g>
+</g>
+</svg>
+</div>                <script>
+                  var pansourcefilebase_class_modulef90AfferentGraph = svgPanZoom('#sourcefilebase_class_modulef90AfferentGraph',
+                    {zoomEnabled: true, controlIconsEnabled: true, fit: true, center: true,}
+                  );
+                </script>          <div>
+            <a type="button" class="graph-help" data-bs-toggle="modal" href="#AfferentGraph-help-text">Help</a>
+          </div>
+          <div class="modal fade" id="AfferentGraph-help-text" tabindex="-1" role="dialog">
+            <div class="modal-dialog modal-lg" role="document">
+              <div class="modal-content">
+                <div class="modal-header">
+                  <h4 class="modal-title" id="-graph-help-label">Graph Key</h4>
+                  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+<p>Nodes of different colours represent the following: </p>
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+ "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<!-- Generated by graphviz version 14.1.2 (20260126.1125)
+ -->
+<!-- Title: Graph Key Pages: 1 -->
+<svg width="200pt" height="32pt"
+ viewBox="0.00 0.00 200.00 32.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(4 28.27)">
+<title>Graph Key</title>
+<polygon fill="white" stroke="none" points="-4,4 -4,-28.27 195.52,-28.27 195.52,4 -4,4"/>
+<!-- Source File -->
+<g id="node1" class="node">
+<title>Source File</title>
+<polygon fill="#f0ad4e" stroke="#f0ad4e" points="69.27,-24.27 0,-24.27 0,0 69.27,0 69.27,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="34.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Source File</text>
+</g>
+<!-- This Page&#39;s Entity -->
+<g id="node2" class="node">
+<title>This Page&#39;s Entity</title>
+<polygon fill="none" stroke="black" points="191.52,-24.27 87.75,-24.27 87.75,0 191.52,0 191.52,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="139.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50">This Page&#39;s Entity</text>
+</g>
+</g>
+</svg>
+
+<p>Solid arrows point from a file to a file which it depends on. A file
+is dependent upon another if the latter must be compiled before the former
+can be.
+</p>
+ </div>
+            </div>
+          </div>
+        </div>
+          </div>
+        </div>
+<br>
+      <section>
+        <h2><span class="anchor" id="src"></span>Source Code</h2>
+        <div class="hl codehilite"><pre><span></span><a id="ln-1" name="ln-1" href="#ln-1"></a><span class="c">!*****************************************************************************************</span>
+<a id="ln-2" name="ln-2" href="#ln-2"></a><span class="c">!&gt; author: Jacob Williams</span>
+<a id="ln-3" name="ln-3" href="#ln-3"></a><span class="c">!</span>
+<a id="ln-4" name="ln-4" href="#ln-4"></a><span class="c">!  A base class for defining other classes.</span>
+<a id="ln-5" name="ln-5" href="#ln-5"></a>
+<a id="ln-6" name="ln-6" href="#ln-6"></a><span class="w">    </span><span class="k">module </span><span class="n">base_class_module</span><span class="w"></span>
+<a id="ln-7" name="ln-7" href="#ln-7"></a>
+<a id="ln-8" name="ln-8" href="#ln-8"></a><span class="w">    </span><span class="k">implicit none</span>
+<a id="ln-9" name="ln-9" href="#ln-9"></a>
+<a id="ln-10" name="ln-10" href="#ln-10"></a><span class="k">    </span><span class="kt">integer</span><span class="p">,</span><span class="k">parameter</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">name_len</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">100</span><span class="w">  </span><span class="c">!! length of name strings</span>
+<a id="ln-11" name="ln-11" href="#ln-11"></a>
+<a id="ln-12" name="ln-12" href="#ln-12"></a><span class="w">    </span><span class="k">type</span><span class="p">,</span><span class="k">abstract</span><span class="p">,</span><span class="k">public</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">base_class</span><span class="w"></span>
+<a id="ln-13" name="ln-13" href="#ln-13"></a><span class="w">        </span><span class="c">!! A base class for defining other classes.</span>
+<a id="ln-14" name="ln-14" href="#ln-14"></a><span class="w">        </span><span class="kt">integer</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="w">  </span><span class="c">!! a unique ID code that distinguishes a</span>
+<a id="ln-15" name="ln-15" href="#ln-15"></a><span class="w">                           </span><span class="c">!! variable from other variables of the same type.</span>
+<a id="ln-16" name="ln-16" href="#ln-16"></a><span class="w">        </span><span class="kt">character</span><span class="p">(</span><span class="nb">len</span><span class="o">=</span><span class="n">name_len</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">&#39;&#39;</span><span class="w"> </span><span class="c">!! the variable name</span>
+<a id="ln-17" name="ln-17" href="#ln-17"></a><span class="w">    </span><span class="k">contains</span>
+<a id="ln-18" name="ln-18" href="#ln-18"></a><span class="k">        generic</span><span class="p">,</span><span class="k">public</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">operator</span><span class="p">(</span><span class="o">==</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">base_class_equal</span><span class="w"></span>
+<a id="ln-19" name="ln-19" href="#ln-19"></a><span class="w">        </span><span class="k">generic</span><span class="p">,</span><span class="k">public</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">operator</span><span class="p">(</span><span class="o">/=</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">base_class_not_equal</span><span class="w"></span>
+<a id="ln-20" name="ln-20" href="#ln-20"></a><span class="w">        </span><span class="k">procedure</span><span class="p">,</span><span class="k">private</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">base_class_equal</span><span class="w"></span>
+<a id="ln-21" name="ln-21" href="#ln-21"></a><span class="w">        </span><span class="k">procedure</span><span class="p">,</span><span class="k">private</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">base_class_not_equal</span><span class="w"></span>
+<a id="ln-22" name="ln-22" href="#ln-22"></a><span class="w">    </span><span class="k">end type </span><span class="n">base_class</span><span class="w"></span>
+<a id="ln-23" name="ln-23" href="#ln-23"></a>
+<a id="ln-24" name="ln-24" href="#ln-24"></a><span class="w">    </span><span class="k">contains</span><span class="w"></span>
+<a id="ln-25" name="ln-25" href="#ln-25"></a><span class="c">!*****************************************************************************************</span>
+<a id="ln-26" name="ln-26" href="#ln-26"></a>
+<a id="ln-27" name="ln-27" href="#ln-27"></a><span class="c">!*****************************************************************************************</span>
+<a id="ln-28" name="ln-28" href="#ln-28"></a><span class="c">!&gt;</span>
+<a id="ln-29" name="ln-29" href="#ln-29"></a><span class="c">!  `==` operator for [[base_class]] variables.</span>
+<a id="ln-30" name="ln-30" href="#ln-30"></a><span class="c">!  To be equal, they must be the same type and have the same `ID`.</span>
+<a id="ln-31" name="ln-31" href="#ln-31"></a>
+<a id="ln-32" name="ln-32" href="#ln-32"></a><span class="w">    </span><span class="k">pure elemental function </span><span class="n">base_class_equal</span><span class="p">(</span><span class="n">b1</span><span class="p">,</span><span class="n">b2</span><span class="p">)</span><span class="w"> </span><span class="k">result</span><span class="p">(</span><span class="n">is_equal</span><span class="p">)</span><span class="w"></span>
+<a id="ln-33" name="ln-33" href="#ln-33"></a>
+<a id="ln-34" name="ln-34" href="#ln-34"></a><span class="w">    </span><span class="k">implicit none</span>
+<a id="ln-35" name="ln-35" href="#ln-35"></a>
+<a id="ln-36" name="ln-36" href="#ln-36"></a><span class="k">    class</span><span class="p">(</span><span class="n">base_class</span><span class="p">),</span><span class="k">intent</span><span class="p">(</span><span class="n">in</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">b1</span><span class="w"></span>
+<a id="ln-37" name="ln-37" href="#ln-37"></a><span class="w">    </span><span class="k">class</span><span class="p">(</span><span class="n">base_class</span><span class="p">),</span><span class="k">intent</span><span class="p">(</span><span class="n">in</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">b2</span><span class="w"></span>
+<a id="ln-38" name="ln-38" href="#ln-38"></a><span class="w">    </span><span class="kt">logical</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">is_equal</span><span class="w"></span>
+<a id="ln-39" name="ln-39" href="#ln-39"></a>
+<a id="ln-40" name="ln-40" href="#ln-40"></a><span class="w">    </span><span class="n">is_equal</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">same_type_as</span><span class="p">(</span><span class="n">b1</span><span class="p">,</span><span class="n">b2</span><span class="p">)</span><span class="w"> </span><span class="p">.</span><span class="nb">and</span><span class="p">.</span><span class="w"> </span><span class="p">(</span><span class="n">b1</span><span class="p">%</span><span class="n">id</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">b2</span><span class="p">%</span><span class="n">id</span><span class="p">)</span><span class="w"></span>
+<a id="ln-41" name="ln-41" href="#ln-41"></a>
+<a id="ln-42" name="ln-42" href="#ln-42"></a><span class="w">    </span><span class="k">end function </span><span class="n">base_class_equal</span><span class="w"></span>
+<a id="ln-43" name="ln-43" href="#ln-43"></a><span class="c">!*****************************************************************************************</span>
+<a id="ln-44" name="ln-44" href="#ln-44"></a>
+<a id="ln-45" name="ln-45" href="#ln-45"></a><span class="c">!*****************************************************************************************</span>
+<a id="ln-46" name="ln-46" href="#ln-46"></a><span class="c">!&gt;</span>
+<a id="ln-47" name="ln-47" href="#ln-47"></a><span class="c">!  `/=` operator for [[base_class]] variables.</span>
+<a id="ln-48" name="ln-48" href="#ln-48"></a><span class="c">!  To be equal, they must be the same type and have the same `ID`.</span>
+<a id="ln-49" name="ln-49" href="#ln-49"></a>
+<a id="ln-50" name="ln-50" href="#ln-50"></a><span class="w">    </span><span class="k">pure elemental function </span><span class="n">base_class_not_equal</span><span class="p">(</span><span class="n">b1</span><span class="p">,</span><span class="n">b2</span><span class="p">)</span><span class="w"> </span><span class="k">result</span><span class="p">(</span><span class="n">not_equal</span><span class="p">)</span><span class="w"></span>
+<a id="ln-51" name="ln-51" href="#ln-51"></a>
+<a id="ln-52" name="ln-52" href="#ln-52"></a><span class="w">    </span><span class="k">implicit none</span>
+<a id="ln-53" name="ln-53" href="#ln-53"></a>
+<a id="ln-54" name="ln-54" href="#ln-54"></a><span class="k">    class</span><span class="p">(</span><span class="n">base_class</span><span class="p">),</span><span class="k">intent</span><span class="p">(</span><span class="n">in</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">b1</span><span class="w"></span>
+<a id="ln-55" name="ln-55" href="#ln-55"></a><span class="w">    </span><span class="k">class</span><span class="p">(</span><span class="n">base_class</span><span class="p">),</span><span class="k">intent</span><span class="p">(</span><span class="n">in</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">b2</span><span class="w"></span>
+<a id="ln-56" name="ln-56" href="#ln-56"></a><span class="w">    </span><span class="kt">logical</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">not_equal</span><span class="w"></span>
+<a id="ln-57" name="ln-57" href="#ln-57"></a>
+<a id="ln-58" name="ln-58" href="#ln-58"></a><span class="w">    </span><span class="n">not_equal</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">.</span><span class="nb">not</span><span class="p">.</span><span class="w"> </span><span class="n">base_class_equal</span><span class="p">(</span><span class="n">b1</span><span class="p">,</span><span class="n">b2</span><span class="p">)</span><span class="w"></span>
+<a id="ln-59" name="ln-59" href="#ln-59"></a>
+<a id="ln-60" name="ln-60" href="#ln-60"></a><span class="w">    </span><span class="k">end function </span><span class="n">base_class_not_equal</span><span class="w"></span>
+<a id="ln-61" name="ln-61" href="#ln-61"></a><span class="c">!*****************************************************************************************</span>
+<a id="ln-62" name="ln-62" href="#ln-62"></a>
+<a id="ln-63" name="ln-63" href="#ln-63"></a><span class="c">!*****************************************************************************************</span>
+<a id="ln-64" name="ln-64" href="#ln-64"></a><span class="w">    </span><span class="k">end module </span><span class="n">base_class_module</span><span class="w"></span>
+<a id="ln-65" name="ln-65" href="#ln-65"></a><span class="c">!*****************************************************************************************</span>
+</pre></div>
+
+      </section>
+    </div>
+  </div>
+
+      <hr>
+    </div> <!-- /container -->
+    <footer>
+      <div class="container">
+        <div class="row justify-content-between">
+          <div class="col">
+            <p>
+              fortran-astrodynamics-toolkit
+ was developed by Jacob Williams<br>              &copy; 2026 
+</p>
+          </div>
+          <div class="col">
+            <p class="text-end">
+              Documentation generated by
+              <a href="https://github.com/Fortran-FOSS-Programmers/ford">FORD</a>
+            </p>
+          </div>
+        </div>
+        <br>
+      </div> <!-- /container -->
+    </footer>
+  </body>
+</html>

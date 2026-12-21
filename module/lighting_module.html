@@ -1,0 +1,1859 @@
+<!-- -*- mode: jinja2 -*- -->
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+      <meta name="description" content="A modern Fortran library for Astrodynamics">
+    <meta name="author" content="Jacob Williams" >
+    <link rel="icon" href="../favicon.png">
+
+    <title>lighting_module &ndash; fortran-astrodynamics-toolkit</title>
+
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
+          integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+            integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+    <!-- Font Awesome -->
+    <link href="../css/fontawesome.min.css" rel="stylesheet">
+    <link href="../css/brands.min.css" rel="stylesheet">
+    <link href="../css/regular.min.css" rel="stylesheet">
+    <link href="../css/solid.min.css" rel="stylesheet">
+    <link href="../css/v4-font-face.min.css" rel="stylesheet">
+    <link href="../css/v4-shims.min.css" rel="stylesheet">
+    <!-- MathJax -->
+    <script type="text/x-mathjax-config">
+      MathJax.Hub.Config({
+        TeX: { equationNumbers: { autoNumber: "AMS" } }
+      });
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js?config=TeX-AMS-MML_HTMLorMML" async
+            integrity="sha256-DViIOMYdwlM/axqoGDPeUyf0urLoHMN4QACBKyB58Uw=" crossorigin="anonymous"></script>
+    <!-- Other scripts and stylesheets -->
+    <link href="../css/local.css" rel="stylesheet">
+    <link href="../css/pygments.css" rel="stylesheet">
+    <script src="../js/svg-pan-zoom.min.js"></script>
+  </head>
+
+  <body>
+
+    <!-- Fixed navbar -->
+    <div class="container-fluid mb-sm-4 mb-xl-2">
+      <nav class="navbar navbar-expand-lg navbar-dark bg-dark fixed-top">
+        <div class="container">
+          <a class="navbar-brand" href="../index.html">fortran-astrodynamics-toolkit </a>
+          <button type="button" class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#navbar"
+                  aria-expanded="false" aria-controls="navbar" aria-label="Toggle navigation">
+                  <span class="navbar-toggler-icon">
+          </button>
+
+          <div id="navbar" class="navbar-collapse collapse">
+            <ul class="navbar-nav">
+                  <li class="nav-item">
+                    <a class="nav-link" href="../lists/files.html">Source Files</a>
+                  </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="../lists/modules.html">Modules</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="../lists/procedures.html">Procedures</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="../lists/absint.html">Abstract Interfaces</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="../lists/types.html">Derived Types</a>
+                </li>
+            </ul>
+              <div class="d-flex align-items-end flex-grow-1">
+                <form action="../search.html" role="search" class="ms-auto">
+                  <input type="text" class="form-control" aria-label="Search" placeholder="Search" name="q" id="tipue_search_input" autocomplete="off" required>
+                </form>
+              </div>
+          </div><!--/.nav-collapse -->
+        </div>
+      </nav>
+    </div>
+
+    <div class="container">
+  <div class="row">
+    <h1>lighting_module
+      <small>Module</small>
+      
+    </h1>
+      <div class="container p-2 mb-4 bg-light border rounded-3">
+    <div class="row align-items-center justify-content-between" id="info-bar">
+      <div class="col">
+        <ul class="list-inline" style="margin-bottom:0px;display:inline">
+            <li class="list-inline-item" id="meta-author"><i class="fa fa-pencil"></i> Jacob Williams</li>
+
+            <li class="list-inline-item" id="statements"><i class="fa fa-list-ol"></i>
+              <a data-bs-toggle="tooltip" data-bs-placement="bottom" data-bs-html="true"
+                 title=" 2.4% of total for modules and submodules.">421 statements</a>
+            </li>
+
+            <li class="list-inline-item" id="source-file">
+              <i class="fa fa-code"></i>
+              <a href="../src/lighting_module.f90"> Source File</a>
+            </li>
+        </ul>
+      </div>
+      <div class="col">
+        <nav aria-label="breadcrumb">
+          <ol class="breadcrumb justify-content-end mb-0">
+                <li class="breadcrumb-item"><a href='../sourcefile/lighting_module.f90.html'>lighting_module.f90</a></li>
+            <li class="breadcrumb-item active" aria-current="page">lighting_module</li>
+          </ol>
+        </nav>
+      </div>
+    </div>
+  </div>
+  <script>
+    // Enable Bootstrap tooltips
+    (function () {
+      const tooltipTriggerList = document.querySelectorAll('[data-bs-toggle="tooltip"]')
+      const tooltipList = [...tooltipTriggerList].map(tooltipTriggerEl => new bootstrap.Tooltip(tooltipTriggerEl))
+    })();
+  </script>
+
+  </div>
+
+  <div class="row">
+    <div class="col-md-3">
+        <div id="sidebar">
+      <h3>Contents</h3>
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+      <div class="card mb-4">
+      <a data-bs-toggle="collapse" href="#funcs-0"
+         aria-expanded="false" aria-controls="funcs-0">
+         <h4 class="card-header bg-primary text-white">Functions</h4>
+      </a>
+      <div id="funcs-0" class="collapse">
+        <div class="list-group list-group-flush">
+            <a class="list-group-item" href="../module/lighting_module.html#proc-solar_radiation_pressure">solar_radiation_pressure</a>
+            <a class="list-group-item" href="../module/lighting_module.html#proc-get_sun_fraction">get_sun_fraction</a>
+            <a class="list-group-item" href="../module/lighting_module.html#proc-safe_acos">safe_acos</a>
+        </div>
+      </div>
+    </div>
+
+      <div class="card mb-4">
+      <a data-bs-toggle="collapse" href="#subs-0"
+         aria-expanded="false" aria-controls="subs-0">
+         <h4 class="card-header bg-primary text-white">Subroutines</h4>
+      </a>
+      <div id="subs-0" class="collapse">
+        <div class="list-group list-group-flush">
+            <a class="list-group-item" href="../module/lighting_module.html#proc-solar_fraction">solar_fraction</a>
+            <a class="list-group-item" href="../module/lighting_module.html#proc-from_j2000body_to_j2000ssb">from_j2000body_to_j2000ssb</a>
+            <a class="list-group-item" href="../module/lighting_module.html#proc-apparent_position">apparent_position</a>
+            <a class="list-group-item" href="../module/lighting_module.html#proc-cubic_shadow_model">cubic_shadow_model</a>
+            <a class="list-group-item" href="../module/lighting_module.html#proc-solar_fraction_alt">solar_fraction_alt</a>
+            <a class="list-group-item" href="../module/lighting_module.html#proc-solar_fraction_alt2">solar_fraction_alt2</a>
+            <a class="list-group-item" href="../module/lighting_module.html#proc-lighting_module_test">lighting_module_test</a>
+        </div>
+      </div>
+    </div>
+
+  
+  
+  
+  
+  
+  
+  
+
+
+  </div>
+
+    </div>
+
+    <div class="col-md-9" id='text'>
+      <p>Routines for computing solar fraction, lighting, eclipses, etc.</p>
+<br>          <div class="card mb-4">
+      <h3 class="card-header card-title bg-light">Uses</h3>
+      <div class="card-body">
+        <ul class="list-group list-group-flush">
+            <li class="list-group-item">
+              <ul class="list-inline">
+                  <li class="list-inline-item"><a href='math_module.html'>math_module</a></li>
+                  <li class="list-inline-item"><a href='numbers_module.html'>numbers_module</a></li>
+                  <li class="list-inline-item"><a href='vector_module.html'>vector_module</a></li>
+                  <li class="list-inline-item"><a href='kind_module.html'>kind_module</a></li>
+                  <li class="list-inline-item"><a href='transformation_module.html'>transformation_module</a></li>
+                  <li class="list-inline-item"><a href='celestial_body_module.html'>celestial_body_module</a></li>
+                  <li class="list-inline-item"><a href='ephemeris_module.html'>ephemeris_module</a></li>
+                  <li class="list-inline-item"><a href='conversion_module.html'>conversion_module</a></li>
+              </ul>
+            </li>
+            <li class="list-group-item">
+              <div class="depgraph"><?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+ "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<!-- Generated by graphviz version 14.1.2 (20260126.1125)
+ -->
+<!-- Title: module~~lighting_module~~UsesGraph Pages: 1 -->
+<svg id="modulelighting_moduleUsesGraph" width="641pt" height="253pt"
+ viewBox="0.00 0.00 641.00 253.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="module~~lighting_module~~UsesGraph" class="graph" transform="scale(0.631129 0.631129) rotate(0) translate(4 396.67)">
+<title>module~~lighting_module~~UsesGraph</title>
+<polygon fill="white" stroke="none" points="-4,4 -4,-396.67 1011.64,-396.67 1011.64,4 -4,4"/>
+<!-- module~lighting_module -->
+<g id="module~~lighting_module~~UsesGraph_node1" class="node">
+<title>module~lighting_module</title>
+<polygon fill="none" stroke="black" points="1007.64,-148.27 910.62,-148.27 910.62,-124 1007.64,-124 1007.64,-148.27"/>
+<text xml:space="preserve" text-anchor="middle" x="959.13" y="-132.53" font-family="Helvetica,sans-Serif" font-size="10.50">lighting_module</text>
+</g>
+<!-- module~celestial_body_module -->
+<g id="module~~lighting_module~~UsesGraph_node2" class="node">
+<title>module~celestial_body_module</title>
+<g id="a_module~~lighting_module~~UsesGraph_node2"><a xlink:href="../module/celestial_body_module.html" xlink:title="celestial_body_module">
+<polygon fill="#337ab7" stroke="#337ab7" points="528.33,-266.27 395.31,-266.27 395.31,-242 528.33,-242 528.33,-266.27"/>
+<text xml:space="preserve" text-anchor="middle" x="461.82" y="-250.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">celestial_body_module</text>
+</a>
+</g>
+</g>
+<!-- module~lighting_module&#45;&gt;module~celestial_body_module -->
+<g id="module~~lighting_module~~UsesGraph_edge1" class="edge">
+<title>module~lighting_module&#45;&gt;module~celestial_body_module</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M950.89,-148.37C931.92,-179.15 877.31,-259.64 807.23,-292.13"/>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M805.23,-292.13C762.7,-311.86 748.31,-277.48 701.85,-271.13 648.06,-263.79 587,-259.52 540.06,-257.09"/>
+<polygon fill="#000000" stroke="#000000" points="540.42,-253.6 530.26,-256.6 540.07,-260.6 540.42,-253.6"/>
+</g>
+<!-- module~conversion_module -->
+<g id="module~~lighting_module~~UsesGraph_node3" class="node">
+<title>module~conversion_module</title>
+<g id="a_module~~lighting_module~~UsesGraph_node3"><a xlink:href="../module/conversion_module.html" xlink:title="conversion_module">
+<polygon fill="#337ab7" stroke="#337ab7" points="519.7,-66.27 403.93,-66.27 403.93,-42 519.7,-42 519.7,-66.27"/>
+<text xml:space="preserve" text-anchor="middle" x="461.82" y="-50.54" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">conversion_module</text>
+</a>
+</g>
+</g>
+<!-- module~lighting_module&#45;&gt;module~conversion_module -->
+<g id="module~~lighting_module~~UsesGraph_edge2" class="edge">
+<title>module~lighting_module&#45;&gt;module~conversion_module</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M805.23,-58.14C730.2,-45.66 710.07,-54.59 634.09,-58.14"/>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M632.09,-58.14C599.02,-59.68 562.29,-59.09 531.52,-57.94"/>
+<polygon fill="#000000" stroke="#000000" points="531.68,-54.45 521.55,-57.54 531.4,-61.44 531.68,-54.45"/>
+</g>
+<!-- module~ephemeris_module -->
+<g id="module~~lighting_module~~UsesGraph_node4" class="node">
+<title>module~ephemeris_module</title>
+<g id="a_module~~lighting_module~~UsesGraph_node4"><a xlink:href="../module/ephemeris_module.html" xlink:title="ephemeris_module">
+<polygon fill="#337ab7" stroke="#337ab7" points="690.22,-304.27 575.95,-304.27 575.95,-280 690.22,-280 690.22,-304.27"/>
+<text xml:space="preserve" text-anchor="middle" x="633.09" y="-288.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">ephemeris_module</text>
+</a>
+</g>
+</g>
+<!-- module~lighting_module&#45;&gt;module~ephemeris_module -->
+<g id="module~~lighting_module~~UsesGraph_edge3" class="edge">
+<title>module~lighting_module&#45;&gt;module~ephemeris_module</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M805.23,-292.13C773.41,-306.9 734.53,-308.04 701.88,-304.99"/>
+<polygon fill="#000000" stroke="#000000" points="702.44,-301.53 692.11,-303.91 701.67,-308.49 702.44,-301.53"/>
+</g>
+<!-- module~kind_module -->
+<g id="module~~lighting_module~~UsesGraph_node5" class="node">
+<title>module~kind_module</title>
+<g id="a_module~~lighting_module~~UsesGraph_node5"><a xlink:href="../module/kind_module.html" xlink:title="kind_module">
+<polygon fill="#337ab7" stroke="#337ab7" points="209.04,-186.27 129.27,-186.27 129.27,-162 209.04,-162 209.04,-186.27"/>
+<text xml:space="preserve" text-anchor="middle" x="169.16" y="-170.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">kind_module</text>
+</a>
+</g>
+</g>
+<!-- module~lighting_module&#45;&gt;module~kind_module -->
+<g id="module~~lighting_module~~UsesGraph_edge4" class="edge">
+<title>module~lighting_module&#45;&gt;module~kind_module</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M805.23,-292.13C664.45,-359.52 618.7,-378.09 462.82,-370.13"/>
+</g>
+<!-- module~math_module -->
+<g id="module~~lighting_module~~UsesGraph_node6" class="node">
+<title>module~math_module</title>
+<g id="a_module~~lighting_module~~UsesGraph_node6"><a xlink:href="../module/math_module.html" xlink:title="math_module">
+<polygon fill="#337ab7" stroke="#337ab7" points="504.33,-186.27 419.31,-186.27 419.31,-162 504.33,-162 504.33,-186.27"/>
+<text xml:space="preserve" text-anchor="middle" x="461.82" y="-170.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">math_module</text>
+</a>
+</g>
+</g>
+<!-- module~lighting_module&#45;&gt;module~math_module -->
+<g id="module~~lighting_module~~UsesGraph_edge5" class="edge">
+<title>module~lighting_module&#45;&gt;module~math_module</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M805.23,-58.14C766.51,-51.91 765.68,-87.49 737.85,-115.14 720.41,-132.46 723.81,-146.08 701.85,-157.13 643.42,-186.56 566.58,-186.25 516,-181.63"/>
+<polygon fill="#000000" stroke="#000000" points="516.48,-178.17 506.18,-180.64 515.78,-185.13 516.48,-178.17"/>
+</g>
+<!-- module~numbers_module -->
+<g id="module~~lighting_module~~UsesGraph_node7" class="node">
+<title>module~numbers_module</title>
+<g id="a_module~~lighting_module~~UsesGraph_node7"><a xlink:href="../module/numbers_module.html" xlink:title="numbers_module">
+<polygon fill="#337ab7" stroke="#337ab7" points="354.43,-106.27 249.91,-106.27 249.91,-82 354.43,-82 354.43,-106.27"/>
+<text xml:space="preserve" text-anchor="middle" x="302.17" y="-90.54" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">numbers_module</text>
+</a>
+</g>
+</g>
+<!-- module~lighting_module&#45;&gt;module~numbers_module -->
+<g id="module~~lighting_module~~UsesGraph_edge6" class="edge">
+<title>module~lighting_module&#45;&gt;module~numbers_module</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M632.09,-58.14C555.26,-61.72 539.68,-91.32 462.82,-94.14"/>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M460.82,-94.14C429.55,-95.28 394.77,-95.4 365.85,-95.19"/>
+<polygon fill="#000000" stroke="#000000" points="366.21,-91.69 356.18,-95.1 366.15,-98.69 366.21,-91.69"/>
+</g>
+<!-- module~transformation_module -->
+<g id="module~~lighting_module~~UsesGraph_node8" class="node">
+<title>module~transformation_module</title>
+<g id="a_module~~lighting_module~~UsesGraph_node8"><a xlink:href="../module/transformation_module.html" xlink:title="transformation_module">
+<polygon fill="#337ab7" stroke="#337ab7" points="874.62,-148.27 737.85,-148.27 737.85,-124 874.62,-124 874.62,-148.27"/>
+<text xml:space="preserve" text-anchor="middle" x="806.23" y="-132.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">transformation_module</text>
+</a>
+</g>
+</g>
+<!-- module~lighting_module&#45;&gt;module~transformation_module -->
+<g id="module~~lighting_module~~UsesGraph_edge7" class="edge">
+<title>module~lighting_module&#45;&gt;module~transformation_module</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M910.39,-136.13C902.76,-136.13 894.69,-136.13 886.56,-136.13"/>
+<polygon fill="#000000" stroke="#000000" points="886.58,-132.64 876.58,-136.14 886.58,-139.64 886.58,-132.64"/>
+</g>
+<!-- module~vector_module -->
+<g id="module~~lighting_module~~UsesGraph_node9" class="node">
+<title>module~vector_module</title>
+<g id="a_module~~lighting_module~~UsesGraph_node9"><a xlink:href="../module/vector_module.html" xlink:title="vector_module">
+<polygon fill="#337ab7" stroke="#337ab7" points="507.33,-24.27 416.31,-24.27 416.31,0 507.33,0 507.33,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="461.82" y="-8.54" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">vector_module</text>
+</a>
+</g>
+</g>
+<!-- module~lighting_module&#45;&gt;module~vector_module -->
+<g id="module~~lighting_module~~UsesGraph_edge8" class="edge">
+<title>module~lighting_module&#45;&gt;module~vector_module</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M942.17,-123.53C915.89,-103.83 861.05,-67.08 807.23,-58.14"/>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M805.23,-58.14C728.37,-45.36 709.91,-38.09 634.09,-20.14"/>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M632.09,-20.14C595.09,-11.37 552.3,-9.42 519,-9.63"/>
+<polygon fill="#000000" stroke="#000000" points="519.1,-6.13 509.15,-9.77 519.2,-13.13 519.1,-6.13"/>
+</g>
+<!-- module~celestial_body_module&#45;&gt;module~kind_module -->
+<g id="module~~lighting_module~~UsesGraph_edge10" class="edge">
+<title>module~celestial_body_module&#45;&gt;module~kind_module</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M415.17,-241.52C383.82,-233.11 341.16,-222.17 303.17,-214.13"/>
+</g>
+<!-- module~celestial_body_module&#45;&gt;module~numbers_module -->
+<g id="module~~lighting_module~~UsesGraph_edge11" class="edge">
+<title>module~celestial_body_module&#45;&gt;module~numbers_module</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M414.29,-241.64C407.26,-238.16 400.61,-233.74 395.31,-228.13 360.55,-191.37 393.03,-157.86 359.31,-120.14 356.84,-117.37 354.02,-114.88 350.98,-112.64"/>
+<polygon fill="#000000" stroke="#000000" points="352.99,-109.77 342.65,-107.44 349.28,-115.71 352.99,-109.77"/>
+</g>
+<!-- module~base_class_module -->
+<g id="module~~lighting_module~~UsesGraph_node11" class="node">
+<title>module~base_class_module</title>
+<g id="a_module~~lighting_module~~UsesGraph_node11"><a xlink:href="../module/base_class_module.html" xlink:title="base_class_module">
+<polygon fill="#337ab7" stroke="#337ab7" points="359.31,-266.27 245.04,-266.27 245.04,-242 359.31,-242 359.31,-266.27"/>
+<text xml:space="preserve" text-anchor="middle" x="302.17" y="-250.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">base_class_module</text>
+</a>
+</g>
+</g>
+<!-- module~celestial_body_module&#45;&gt;module~base_class_module -->
+<g id="module~~lighting_module~~UsesGraph_edge9" class="edge">
+<title>module~celestial_body_module&#45;&gt;module~base_class_module</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M394.88,-254.13C386.85,-254.13 378.64,-254.13 370.59,-254.13"/>
+<polygon fill="#000000" stroke="#000000" points="370.86,-250.64 360.86,-254.14 370.86,-257.64 370.86,-250.64"/>
+</g>
+<!-- module~conversion_module&#45;&gt;module~kind_module -->
+<g id="module~~lighting_module~~UsesGraph_edge12" class="edge">
+<title>module~conversion_module&#45;&gt;module~kind_module</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M403.63,-42.87C372.55,-39.46 334.24,-39.8 303.17,-54.14"/>
+</g>
+<!-- module~conversion_module&#45;&gt;module~numbers_module -->
+<g id="module~~lighting_module~~UsesGraph_edge13" class="edge">
+<title>module~conversion_module&#45;&gt;module~numbers_module</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M411.37,-66.68C396.19,-70.53 379.3,-74.82 363.47,-78.84"/>
+<polygon fill="#000000" stroke="#000000" points="363.02,-75.34 354.18,-81.19 364.74,-82.13 363.02,-75.34"/>
+</g>
+<!-- module~ephemeris_module&#45;&gt;module~celestial_body_module -->
+<g id="module~~lighting_module~~UsesGraph_edge14" class="edge">
+<title>module~ephemeris_module&#45;&gt;module~celestial_body_module</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M576.2,-279.59C561.39,-276.26 545.26,-272.64 529.93,-269.2"/>
+<polygon fill="#000000" stroke="#000000" points="530.95,-265.84 520.42,-267.07 529.41,-272.67 530.95,-265.84"/>
+</g>
+<!-- module~ephemeris_module&#45;&gt;module~kind_module -->
+<g id="module~~lighting_module~~UsesGraph_edge15" class="edge">
+<title>module~ephemeris_module&#45;&gt;module~kind_module</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M597.33,-304.66C586.64,-308.72 574.92,-313.41 564.33,-318.13 518.04,-338.8 513.19,-364.47 462.82,-370.13"/>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M460.82,-370.13C356.69,-381.84 326.93,-340.51 245.04,-275.13 217.63,-253.25 195.12,-219.04 182.16,-196.6"/>
+<polygon fill="#000000" stroke="#000000" points="185.27,-194.98 177.33,-187.96 179.16,-198.4 185.27,-194.98"/>
+</g>
+<!-- iso_fortran_env -->
+<g id="module~~lighting_module~~UsesGraph_node10" class="node">
+<title>iso_fortran_env</title>
+<g id="a_module~~lighting_module~~UsesGraph_node10"><a xlink:href="http://fortranwiki.org/fortran/show/iso_fortran_env" xlink:title="iso_fortran_env">
+<polygon fill="#337ab7" stroke="#337ab7" points="93.27,-303.27 0,-303.27 0,-279 93.27,-279 93.27,-303.27"/>
+<text xml:space="preserve" text-anchor="middle" x="46.63" y="-287.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">iso_fortran_env</text>
+</a>
+</g>
+</g>
+<!-- module~kind_module&#45;&gt;iso_fortran_env -->
+<g id="module~~lighting_module~~UsesGraph_edge16" class="edge">
+<title>module~kind_module&#45;&gt;iso_fortran_env</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M155.26,-186.66C134.51,-206.8 93.52,-246.59 68.55,-270.84"/>
+<polygon fill="#000000" stroke="#000000" points="66.26,-268.17 61.53,-277.65 71.14,-273.2 66.26,-268.17"/>
+</g>
+<!-- module~math_module&#45;&gt;module~kind_module -->
+<g id="module~~lighting_module~~UsesGraph_edge17" class="edge">
+<title>module~math_module&#45;&gt;module~kind_module</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M423.31,-161.6C384.46,-149.16 326.25,-132.2 303.17,-134.13"/>
+</g>
+<!-- module~math_module&#45;&gt;module~numbers_module -->
+<g id="module~~lighting_module~~UsesGraph_edge18" class="edge">
+<title>module~math_module&#45;&gt;module~numbers_module</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M423.92,-161.61C414.35,-157.79 404.23,-153.24 395.31,-148.13 377.71,-138.07 376.62,-130.68 359.31,-120.14 354.39,-117.14 349.07,-114.25 343.73,-111.57"/>
+<polygon fill="#000000" stroke="#000000" points="345.44,-108.51 334.91,-107.33 342.41,-114.82 345.44,-108.51"/>
+</g>
+<!-- module~numbers_module&#45;&gt;module~kind_module -->
+<g id="module~~lighting_module~~UsesGraph_edge19" class="edge">
+<title>module~numbers_module&#45;&gt;module~kind_module</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M271.21,-106.73C262.59,-110.7 253.29,-115.31 245.04,-120.14 227.33,-130.49 208.62,-143.99 194.33,-154.9"/>
+<polygon fill="#000000" stroke="#000000" points="192.59,-151.82 186.82,-160.71 196.87,-157.35 192.59,-151.82"/>
+</g>
+<!-- module~transformation_module&#45;&gt;module~celestial_body_module -->
+<g id="module~~lighting_module~~UsesGraph_edge21" class="edge">
+<title>module~transformation_module&#45;&gt;module~celestial_body_module</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M632.09,-214.13C599.43,-223.17 562.88,-231.97 532.12,-239"/>
+<polygon fill="#000000" stroke="#000000" points="531.52,-235.55 522.54,-241.18 533.07,-242.37 531.52,-235.55"/>
+</g>
+<!-- module~transformation_module&#45;&gt;module~ephemeris_module -->
+<g id="module~~lighting_module~~UsesGraph_edge22" class="edge">
+<title>module~transformation_module&#45;&gt;module~ephemeris_module</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M791.52,-148.64C761.98,-175.57 692.11,-239.25 656.22,-271.96"/>
+<polygon fill="#000000" stroke="#000000" points="654.02,-269.23 648.99,-278.55 658.74,-274.4 654.02,-269.23"/>
+</g>
+<!-- module~transformation_module&#45;&gt;module~kind_module -->
+<g id="module~~lighting_module~~UsesGraph_edge24" class="edge">
+<title>module~transformation_module&#45;&gt;module~kind_module</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M460.82,-214.13C390.89,-209.77 371.72,-228.63 303.17,-214.13"/>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M301.17,-214.13C272.39,-208.05 240.84,-198.51 215.91,-190.27"/>
+<polygon fill="#000000" stroke="#000000" points="217.33,-187.05 206.74,-187.19 215.11,-193.69 217.33,-187.05"/>
+</g>
+<!-- module~transformation_module&#45;&gt;module~numbers_module -->
+<g id="module~~lighting_module~~UsesGraph_edge25" class="edge">
+<title>module~transformation_module&#45;&gt;module~numbers_module</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M750.29,-123.52C682.83,-109.39 564.81,-89.09 462.82,-94.14"/>
+</g>
+<!-- module~transformation_module&#45;&gt;module~vector_module -->
+<g id="module~~lighting_module~~UsesGraph_edge27" class="edge">
+<title>module~transformation_module&#45;&gt;module~vector_module</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M793.9,-123.89C768.46,-97.56 703.6,-36.6 634.09,-20.14"/>
+</g>
+<!-- module~transformation_module&#45;&gt;iso_fortran_env -->
+<g id="module~~lighting_module~~UsesGraph_edge20" class="edge">
+<title>module~transformation_module&#45;&gt;iso_fortran_env</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M801.12,-148.71C790.09,-180.57 756.92,-265.29 701.85,-313.13 638.95,-367.78 610.09,-368.05 528.33,-384.13 362.9,-416.67 165.26,-342.96 84.63,-308.11"/>
+<polygon fill="#000000" stroke="#000000" points="86.44,-305.08 75.87,-304.27 83.63,-311.5 86.44,-305.08"/>
+</g>
+<!-- module~iau_orientation_module -->
+<g id="module~~lighting_module~~UsesGraph_node12" class="node">
+<title>module~iau_orientation_module</title>
+<g id="a_module~~lighting_module~~UsesGraph_node12"><a xlink:href="../module/iau_orientation_module.html" xlink:title="iau_orientation_module">
+<polygon fill="#337ab7" stroke="#337ab7" points="701.85,-148.27 564.33,-148.27 564.33,-124 701.85,-124 701.85,-148.27"/>
+<text xml:space="preserve" text-anchor="middle" x="633.09" y="-132.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">iau_orientation_module</text>
+</a>
+</g>
+</g>
+<!-- module~transformation_module&#45;&gt;module~iau_orientation_module -->
+<g id="module~~lighting_module~~UsesGraph_edge23" class="edge">
+<title>module~transformation_module&#45;&gt;module~iau_orientation_module</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M737.59,-136.13C729.66,-136.13 721.5,-136.13 713.42,-136.13"/>
+<polygon fill="#000000" stroke="#000000" points="713.59,-132.64 703.59,-136.14 713.59,-139.64 713.59,-132.64"/>
+</g>
+<!-- module~time_module -->
+<g id="module~~lighting_module~~UsesGraph_node13" class="node">
+<title>module~time_module</title>
+<g id="a_module~~lighting_module~~UsesGraph_node13"><a xlink:href="../module/time_module.html" xlink:title="time_module">
+<polygon fill="#337ab7" stroke="#337ab7" points="342.81,-186.27 261.54,-186.27 261.54,-162 342.81,-162 342.81,-186.27"/>
+<text xml:space="preserve" text-anchor="middle" x="302.17" y="-170.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">time_module</text>
+</a>
+</g>
+</g>
+<!-- module~transformation_module&#45;&gt;module~time_module -->
+<g id="module~~lighting_module~~UsesGraph_edge26" class="edge">
+<title>module~transformation_module&#45;&gt;module~time_module</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M783.65,-148.68C752,-166.45 690.58,-198.52 634.09,-214.13"/>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M632.09,-214.13C559.58,-234.18 537.91,-218.82 462.82,-214.13"/>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M460.82,-214.13C422.04,-211.72 379.41,-200.34 348.26,-190.34"/>
+<polygon fill="#000000" stroke="#000000" points="349.37,-187.02 338.77,-187.21 347.17,-193.66 349.37,-187.02"/>
+</g>
+<!-- module~vector_module&#45;&gt;module~kind_module -->
+<g id="module~~lighting_module~~UsesGraph_edge28" class="edge">
+<title>module~vector_module&#45;&gt;module~kind_module</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M415.92,-19.82C383.58,-26.36 339.44,-37.4 303.17,-54.14"/>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M301.17,-54.14C277.26,-65.17 266.33,-57.63 245.04,-73.14 216.53,-93.9 194.18,-128.68 181.57,-151.52"/>
+<polygon fill="#000000" stroke="#000000" points="178.5,-149.85 176.89,-160.32 184.68,-153.14 178.5,-149.85"/>
+</g>
+<!-- module~vector_module&#45;&gt;module~numbers_module -->
+<g id="module~~lighting_module~~UsesGraph_edge29" class="edge">
+<title>module~vector_module&#45;&gt;module~numbers_module</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M415.91,-23.47C408.77,-26.13 401.66,-29.32 395.31,-33.14 376.18,-44.62 377.7,-55.49 359.31,-68.14 354.9,-71.17 350.07,-74.01 345.16,-76.62"/>
+<polygon fill="#000000" stroke="#000000" points="343.84,-73.37 336.43,-80.95 346.95,-79.64 343.84,-73.37"/>
+</g>
+<!-- module~iau_orientation_module&#45;&gt;module~conversion_module -->
+<g id="module~~lighting_module~~UsesGraph_edge30" class="edge">
+<title>module~iau_orientation_module&#45;&gt;module~conversion_module</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M610.61,-123.58C589.88,-111.7 557.46,-93.72 528.33,-80.14 521.55,-76.97 514.27,-73.84 507.12,-70.9"/>
+<polygon fill="#000000" stroke="#000000" points="508.79,-67.8 498.21,-67.31 506.18,-74.29 508.79,-67.8"/>
+</g>
+<!-- module~iau_orientation_module&#45;&gt;module~kind_module -->
+<g id="module~~lighting_module~~UsesGraph_edge31" class="edge">
+<title>module~iau_orientation_module&#45;&gt;module~kind_module</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M460.82,-134.13C390.92,-129.36 372.99,-128.27 303.17,-134.13"/>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M301.17,-134.13C269.34,-136.81 234.85,-147.69 209.25,-157.42"/>
+<polygon fill="#000000" stroke="#000000" points="208.29,-154.04 200.26,-160.95 210.85,-160.56 208.29,-154.04"/>
+</g>
+<!-- module~iau_orientation_module&#45;&gt;module~numbers_module -->
+<g id="module~~lighting_module~~UsesGraph_edge32" class="edge">
+<title>module~iau_orientation_module&#45;&gt;module~numbers_module</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M564.07,-137.08C533.14,-137.06 496.1,-136.41 462.82,-134.13"/>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M460.82,-134.13C422.18,-131.5 379.69,-120.2 348.57,-110.29"/>
+<polygon fill="#000000" stroke="#000000" points="349.68,-106.97 339.09,-107.19 347.51,-113.62 349.68,-106.97"/>
+</g>
+<!-- module~time_module&#45;&gt;module~kind_module -->
+<g id="module~~lighting_module~~UsesGraph_edge33" class="edge">
+<title>module~time_module&#45;&gt;module~kind_module</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M261.15,-174.13C248.46,-174.13 234.26,-174.13 220.92,-174.13"/>
+<polygon fill="#000000" stroke="#000000" points="221,-170.64 211,-174.14 221,-177.64 221,-170.64"/>
+</g>
+</g>
+</svg>
+</div>                <script>
+                  var panmodulelighting_moduleUsesGraph = svgPanZoom('#modulelighting_moduleUsesGraph',
+                    {zoomEnabled: true, controlIconsEnabled: true, fit: true, center: true,}
+                  );
+                </script>          <div>
+            <a type="button" class="graph-help" data-bs-toggle="modal" href="#UsesGraph-help-text">Help</a>
+          </div>
+          <div class="modal fade" id="UsesGraph-help-text" tabindex="-1" role="dialog">
+            <div class="modal-dialog modal-lg" role="document">
+              <div class="modal-content">
+                <div class="modal-header">
+                  <h4 class="modal-title" id="-graph-help-label">Graph Key</h4>
+                  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+<p>Nodes of different colours represent the following: </p>
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+ "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<!-- Generated by graphviz version 14.1.2 (20260126.1125)
+ -->
+<!-- Title: Graph Key Pages: 1 -->
+<svg width="511pt" height="32pt"
+ viewBox="0.00 0.00 511.00 32.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(4 28.27)">
+<title>Graph Key</title>
+<polygon fill="white" stroke="none" points="-4,4 -4,-28.27 506.88,-28.27 506.88,4 -4,4"/>
+<!-- Module -->
+<g id="node1" class="node">
+<title>Module</title>
+<polygon fill="#337ab7" stroke="#337ab7" points="54,-24.27 0,-24.27 0,0 54,0 54,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="27" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Module</text>
+</g>
+<!-- Submodule -->
+<g id="node2" class="node">
+<title>Submodule</title>
+<polygon fill="#5bc0de" stroke="#5bc0de" points="144.13,-24.27 71.87,-24.27 71.87,0 144.13,0 144.13,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="108" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Submodule</text>
+</g>
+<!-- Subroutine -->
+<g id="node3" class="node">
+<title>Subroutine</title>
+<polygon fill="#d9534f" stroke="#d9534f" points="231.63,-24.27 162.37,-24.27 162.37,0 231.63,0 231.63,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="197" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Subroutine</text>
+</g>
+<!-- Function -->
+<g id="node4" class="node">
+<title>Function</title>
+<polygon fill="#d94e8f" stroke="#d94e8f" points="306.26,-24.27 249.74,-24.27 249.74,0 306.26,0 306.26,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="278" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Function</text>
+</g>
+<!-- Program -->
+<g id="node5" class="node">
+<title>Program</title>
+<polygon fill="#f0ad4e" stroke="#f0ad4e" points="381.26,-24.27 324.74,-24.27 324.74,0 381.26,0 381.26,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="353" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Program</text>
+</g>
+<!-- This Page&#39;s Entity -->
+<g id="node6" class="node">
+<title>This Page&#39;s Entity</title>
+<polygon fill="none" stroke="black" points="502.88,-24.27 399.12,-24.27 399.12,0 502.88,0 502.88,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="451" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50">This Page&#39;s Entity</text>
+</g>
+</g>
+</svg>
+
+<p>Solid arrows point from a submodule to the (sub)module which it is
+descended from. Dashed arrows point from a module or program unit to 
+modules which it uses.
+</p>
+ </div>
+            </div>
+          </div>
+        </div>
+            </li>
+        </ul>
+      </div>
+    </div>
+
+          <div class="card">
+      <h3 class="card-header card-title bg-light">Used by</h3>
+      <div class="card-body">
+        <ul class="list-group list-group-flush">
+            <li class="list-group-item">
+              <div class="depgraph"><?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+ "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<!-- Generated by graphviz version 14.1.2 (20260126.1125)
+ -->
+<!-- Title: module~~lighting_module~~UsedByGraph Pages: 1 -->
+<svg id="modulelighting_moduleUsedByGraph" width="617pt" height="60pt"
+ viewBox="0.00 0.00 617.00 60.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="module~~lighting_module~~UsedByGraph" class="graph" transform="scale(1 1) rotate(0) translate(4 56.27)">
+<title>module~~lighting_module~~UsedByGraph</title>
+<polygon fill="white" stroke="none" points="-4,4 -4,-56.27 613.33,-56.27 613.33,4 -4,4"/>
+<!-- module~lighting_module -->
+<g id="module~~lighting_module~~UsedByGraph_node1" class="node">
+<title>module~lighting_module</title>
+<polygon fill="none" stroke="black" points="97.02,-44.27 0,-44.27 0,-20 97.02,-20 97.02,-44.27"/>
+<text xml:space="preserve" text-anchor="middle" x="48.51" y="-28.53" font-family="Helvetica,sans-Serif" font-size="10.50">lighting_module</text>
+</g>
+<!-- module~force_model_module -->
+<g id="module~~lighting_module~~UsedByGraph_node2" class="node">
+<title>module~force_model_module</title>
+<g id="a_module~~lighting_module~~UsedByGraph_node2"><a xlink:href="../module/force_model_module.html" xlink:title="force_model_module">
+<polygon fill="#337ab7" stroke="#337ab7" points="256.29,-24.27 133.02,-24.27 133.02,0 256.29,0 256.29,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="194.65" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">force_model_module</text>
+</a>
+</g>
+</g>
+<!-- module~force_model_module&#45;&gt;module~lighting_module -->
+<g id="module~~lighting_module~~UsedByGraph_edge1" class="edge">
+<title>module~force_model_module&#45;&gt;module~lighting_module</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M132.52,-20.62C124.59,-21.72 116.46,-22.85 108.56,-23.94"/>
+<polygon fill="#000000" stroke="#000000" points="108.1,-20.47 98.68,-25.31 109.07,-27.41 108.1,-20.47"/>
+</g>
+<!-- module~fortran_astrodynamics_toolkit -->
+<g id="module~~lighting_module~~UsedByGraph_node3" class="node">
+<title>module~fortran_astrodynamics_toolkit</title>
+<g id="a_module~~lighting_module~~UsedByGraph_node3"><a xlink:href="../module/fortran_astrodynamics_toolkit.html" xlink:title="fortran_astrodynamics_toolkit">
+<polygon fill="#337ab7" stroke="#337ab7" points="609.33,-44.27 440.31,-44.27 440.31,-20 609.33,-20 609.33,-44.27"/>
+<text xml:space="preserve" text-anchor="middle" x="524.82" y="-28.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">fortran_astrodynamics_toolkit</text>
+</a>
+</g>
+</g>
+<!-- module~fortran_astrodynamics_toolkit&#45;&gt;module~lighting_module -->
+<g id="module~~lighting_module~~UsedByGraph_edge2" class="edge">
+<title>module~fortran_astrodynamics_toolkit&#45;&gt;module~lighting_module</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M347.3,-52.13C264.31,-51.45 168.59,-43.79 108.56,-38.15"/>
+<polygon fill="#000000" stroke="#000000" points="109.2,-34.7 98.92,-37.24 108.54,-41.67 109.2,-34.7"/>
+</g>
+<!-- module~fortran_astrodynamics_toolkit&#45;&gt;module~force_model_module -->
+<g id="module~~lighting_module~~UsedByGraph_edge3" class="edge">
+<title>module~fortran_astrodynamics_toolkit&#45;&gt;module~force_model_module</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M449.3,-44.73C418.44,-48.89 382.24,-52.41 349.3,-52.13"/>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M347.3,-52.13C308.62,-51.81 266.18,-39.53 236.05,-28.66"/>
+<polygon fill="#000000" stroke="#000000" points="237.55,-25.49 226.96,-25.28 235.11,-32.05 237.55,-25.49"/>
+</g>
+<!-- module~maneuver_module -->
+<g id="module~~lighting_module~~UsedByGraph_node4" class="node">
+<title>module~maneuver_module</title>
+<g id="a_module~~lighting_module~~UsedByGraph_node4"><a xlink:href="../module/maneuver_module.html" xlink:title="maneuver_module">
+<polygon fill="#337ab7" stroke="#337ab7" points="404.31,-24.27 292.29,-24.27 292.29,0 404.31,0 404.31,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="348.3" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">maneuver_module</text>
+</a>
+</g>
+</g>
+<!-- module~fortran_astrodynamics_toolkit&#45;&gt;module~maneuver_module -->
+<g id="module~~lighting_module~~UsedByGraph_edge5" class="edge">
+<title>module~fortran_astrodynamics_toolkit&#45;&gt;module~maneuver_module</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M439.88,-22.52C431.79,-21.59 423.65,-20.66 415.76,-19.75"/>
+<polygon fill="#000000" stroke="#000000" points="416.24,-16.28 405.9,-18.62 415.44,-23.24 416.24,-16.28"/>
+</g>
+<!-- module~maneuver_module&#45;&gt;module~force_model_module -->
+<g id="module~~lighting_module~~UsedByGraph_edge4" class="edge">
+<title>module~maneuver_module&#45;&gt;module~force_model_module</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M292.12,-12.13C284.3,-12.13 276.15,-12.13 268.06,-12.13"/>
+<polygon fill="#000000" stroke="#000000" points="268.2,-8.64 258.2,-12.14 268.2,-15.64 268.2,-8.64"/>
+</g>
+</g>
+</svg>
+</div>          <div>
+            <a type="button" class="graph-help" data-bs-toggle="modal" href="#UsedByGraph-help-text">Help</a>
+          </div>
+          <div class="modal fade" id="UsedByGraph-help-text" tabindex="-1" role="dialog">
+            <div class="modal-dialog modal-lg" role="document">
+              <div class="modal-content">
+                <div class="modal-header">
+                  <h4 class="modal-title" id="-graph-help-label">Graph Key</h4>
+                  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+<p>Nodes of different colours represent the following: </p>
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+ "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<!-- Generated by graphviz version 14.1.2 (20260126.1125)
+ -->
+<!-- Title: Graph Key Pages: 1 -->
+<svg width="511pt" height="32pt"
+ viewBox="0.00 0.00 511.00 32.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(4 28.27)">
+<title>Graph Key</title>
+<polygon fill="white" stroke="none" points="-4,4 -4,-28.27 506.88,-28.27 506.88,4 -4,4"/>
+<!-- Module -->
+<g id="node1" class="node">
+<title>Module</title>
+<polygon fill="#337ab7" stroke="#337ab7" points="54,-24.27 0,-24.27 0,0 54,0 54,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="27" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Module</text>
+</g>
+<!-- Submodule -->
+<g id="node2" class="node">
+<title>Submodule</title>
+<polygon fill="#5bc0de" stroke="#5bc0de" points="144.13,-24.27 71.87,-24.27 71.87,0 144.13,0 144.13,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="108" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Submodule</text>
+</g>
+<!-- Subroutine -->
+<g id="node3" class="node">
+<title>Subroutine</title>
+<polygon fill="#d9534f" stroke="#d9534f" points="231.63,-24.27 162.37,-24.27 162.37,0 231.63,0 231.63,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="197" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Subroutine</text>
+</g>
+<!-- Function -->
+<g id="node4" class="node">
+<title>Function</title>
+<polygon fill="#d94e8f" stroke="#d94e8f" points="306.26,-24.27 249.74,-24.27 249.74,0 306.26,0 306.26,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="278" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Function</text>
+</g>
+<!-- Program -->
+<g id="node5" class="node">
+<title>Program</title>
+<polygon fill="#f0ad4e" stroke="#f0ad4e" points="381.26,-24.27 324.74,-24.27 324.74,0 381.26,0 381.26,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="353" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Program</text>
+</g>
+<!-- This Page&#39;s Entity -->
+<g id="node6" class="node">
+<title>This Page&#39;s Entity</title>
+<polygon fill="none" stroke="black" points="502.88,-24.27 399.12,-24.27 399.12,0 502.88,0 502.88,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="451" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50">This Page&#39;s Entity</text>
+</g>
+</g>
+</svg>
+
+<p>Solid arrows point from a submodule to the (sub)module which it is
+descended from. Dashed arrows point from a module or program unit to 
+modules which it uses.
+</p>
+ </div>
+            </div>
+          </div>
+        </div>
+            </li>
+        </ul>
+      </div>
+    </div>
+
+      <br>
+
+
+
+
+
+
+
+        <section>
+          <h2>Functions</h2>
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-solar_radiation_pressure"></span> <h3>public  function <a href='../proc/solar_radiation_pressure.html'>solar_radiation_pressure</a>(area, cr, r_sc_sun, sunfrac) result(srp)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>Compute the solar radiation pressure force vector on a spacecraft.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-area"></span>
+              real(kind=wp),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>area</strong></td>
+            <td>
+<p>cross-sectional area of spacecraft [m^2]</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-cr"></span>
+              real(kind=wp),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>cr</strong></td>
+            <td>
+<p>coefficient of reflectivity</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-r_sc_sun"></span>
+              real(kind=wp),
+            </td>
+<td>intent(in),</td>
+              <td></td>            <td>
+              dimension(3)
+            </td>
+            <td>::</td>
+            <td><strong>r_sc_sun</strong></td>
+            <td>
+<p>vector from spacecraft to sun [km]</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-sunfrac"></span>
+              real(kind=wp),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>sunfrac</strong></td>
+            <td>
+<p>sun fraction [0=total eclipse, 1=no eclipse]</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+    <h4>
+    Return Value
+    <small>real(kind=wp), dimension(3)</small>
+    </h4>
+    <p>solar radiation pressure force vector [N]</p>
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-get_sun_fraction"></span> <h3>public  function <a href='../proc/get_sun_fraction.html'>get_sun_fraction</a>(b, rad_body, rad_sun, eph, et, rv, model, rbubble, use_geometric, info) result(phi)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>Compute the "sun fraction" using the selected shadow model.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-b~5"></span>
+              type(<a href='../type/celestial_body.html'>celestial_body</a>),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>b</strong></td>
+            <td>
+<p>eclipsing body</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-rad_body"></span>
+              real(kind=wp),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>rad_body</strong></td>
+            <td>
+<p>radius of the eclipsing body [km]</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-rad_sun"></span>
+              real(kind=wp),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>rad_sun</strong></td>
+            <td>
+<p>radius of the Sun [km]</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-eph"></span>
+              class(<a href='../type/ephemeris_class.html'>ephemeris_class</a>),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>eph</strong></td>
+            <td>
+<p>the ephemeris to use for sun and ssb (if necessary)</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-et~4"></span>
+              real(kind=wp),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>et</strong></td>
+            <td>
+<p>observer ephemeris time (sec)</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-rv"></span>
+              real(kind=wp),
+            </td>
+<td>intent(in),</td>
+              <td></td>            <td>
+              dimension(6)
+            </td>
+            <td>::</td>
+            <td><strong>rv</strong></td>
+            <td>
+<p>state of the spacecraft (j2000-body frame)</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-model"></span>
+              integer,
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>model</strong></td>
+            <td>
+<p>algorithm to use:</p><a href="../proc/get_sun_fraction.html#variable-model" class="pull-right"><emph>Read more&hellip;</emph></a>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-rbubble"></span>
+              real(kind=wp),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>rbubble</strong></td>
+            <td>
+<p>eclipse bubble [km]. see the reference.
+if rbubble=0, then no bubble is used.
+only used if model=1</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-use_geometric"></span>
+              logical,
+            </td>
+<td>intent(in),</td>
+              <td>optional</td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>use_geometric</strong></td>
+            <td>
+<p>if true, use geometric positions
+(no light time or stellar aberration correction)
+default = false</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-info~5"></span>
+              character(len=:),
+            </td>
+<td>intent(out),</td>
+              <td>optional,</td>            <td>
+              allocatable
+            </td>
+            <td>::</td>
+            <td><strong>info</strong></td>
+            <td>
+<p>info string</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+    <h4>
+    Return Value
+    <small>real(kind=wp)</small>
+    </h4>
+    <p>solar fraction returned:</p>
+<ul>
+<li>if <code>model=1</code>, circular cubic sun frac value:<ul>
+<li><code>&gt;0</code> no eclipse</li>
+<li><code>&lt;0</code> eclipse</li>
+<li><code>=0</code> on the eclipse line</li>
+</ul>
+</li>
+<li>if <code>model=2</code>, true solar fraction value [0=total eclipse, 1=no eclipse],
+   with model of umbra/penumbra/antumbra (Wertz, 1978)</li>
+<li>if <code>model=3</code>, alternate version of solar fraction (Montenbruck and Gill)</li>
+<li>if <code>model=4</code>, alternate version of solar fraction (nyxspace)</li>
+</ul>
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-safe_acos"></span> <h3>private pure function <a href='../proc/safe_acos.html'>safe_acos</a>(x)  
+</h3></div>
+    <div class="card-body">
+          
+  <p><code>acos</code> with range checking, to protect for roundoff.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-x~30"></span>
+              real(kind=wp),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>x</strong></td>
+            <td>
+
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+    <h4>
+    Return Value
+    <small>real(kind=wp)</small>
+    </h4>
+    
+
+    </div>
+  </div>
+
+        </section>
+        <br>
+
+        <section>
+          <h2>Subroutines</h2>
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-solar_fraction"></span> <h3>public  subroutine <a href='../proc/solar_fraction.html'>solar_fraction</a>(d_s, rs, d_p, rp, fraction, info)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>Compute the solar fraction visible due to an eclipse by another body.</p><a href="../proc/solar_fraction.html" class="pull-right"><emph>Read more&hellip;</emph></a>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-d_s"></span>
+              real(kind=wp),
+            </td>
+<td>intent(in),</td>
+              <td></td>            <td>
+              dimension(3)
+            </td>
+            <td>::</td>
+            <td><strong>d_s</strong></td>
+            <td>
+<p>vector from the spacecraft to the Sun</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-rs"></span>
+              real(kind=wp),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>rs</strong></td>
+            <td>
+<p>radius of the Sun</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-d_p"></span>
+              real(kind=wp),
+            </td>
+<td>intent(in),</td>
+              <td></td>            <td>
+              dimension(3)
+            </td>
+            <td>::</td>
+            <td><strong>d_p</strong></td>
+            <td>
+<p>vector from the spacecraft to the planet</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-rp"></span>
+              real(kind=wp),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>rp</strong></td>
+            <td>
+<p>radius of the planet</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-fraction"></span>
+              real(kind=wp),
+            </td>
+<td>intent(out)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>fraction</strong></td>
+            <td>
+<p>fraction of the Sun visible [0=total eclipse, 1=no eclipse]</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-info~6"></span>
+              character(len=:),
+            </td>
+<td>intent(out),</td>
+              <td>optional,</td>            <td>
+              allocatable
+            </td>
+            <td>::</td>
+            <td><strong>info</strong></td>
+            <td>
+<p>info string</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-from_j2000body_to_j2000ssb"></span> <h3>public  subroutine <a href='../proc/from_j2000body_to_j2000ssb.html'>from_j2000body_to_j2000ssb</a>(b, eph, et, rv, rv_ssb)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>convert from a j2000-body frame to a j2000-ssb frame.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-b~6"></span>
+              type(<a href='../type/celestial_body.html'>celestial_body</a>),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>b</strong></td>
+            <td>
+<p>eclipsing body</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-eph~2"></span>
+              class(<a href='../type/ephemeris_class.html'>ephemeris_class</a>),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>eph</strong></td>
+            <td>
+<p>the ephemeris to use for body and ssb</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-et~5"></span>
+              real(kind=wp),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>et</strong></td>
+            <td>
+<p>ephemeris time (sec)</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-rv~2"></span>
+              real(kind=wp),
+            </td>
+<td>intent(in),</td>
+              <td></td>            <td>
+              dimension(6)
+            </td>
+            <td>::</td>
+            <td><strong>rv</strong></td>
+            <td>
+<p>j2000-body state (km, km/s)</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-rv_ssb~2"></span>
+              real(kind=wp),
+            </td>
+<td>intent(out),</td>
+              <td></td>            <td>
+              dimension(6)
+            </td>
+            <td>::</td>
+            <td><strong>rv_ssb</strong></td>
+            <td>
+<p>j2000-ssb state (km, km/s)</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-apparent_position"></span> <h3>public  subroutine <a href='../proc/apparent_position.html'>apparent_position</a>(eph, b_target, et, rv_obs_ssb, r_target, status_ok)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>Return the position of a target body relative to an observer,
+corrected for light time and stellar aberration.</p><a href="../proc/apparent_position.html" class="pull-right"><emph>Read more&hellip;</emph></a>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-eph~3"></span>
+              class(<a href='../type/ephemeris_class.html'>ephemeris_class</a>),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>eph</strong></td>
+            <td>
+<p>the ephemeris</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-b_target"></span>
+              type(<a href='../type/celestial_body.html'>celestial_body</a>),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>b_target</strong></td>
+            <td>
+<p>target body</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-et~6"></span>
+              real(kind=wp),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>et</strong></td>
+            <td>
+<p>observer ephemeris time (sec)</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-rv_obs_ssb"></span>
+              real(kind=wp),
+            </td>
+<td>intent(in),</td>
+              <td></td>            <td>
+              dimension(6)
+            </td>
+            <td>::</td>
+            <td><strong>rv_obs_ssb</strong></td>
+            <td>
+<p>state of the observer
+(j2000 frame w.r.t. solar system barycenter)</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-r_target"></span>
+              real(kind=wp),
+            </td>
+<td>intent(out),</td>
+              <td></td>            <td>
+              dimension(3)
+            </td>
+            <td>::</td>
+            <td><strong>r_target</strong></td>
+            <td>
+<p>apparant state of the target (j2000 frame)
+Corrected for one-way light time and stellar aberration</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-status_ok~3"></span>
+              logical,
+            </td>
+<td>intent(out)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>status_ok</strong></td>
+            <td>
+<p>true if no problems</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-cubic_shadow_model"></span> <h3>public  subroutine <a href='../proc/cubic_shadow_model.html'>cubic_shadow_model</a>(rsun, radsun, rplanet, radplanet, sunfrac, rbubble)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>The "circular cubic" shadow model.</p><a href="../proc/cubic_shadow_model.html" class="pull-right"><emph>Read more&hellip;</emph></a>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-rsun"></span>
+              real(kind=wp),
+            </td>
+<td>intent(in),</td>
+              <td></td>            <td>
+              dimension(3)
+            </td>
+            <td>::</td>
+            <td><strong>rsun</strong></td>
+            <td>
+<p>apparent position vector of sun wrt spacecraft [km]</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-radsun"></span>
+              real(kind=wp),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>radsun</strong></td>
+            <td>
+<p>radius of sun [km]</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-rplanet"></span>
+              real(kind=wp),
+            </td>
+<td>intent(in),</td>
+              <td></td>            <td>
+              dimension(3)
+            </td>
+            <td>::</td>
+            <td><strong>rplanet</strong></td>
+            <td>
+<p>apparent position vector of eclipsing body wrt spacecraft [km]</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-radplanet"></span>
+              real(kind=wp),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>radplanet</strong></td>
+            <td>
+<p>radius of the eclipsing body [km]</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-sunfrac~2"></span>
+              real(kind=wp),
+            </td>
+<td>intent(out)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>sunfrac</strong></td>
+            <td>
+<p>value of the function (&gt;0 no eclipse,
+&lt;0 eclipse, =0 on the shadow line)</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-rbubble~2"></span>
+              real(kind=wp),
+            </td>
+<td>intent(in),</td>
+              <td>optional</td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>rbubble</strong></td>
+            <td>
+<p>eclipse bubble radius. if present, then <code>sunfrac</code> is
+the value along an arc length of <code>rbubble</code>
+in the direction of the max eclipse line.</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-solar_fraction_alt"></span> <h3>public  subroutine <a href='../proc/solar_fraction_alt.html'>solar_fraction_alt</a>(d_s, rs, d_p, rp, percentsun, info, grad)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>Another eclipse model, using circular area assumptions.</p><a href="../proc/solar_fraction_alt.html" class="pull-right"><emph>Read more&hellip;</emph></a>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-d_s~2"></span>
+              real(kind=wp),
+            </td>
+<td>intent(in),</td>
+              <td></td>            <td>
+              dimension(3)
+            </td>
+            <td>::</td>
+            <td><strong>d_s</strong></td>
+            <td>
+<p>vector from the spacecraft to the Sun</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-rs~2"></span>
+              real(kind=wp),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>rs</strong></td>
+            <td>
+<p>radius of the Sun</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-d_p~2"></span>
+              real(kind=wp),
+            </td>
+<td>intent(in),</td>
+              <td></td>            <td>
+              dimension(3)
+            </td>
+            <td>::</td>
+            <td><strong>d_p</strong></td>
+            <td>
+<p>vector from the spacecraft to the planet</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-rp~2"></span>
+              real(kind=wp),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>rp</strong></td>
+            <td>
+<p>radius of the planet</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-percentsun"></span>
+              real(kind=wp),
+            </td>
+<td>intent(out)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>percentsun</strong></td>
+            <td>
+<p>fraction of the Sun visible [0=total eclipse, 1=no eclipse]</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-info~7"></span>
+              character(len=:),
+            </td>
+<td>intent(out),</td>
+              <td>optional,</td>            <td>
+              allocatable
+            </td>
+            <td>::</td>
+            <td><strong>info</strong></td>
+            <td>
+<p>info string</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-grad"></span>
+              real(kind=wp),
+            </td>
+<td>intent(out),</td>
+              <td>optional,</td>            <td>
+              dimension(3)
+            </td>
+            <td>::</td>
+            <td><strong>grad</strong></td>
+            <td>
+<p>gradient of <code>percentsun</code> w.r.t. the position of the spacecraft
+(for fixed positions of the Sun and planet)
+[1/(units of the position vectors)]</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-solar_fraction_alt2"></span> <h3>public  subroutine <a href='../proc/solar_fraction_alt2.html'>solar_fraction_alt2</a>(r_l, Rl, r_e, Re, percentsun, info)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>Another eclipse model, using circular area assumptions,
+  coded up based on the nixspace documentation.
+  The results are very similar to <code>solar_fraction_alt</code>.</p><a href="../proc/solar_fraction_alt2.html" class="pull-right"><emph>Read more&hellip;</emph></a>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-r_l"></span>
+              real(kind=wp),
+            </td>
+<td>intent(in),</td>
+              <td></td>            <td>
+              dimension(3)
+            </td>
+            <td>::</td>
+            <td><strong>r_l</strong></td>
+            <td>
+<p>vector from the spacecraft to the Sun</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-rl"></span>
+              real(kind=wp),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>Rl</strong></td>
+            <td>
+<p>radius of the Sun</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-r_e"></span>
+              real(kind=wp),
+            </td>
+<td>intent(in),</td>
+              <td></td>            <td>
+              dimension(3)
+            </td>
+            <td>::</td>
+            <td><strong>r_e</strong></td>
+            <td>
+<p>vector from the spacecraft to the planet</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-re"></span>
+              real(kind=wp),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>Re</strong></td>
+            <td>
+<p>radius of the planet</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-percentsun~2"></span>
+              real(kind=wp),
+            </td>
+<td>intent(out)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>percentsun</strong></td>
+            <td>
+<p>fraction of the Sun visible [0=total eclipse, 1=no eclipse]</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-info~8"></span>
+              character(len=:),
+            </td>
+<td>intent(out),</td>
+              <td>optional,</td>            <td>
+              allocatable
+            </td>
+            <td>::</td>
+            <td><strong>info</strong></td>
+            <td>
+<p>info string</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-lighting_module_test"></span> <h3>public  subroutine <a href='../proc/lighting_module_test.html'>lighting_module_test</a>()  
+</h3></div>
+    <div class="card-body">
+          
+  <p>Unit tests for the listing module.</p>
+
+  <h4>Arguments</h4>
+    <em>None</em>
+
+    </div>
+  </div>
+
+        </section>
+        <br>
+
+
+
+    </div>
+  </div>
+
+      <hr>
+    </div> <!-- /container -->
+    <footer>
+      <div class="container">
+        <div class="row justify-content-between">
+          <div class="col">
+            <p>
+              fortran-astrodynamics-toolkit
+ was developed by Jacob Williams<br>              &copy; 2026 
+</p>
+          </div>
+          <div class="col">
+            <p class="text-end">
+              Documentation generated by
+              <a href="https://github.com/Fortran-FOSS-Programmers/ford">FORD</a>
+            </p>
+          </div>
+        </div>
+        <br>
+      </div> <!-- /container -->
+    </footer>
+  </body>
+</html>

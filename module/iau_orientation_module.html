@@ -1,0 +1,1655 @@
+<!-- -*- mode: jinja2 -*- -->
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+      <meta name="description" content="A modern Fortran library for Astrodynamics">
+    <meta name="author" content="Jacob Williams" >
+    <link rel="icon" href="../favicon.png">
+
+    <title>iau_orientation_module &ndash; fortran-astrodynamics-toolkit</title>
+
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
+          integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+            integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+    <!-- Font Awesome -->
+    <link href="../css/fontawesome.min.css" rel="stylesheet">
+    <link href="../css/brands.min.css" rel="stylesheet">
+    <link href="../css/regular.min.css" rel="stylesheet">
+    <link href="../css/solid.min.css" rel="stylesheet">
+    <link href="../css/v4-font-face.min.css" rel="stylesheet">
+    <link href="../css/v4-shims.min.css" rel="stylesheet">
+    <!-- MathJax -->
+    <script type="text/x-mathjax-config">
+      MathJax.Hub.Config({
+        TeX: { equationNumbers: { autoNumber: "AMS" } }
+      });
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js?config=TeX-AMS-MML_HTMLorMML" async
+            integrity="sha256-DViIOMYdwlM/axqoGDPeUyf0urLoHMN4QACBKyB58Uw=" crossorigin="anonymous"></script>
+    <!-- Other scripts and stylesheets -->
+    <link href="../css/local.css" rel="stylesheet">
+    <link href="../css/pygments.css" rel="stylesheet">
+    <script src="../js/svg-pan-zoom.min.js"></script>
+  </head>
+
+  <body>
+
+    <!-- Fixed navbar -->
+    <div class="container-fluid mb-sm-4 mb-xl-2">
+      <nav class="navbar navbar-expand-lg navbar-dark bg-dark fixed-top">
+        <div class="container">
+          <a class="navbar-brand" href="../index.html">fortran-astrodynamics-toolkit </a>
+          <button type="button" class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#navbar"
+                  aria-expanded="false" aria-controls="navbar" aria-label="Toggle navigation">
+                  <span class="navbar-toggler-icon">
+          </button>
+
+          <div id="navbar" class="navbar-collapse collapse">
+            <ul class="navbar-nav">
+                  <li class="nav-item">
+                    <a class="nav-link" href="../lists/files.html">Source Files</a>
+                  </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="../lists/modules.html">Modules</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="../lists/procedures.html">Procedures</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="../lists/absint.html">Abstract Interfaces</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="../lists/types.html">Derived Types</a>
+                </li>
+            </ul>
+              <div class="d-flex align-items-end flex-grow-1">
+                <form action="../search.html" role="search" class="ms-auto">
+                  <input type="text" class="form-control" aria-label="Search" placeholder="Search" name="q" id="tipue_search_input" autocomplete="off" required>
+                </form>
+              </div>
+          </div><!--/.nav-collapse -->
+        </div>
+      </nav>
+    </div>
+
+    <div class="container">
+  <div class="row">
+    <h1>iau_orientation_module
+      <small>Module</small>
+      
+    </h1>
+      <div class="container p-2 mb-4 bg-light border rounded-3">
+    <div class="row align-items-center justify-content-between" id="info-bar">
+      <div class="col">
+        <ul class="list-inline" style="margin-bottom:0px;display:inline">
+            <li class="list-inline-item" id="meta-author"><i class="fa fa-pencil"></i> Jacob Williams</li>
+
+            <li class="list-inline-item" id="statements"><i class="fa fa-list-ol"></i>
+              <a data-bs-toggle="tooltip" data-bs-placement="bottom" data-bs-html="true"
+                 title=" 1.3% of total for modules and submodules.">229 statements</a>
+            </li>
+
+            <li class="list-inline-item" id="source-file">
+              <i class="fa fa-code"></i>
+              <a href="../src/iau_orientation_module.f90"> Source File</a>
+            </li>
+        </ul>
+      </div>
+      <div class="col">
+        <nav aria-label="breadcrumb">
+          <ol class="breadcrumb justify-content-end mb-0">
+                <li class="breadcrumb-item"><a href='../sourcefile/iau_orientation_module.f90.html'>iau_orientation_module.f90</a></li>
+            <li class="breadcrumb-item active" aria-current="page">iau_orientation_module</li>
+          </ol>
+        </nav>
+      </div>
+    </div>
+  </div>
+  <script>
+    // Enable Bootstrap tooltips
+    (function () {
+      const tooltipTriggerList = document.querySelectorAll('[data-bs-toggle="tooltip"]')
+      const tooltipList = [...tooltipTriggerList].map(tooltipTriggerEl => new bootstrap.Tooltip(tooltipTriggerEl))
+    })();
+  </script>
+
+  </div>
+
+  <div class="row">
+    <div class="col-md-3">
+        <div id="sidebar">
+      <h3>Contents</h3>
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+      <div class="card mb-4">
+      <a data-bs-toggle="collapse" href="#funcs-0"
+         aria-expanded="false" aria-controls="funcs-0">
+         <h4 class="card-header bg-primary text-white">Functions</h4>
+      </a>
+      <div id="funcs-0" class="collapse">
+        <div class="list-group list-group-flush">
+            <a class="list-group-item" href="../module/iau_orientation_module.html#proc-iau_rotation_matrix">iau_rotation_matrix</a>
+            <a class="list-group-item" href="../module/iau_orientation_module.html#proc-iau_rotation_matrix_dot">iau_rotation_matrix_dot</a>
+            <a class="list-group-item" href="../module/iau_orientation_module.html#proc-iau_rotation_matrix_ddot">iau_rotation_matrix_ddot</a>
+            <a class="list-group-item" href="../module/iau_orientation_module.html#proc-icrf_to_iau_earth">icrf_to_iau_earth</a>
+            <a class="list-group-item" href="../module/iau_orientation_module.html#proc-icrf_to_iau_earth_dot">icrf_to_iau_earth_dot</a>
+            <a class="list-group-item" href="../module/iau_orientation_module.html#proc-icrf_to_iau_earth_ddot">icrf_to_iau_earth_ddot</a>
+            <a class="list-group-item" href="../module/iau_orientation_module.html#proc-icrf_to_iau_moon">icrf_to_iau_moon</a>
+            <a class="list-group-item" href="../module/iau_orientation_module.html#proc-icrf_to_iau_moon_dot">icrf_to_iau_moon_dot</a>
+            <a class="list-group-item" href="../module/iau_orientation_module.html#proc-icrf_to_iau_moon_ddot">icrf_to_iau_moon_ddot</a>
+        </div>
+      </div>
+    </div>
+
+      <div class="card mb-4">
+      <a data-bs-toggle="collapse" href="#subs-0"
+         aria-expanded="false" aria-controls="subs-0">
+         <h4 class="card-header bg-primary text-white">Subroutines</h4>
+      </a>
+      <div id="subs-0" class="collapse">
+        <div class="list-group list-group-flush">
+            <a class="list-group-item" href="../module/iau_orientation_module.html#proc-iau_earth_angles">iau_earth_angles</a>
+            <a class="list-group-item" href="../module/iau_orientation_module.html#proc-iau_moon_angles">iau_moon_angles</a>
+            <a class="list-group-item" href="../module/iau_orientation_module.html#proc-iau_test">iau_test</a>
+        </div>
+      </div>
+    </div>
+
+  
+  
+  
+  
+  
+  
+  
+
+
+  </div>
+
+    </div>
+
+    <div class="col-md-9" id='text'>
+      <p>IAU orientation models for the Earth and planets.</p>
+<h1>See also</h1>
+<ol>
+<li>NAIF SPICE pck.html documentation</li>
+<li>"Report of the IAU Working Group on Cartographic Coordinates
+     and Rotational Elements: 2009", Celestial Mechanics and
+     Dynamical Astronomy, February 2011, Vol 109, Issue 2, p 101-135.</li>
+</ol>
+<div class="alert alert-info">
+<p class="alert-title h4">Note</p>
+<p>Only the Earth and Moon are currently available.</p>
+</div>
+<div class="alert alert-success">
+<p class="alert-title h4">Todo</p>
+<p>Use a class to provide access to the different models</p>
+</div>
+<br>          <div class="card mb-4">
+      <h3 class="card-header card-title bg-light">Uses</h3>
+      <div class="card-body">
+        <ul class="list-group list-group-flush">
+            <li class="list-group-item">
+              <ul class="list-inline">
+                  <li class="list-inline-item"><a href='kind_module.html'>kind_module</a></li>
+                  <li class="list-inline-item"><a href='numbers_module.html'>numbers_module</a></li>
+                  <li class="list-inline-item"><a href='conversion_module.html'>conversion_module</a></li>
+              </ul>
+            </li>
+            <li class="list-group-item">
+              <div class="depgraph"><?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+ "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<!-- Generated by graphviz version 14.1.2 (20260126.1125)
+ -->
+<!-- Title: module~~iau_orientation_module~~UsesGraph Pages: 1 -->
+<svg id="moduleiau_orientation_moduleUsesGraph" width="641pt" height="69pt"
+ viewBox="0.00 0.00 641.00 69.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="module~~iau_orientation_module~~UsesGraph" class="graph" transform="scale(0.938713 0.938713) rotate(0) translate(4 69.56)">
+<title>module~~iau_orientation_module~~UsesGraph</title>
+<polygon fill="white" stroke="none" points="-4,4 -4,-69.56 678.85,-69.56 678.85,4 -4,4"/>
+<!-- module~iau_orientation_module -->
+<g id="module~~iau_orientation_module~~UsesGraph_node1" class="node">
+<title>module~iau_orientation_module</title>
+<polygon fill="none" stroke="black" points="674.85,-32.24 537.33,-32.24 537.33,-7.97 674.85,-7.97 674.85,-32.24"/>
+<text xml:space="preserve" text-anchor="middle" x="606.09" y="-16.5" font-family="Helvetica,sans-Serif" font-size="10.50">iau_orientation_module</text>
+</g>
+<!-- module~conversion_module -->
+<g id="module~~iau_orientation_module~~UsesGraph_node2" class="node">
+<title>module~conversion_module</title>
+<g id="a_module~~iau_orientation_module~~UsesGraph_node2"><a xlink:href="../module/conversion_module.html" xlink:title="conversion_module">
+<polygon fill="#337ab7" stroke="#337ab7" points="501.33,-52.24 385.56,-52.24 385.56,-27.97 501.33,-27.97 501.33,-52.24"/>
+<text xml:space="preserve" text-anchor="middle" x="443.45" y="-36.5" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">conversion_module</text>
+</a>
+</g>
+</g>
+<!-- module~iau_orientation_module&#45;&gt;module~conversion_module -->
+<g id="module~~iau_orientation_module~~UsesGraph_edge1" class="edge">
+<title>module~iau_orientation_module&#45;&gt;module~conversion_module</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M536.96,-28.59C528.94,-29.58 520.75,-30.6 512.73,-31.6"/>
+<polygon fill="#000000" stroke="#000000" points="512.52,-28.1 503.03,-32.81 513.39,-35.05 512.52,-28.1"/>
+</g>
+<!-- module~kind_module -->
+<g id="module~~iau_orientation_module~~UsesGraph_node3" class="node">
+<title>module~kind_module</title>
+<g id="a_module~~iau_orientation_module~~UsesGraph_node3"><a xlink:href="../module/kind_module.html" xlink:title="kind_module">
+<polygon fill="#337ab7" stroke="#337ab7" points="209.04,-52.24 129.27,-52.24 129.27,-27.97 209.04,-27.97 209.04,-52.24"/>
+<text xml:space="preserve" text-anchor="middle" x="169.16" y="-36.5" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">kind_module</text>
+</a>
+</g>
+</g>
+<!-- module~iau_orientation_module&#45;&gt;module~kind_module -->
+<g id="module~~iau_orientation_module~~UsesGraph_edge2" class="edge">
+<title>module~iau_orientation_module&#45;&gt;module~kind_module</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M536.92,-7.63C508.44,-3.46 474.94,0.1 444.45,-0.1"/>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M442.45,-0.1C354.31,-0.71 331.68,-2.92 245.04,-19.1 237.01,-20.6 228.59,-22.57 220.42,-24.69"/>
+<polygon fill="#000000" stroke="#000000" points="219.68,-21.27 210.95,-27.26 221.52,-28.02 219.68,-21.27"/>
+</g>
+<!-- module~numbers_module -->
+<g id="module~~iau_orientation_module~~UsesGraph_node4" class="node">
+<title>module~numbers_module</title>
+<g id="a_module~~iau_orientation_module~~UsesGraph_node4"><a xlink:href="../module/numbers_module.html" xlink:title="numbers_module">
+<polygon fill="#337ab7" stroke="#337ab7" points="349.56,-52.24 245.04,-52.24 245.04,-27.97 349.56,-27.97 349.56,-52.24"/>
+<text xml:space="preserve" text-anchor="middle" x="297.3" y="-36.5" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">numbers_module</text>
+</a>
+</g>
+</g>
+<!-- module~iau_orientation_module&#45;&gt;module~numbers_module -->
+<g id="module~~iau_orientation_module~~UsesGraph_edge3" class="edge">
+<title>module~iau_orientation_module&#45;&gt;module~numbers_module</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M442.45,-0.1C405.6,-0.36 365.32,-12.61 336.73,-23.49"/>
+<polygon fill="#000000" stroke="#000000" points="335.81,-20.09 327.79,-27.01 338.37,-26.61 335.81,-20.09"/>
+</g>
+<!-- module~conversion_module&#45;&gt;module~kind_module -->
+<g id="module~~iau_orientation_module~~UsesGraph_edge4" class="edge">
+<title>module~conversion_module&#45;&gt;module~kind_module</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M396.01,-52.73C381.28,-56.16 364.84,-59.4 349.56,-61.1 303.39,-66.26 291.06,-67.43 245.04,-61.1 236.29,-59.9 227.13,-57.94 218.33,-55.69"/>
+<polygon fill="#000000" stroke="#000000" points="219.47,-52.38 208.9,-53.12 217.63,-59.13 219.47,-52.38"/>
+</g>
+<!-- module~conversion_module&#45;&gt;module~numbers_module -->
+<g id="module~~iau_orientation_module~~UsesGraph_edge5" class="edge">
+<title>module~conversion_module&#45;&gt;module~numbers_module</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M385.06,-40.1C377.25,-40.1 369.21,-40.1 361.31,-40.1"/>
+<polygon fill="#000000" stroke="#000000" points="361.4,-36.6 351.4,-40.1 361.4,-43.6 361.4,-36.6"/>
+</g>
+<!-- iso_fortran_env -->
+<g id="module~~iau_orientation_module~~UsesGraph_node5" class="node">
+<title>iso_fortran_env</title>
+<g id="a_module~~iau_orientation_module~~UsesGraph_node5"><a xlink:href="http://fortranwiki.org/fortran/show/iso_fortran_env" xlink:title="iso_fortran_env">
+<polygon fill="#337ab7" stroke="#337ab7" points="93.27,-52.24 0,-52.24 0,-27.97 93.27,-27.97 93.27,-52.24"/>
+<text xml:space="preserve" text-anchor="middle" x="46.63" y="-36.5" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">iso_fortran_env</text>
+</a>
+</g>
+</g>
+<!-- module~kind_module&#45;&gt;iso_fortran_env -->
+<g id="module~~iau_orientation_module~~UsesGraph_edge6" class="edge">
+<title>module~kind_module&#45;&gt;iso_fortran_env</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M129.03,-40.1C121.36,-40.1 113.18,-40.1 105.07,-40.1"/>
+<polygon fill="#000000" stroke="#000000" points="105.21,-36.6 95.21,-40.1 105.21,-43.6 105.21,-36.6"/>
+</g>
+<!-- module~numbers_module&#45;&gt;module~kind_module -->
+<g id="module~~iau_orientation_module~~UsesGraph_edge7" class="edge">
+<title>module~numbers_module&#45;&gt;module~kind_module</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M244.63,-40.1C236.67,-40.1 228.47,-40.1 220.54,-40.1"/>
+<polygon fill="#000000" stroke="#000000" points="220.71,-36.6 210.71,-40.1 220.71,-43.6 220.71,-36.6"/>
+</g>
+</g>
+</svg>
+</div>                <script>
+                  var panmoduleiau_orientation_moduleUsesGraph = svgPanZoom('#moduleiau_orientation_moduleUsesGraph',
+                    {zoomEnabled: true, controlIconsEnabled: true, fit: true, center: true,}
+                  );
+                </script>          <div>
+            <a type="button" class="graph-help" data-bs-toggle="modal" href="#UsesGraph-help-text">Help</a>
+          </div>
+          <div class="modal fade" id="UsesGraph-help-text" tabindex="-1" role="dialog">
+            <div class="modal-dialog modal-lg" role="document">
+              <div class="modal-content">
+                <div class="modal-header">
+                  <h4 class="modal-title" id="-graph-help-label">Graph Key</h4>
+                  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+<p>Nodes of different colours represent the following: </p>
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+ "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<!-- Generated by graphviz version 14.1.2 (20260126.1125)
+ -->
+<!-- Title: Graph Key Pages: 1 -->
+<svg width="511pt" height="32pt"
+ viewBox="0.00 0.00 511.00 32.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(4 28.27)">
+<title>Graph Key</title>
+<polygon fill="white" stroke="none" points="-4,4 -4,-28.27 506.88,-28.27 506.88,4 -4,4"/>
+<!-- Module -->
+<g id="node1" class="node">
+<title>Module</title>
+<polygon fill="#337ab7" stroke="#337ab7" points="54,-24.27 0,-24.27 0,0 54,0 54,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="27" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Module</text>
+</g>
+<!-- Submodule -->
+<g id="node2" class="node">
+<title>Submodule</title>
+<polygon fill="#5bc0de" stroke="#5bc0de" points="144.13,-24.27 71.87,-24.27 71.87,0 144.13,0 144.13,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="108" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Submodule</text>
+</g>
+<!-- Subroutine -->
+<g id="node3" class="node">
+<title>Subroutine</title>
+<polygon fill="#d9534f" stroke="#d9534f" points="231.63,-24.27 162.37,-24.27 162.37,0 231.63,0 231.63,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="197" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Subroutine</text>
+</g>
+<!-- Function -->
+<g id="node4" class="node">
+<title>Function</title>
+<polygon fill="#d94e8f" stroke="#d94e8f" points="306.26,-24.27 249.74,-24.27 249.74,0 306.26,0 306.26,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="278" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Function</text>
+</g>
+<!-- Program -->
+<g id="node5" class="node">
+<title>Program</title>
+<polygon fill="#f0ad4e" stroke="#f0ad4e" points="381.26,-24.27 324.74,-24.27 324.74,0 381.26,0 381.26,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="353" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Program</text>
+</g>
+<!-- This Page&#39;s Entity -->
+<g id="node6" class="node">
+<title>This Page&#39;s Entity</title>
+<polygon fill="none" stroke="black" points="502.88,-24.27 399.12,-24.27 399.12,0 502.88,0 502.88,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="451" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50">This Page&#39;s Entity</text>
+</g>
+</g>
+</svg>
+
+<p>Solid arrows point from a submodule to the (sub)module which it is
+descended from. Dashed arrows point from a module or program unit to 
+modules which it uses.
+</p>
+ </div>
+            </div>
+          </div>
+        </div>
+            </li>
+        </ul>
+      </div>
+    </div>
+
+          <div class="card">
+      <h3 class="card-header card-title bg-light">Used by</h3>
+      <div class="card-body">
+        <ul class="list-group list-group-flush">
+            <li class="list-group-item">
+              <div class="depgraph"><?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+ "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<!-- Generated by graphviz version 14.1.2 (20260126.1125)
+ -->
+<!-- Title: module~~iau_orientation_module~~UsedByGraph Pages: 1 -->
+<svg id="moduleiau_orientation_moduleUsedByGraph" width="641pt" height="42pt"
+ viewBox="0.00 0.00 641.00 42.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="module~~iau_orientation_module~~UsedByGraph" class="graph" transform="scale(0.6652 0.6652) rotate(0) translate(4 58.42)">
+<title>module~~iau_orientation_module~~UsedByGraph</title>
+<polygon fill="white" stroke="none" points="-4,4 -4,-58.42 959.62,-58.42 959.62,4 -4,4"/>
+<!-- module~iau_orientation_module -->
+<g id="module~~iau_orientation_module~~UsedByGraph_node1" class="node">
+<title>module~iau_orientation_module</title>
+<polygon fill="none" stroke="black" points="137.52,-44.27 0,-44.27 0,-20 137.52,-20 137.52,-44.27"/>
+<text xml:space="preserve" text-anchor="middle" x="68.76" y="-28.53" font-family="Helvetica,sans-Serif" font-size="10.50">iau_orientation_module</text>
+</g>
+<!-- module~fortran_astrodynamics_toolkit -->
+<g id="module~~iau_orientation_module~~UsedByGraph_node2" class="node">
+<title>module~fortran_astrodynamics_toolkit</title>
+<g id="a_module~~iau_orientation_module~~UsedByGraph_node2"><a xlink:href="../module/fortran_astrodynamics_toolkit.html" xlink:title="fortran_astrodynamics_toolkit">
+<polygon fill="#337ab7" stroke="#337ab7" points="955.62,-44.27 786.6,-44.27 786.6,-20 955.62,-20 955.62,-44.27"/>
+<text xml:space="preserve" text-anchor="middle" x="871.11" y="-28.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">fortran_astrodynamics_toolkit</text>
+</a>
+</g>
+</g>
+<!-- module~fortran_astrodynamics_toolkit&#45;&gt;module~iau_orientation_module -->
+<g id="module~~iau_orientation_module~~UsedByGraph_edge1" class="edge">
+<title>module~fortran_astrodynamics_toolkit&#45;&gt;module~iau_orientation_module</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M393.8,-52.13C310.36,-46.7 214.82,-40.85 149.21,-36.89"/>
+<polygon fill="#000000" stroke="#000000" points="149.43,-33.4 139.24,-36.29 149.01,-40.38 149.43,-33.4"/>
+</g>
+<!-- module~transformation_module -->
+<g id="module~~iau_orientation_module~~UsedByGraph_node3" class="node">
+<title>module~transformation_module</title>
+<g id="a_module~~iau_orientation_module~~UsedByGraph_node3"><a xlink:href="../module/transformation_module.html" xlink:title="transformation_module">
+<polygon fill="#337ab7" stroke="#337ab7" points="310.29,-24.27 173.52,-24.27 173.52,0 310.29,0 310.29,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="241.91" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">transformation_module</text>
+</a>
+</g>
+</g>
+<!-- module~fortran_astrodynamics_toolkit&#45;&gt;module~transformation_module -->
+<g id="module~~iau_orientation_module~~UsedByGraph_edge3" class="edge">
+<title>module~fortran_astrodynamics_toolkit&#45;&gt;module~transformation_module</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M539.95,-52.13C476.03,-47.78 459.73,-56.3 395.8,-52.13"/>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M393.8,-52.13C356.75,-49.72 316.14,-38.44 286.39,-28.47"/>
+<polygon fill="#000000" stroke="#000000" points="287.58,-25.17 276.98,-25.22 285.3,-31.79 287.58,-25.17"/>
+</g>
+<!-- module~lighting_module -->
+<g id="module~~iau_orientation_module~~UsedByGraph_node4" class="node">
+<title>module~lighting_module</title>
+<g id="a_module~~iau_orientation_module~~UsedByGraph_node4"><a xlink:href="../module/lighting_module.html" xlink:title="lighting_module">
+<polygon fill="#337ab7" stroke="#337ab7" points="443.31,-24.27 346.29,-24.27 346.29,0 443.31,0 443.31,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="394.8" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">lighting_module</text>
+</a>
+</g>
+</g>
+<!-- module~fortran_astrodynamics_toolkit&#45;&gt;module~lighting_module -->
+<g id="module~~iau_orientation_module~~UsedByGraph_edge6" class="edge">
+<title>module~fortran_astrodynamics_toolkit&#45;&gt;module~lighting_module</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M693.59,-52.13C626.19,-51.57 609.19,-56.71 541.95,-52.13"/>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M539.95,-52.13C504.6,-49.73 466,-38.53 437.65,-28.59"/>
+<polygon fill="#000000" stroke="#000000" points="438.95,-25.34 428.35,-25.24 436.57,-31.93 438.95,-25.34"/>
+</g>
+<!-- module~force_model_module -->
+<g id="module~~iau_orientation_module~~UsedByGraph_node5" class="node">
+<title>module~force_model_module</title>
+<g id="a_module~~iau_orientation_module~~UsedByGraph_node5"><a xlink:href="../module/force_model_module.html" xlink:title="force_model_module">
+<polygon fill="#337ab7" stroke="#337ab7" points="602.58,-24.27 479.31,-24.27 479.31,0 602.58,0 602.58,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="540.95" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">force_model_module</text>
+</a>
+</g>
+</g>
+<!-- module~fortran_astrodynamics_toolkit&#45;&gt;module~force_model_module -->
+<g id="module~~iau_orientation_module~~UsedByGraph_edge7" class="edge">
+<title>module~fortran_astrodynamics_toolkit&#45;&gt;module~force_model_module</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M795.59,-44.73C764.73,-48.89 728.53,-52.41 695.59,-52.13"/>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M693.59,-52.13C654.91,-51.81 612.47,-39.53 582.34,-28.66"/>
+<polygon fill="#000000" stroke="#000000" points="583.84,-25.49 573.25,-25.28 581.4,-32.05 583.84,-25.49"/>
+</g>
+<!-- module~maneuver_module -->
+<g id="module~~iau_orientation_module~~UsedByGraph_node6" class="node">
+<title>module~maneuver_module</title>
+<g id="a_module~~iau_orientation_module~~UsedByGraph_node6"><a xlink:href="../module/maneuver_module.html" xlink:title="maneuver_module">
+<polygon fill="#337ab7" stroke="#337ab7" points="750.6,-24.27 638.58,-24.27 638.58,0 750.6,0 750.6,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="694.59" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">maneuver_module</text>
+</a>
+</g>
+</g>
+<!-- module~fortran_astrodynamics_toolkit&#45;&gt;module~maneuver_module -->
+<g id="module~~iau_orientation_module~~UsedByGraph_edge9" class="edge">
+<title>module~fortran_astrodynamics_toolkit&#45;&gt;module~maneuver_module</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M786.17,-22.52C778.08,-21.59 769.94,-20.66 762.05,-19.75"/>
+<polygon fill="#000000" stroke="#000000" points="762.53,-16.28 752.19,-18.62 761.73,-23.24 762.53,-16.28"/>
+</g>
+<!-- module~transformation_module&#45;&gt;module~iau_orientation_module -->
+<g id="module~~iau_orientation_module~~UsedByGraph_edge2" class="edge">
+<title>module~transformation_module&#45;&gt;module~iau_orientation_module</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M173.26,-20.04C165.33,-20.97 157.17,-21.92 149.09,-22.86"/>
+<polygon fill="#000000" stroke="#000000" points="148.78,-19.38 139.25,-24.01 149.59,-26.33 148.78,-19.38"/>
+</g>
+<!-- module~lighting_module&#45;&gt;module~transformation_module -->
+<g id="module~~iau_orientation_module~~UsedByGraph_edge4" class="edge">
+<title>module~lighting_module&#45;&gt;module~transformation_module</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M346.06,-12.13C338.43,-12.13 330.36,-12.13 322.23,-12.13"/>
+<polygon fill="#000000" stroke="#000000" points="322.25,-8.64 312.25,-12.14 322.25,-15.64 322.25,-8.64"/>
+</g>
+<!-- module~force_model_module&#45;&gt;module~lighting_module -->
+<g id="module~~iau_orientation_module~~UsedByGraph_edge5" class="edge">
+<title>module~force_model_module&#45;&gt;module~lighting_module</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M478.81,-12.13C470.88,-12.13 462.75,-12.13 454.85,-12.13"/>
+<polygon fill="#000000" stroke="#000000" points="454.98,-8.64 444.98,-12.14 454.98,-15.64 454.98,-8.64"/>
+</g>
+<!-- module~maneuver_module&#45;&gt;module~force_model_module -->
+<g id="module~~iau_orientation_module~~UsedByGraph_edge8" class="edge">
+<title>module~maneuver_module&#45;&gt;module~force_model_module</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M638.41,-12.13C630.59,-12.13 622.44,-12.13 614.35,-12.13"/>
+<polygon fill="#000000" stroke="#000000" points="614.49,-8.64 604.49,-12.14 614.49,-15.64 614.49,-8.64"/>
+</g>
+</g>
+</svg>
+</div>                <script>
+                  var panmoduleiau_orientation_moduleUsedByGraph = svgPanZoom('#moduleiau_orientation_moduleUsedByGraph',
+                    {zoomEnabled: true, controlIconsEnabled: true, fit: true, center: true,}
+                  );
+                </script>          <div>
+            <a type="button" class="graph-help" data-bs-toggle="modal" href="#UsedByGraph-help-text">Help</a>
+          </div>
+          <div class="modal fade" id="UsedByGraph-help-text" tabindex="-1" role="dialog">
+            <div class="modal-dialog modal-lg" role="document">
+              <div class="modal-content">
+                <div class="modal-header">
+                  <h4 class="modal-title" id="-graph-help-label">Graph Key</h4>
+                  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+<p>Nodes of different colours represent the following: </p>
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+ "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<!-- Generated by graphviz version 14.1.2 (20260126.1125)
+ -->
+<!-- Title: Graph Key Pages: 1 -->
+<svg width="511pt" height="32pt"
+ viewBox="0.00 0.00 511.00 32.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(4 28.27)">
+<title>Graph Key</title>
+<polygon fill="white" stroke="none" points="-4,4 -4,-28.27 506.88,-28.27 506.88,4 -4,4"/>
+<!-- Module -->
+<g id="node1" class="node">
+<title>Module</title>
+<polygon fill="#337ab7" stroke="#337ab7" points="54,-24.27 0,-24.27 0,0 54,0 54,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="27" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Module</text>
+</g>
+<!-- Submodule -->
+<g id="node2" class="node">
+<title>Submodule</title>
+<polygon fill="#5bc0de" stroke="#5bc0de" points="144.13,-24.27 71.87,-24.27 71.87,0 144.13,0 144.13,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="108" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Submodule</text>
+</g>
+<!-- Subroutine -->
+<g id="node3" class="node">
+<title>Subroutine</title>
+<polygon fill="#d9534f" stroke="#d9534f" points="231.63,-24.27 162.37,-24.27 162.37,0 231.63,0 231.63,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="197" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Subroutine</text>
+</g>
+<!-- Function -->
+<g id="node4" class="node">
+<title>Function</title>
+<polygon fill="#d94e8f" stroke="#d94e8f" points="306.26,-24.27 249.74,-24.27 249.74,0 306.26,0 306.26,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="278" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Function</text>
+</g>
+<!-- Program -->
+<g id="node5" class="node">
+<title>Program</title>
+<polygon fill="#f0ad4e" stroke="#f0ad4e" points="381.26,-24.27 324.74,-24.27 324.74,0 381.26,0 381.26,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="353" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Program</text>
+</g>
+<!-- This Page&#39;s Entity -->
+<g id="node6" class="node">
+<title>This Page&#39;s Entity</title>
+<polygon fill="none" stroke="black" points="502.88,-24.27 399.12,-24.27 399.12,0 502.88,0 502.88,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="451" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50">This Page&#39;s Entity</text>
+</g>
+</g>
+</svg>
+
+<p>Solid arrows point from a submodule to the (sub)module which it is
+descended from. Dashed arrows point from a module or program unit to 
+modules which it uses.
+</p>
+ </div>
+            </div>
+          </div>
+        </div>
+            </li>
+        </ul>
+      </div>
+    </div>
+
+      <br>
+
+
+
+
+
+
+
+        <section>
+          <h2>Functions</h2>
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-iau_rotation_matrix"></span> <h3>public pure function <a href='../proc/iau_rotation_matrix.html'>iau_rotation_matrix</a>(w, dec, ra) result(rotmat)  
+</h3></div>
+    <div class="card-body">
+              <dl class="dl-horizontal">
+        <dt>Author</dt><dd>Jacob Williams</dd>
+        <dt>Date</dt><dd>2/3/2015</dd>
+    </dl>
+
+  <p>Returns the rotation matrix for a coordinate transformation from
+the International Celestial Reference Frame (ICRF) frame to the
+IAU rotating frame associated with a body.
+The IAU orientation models use three Euler angles to describe
+the pole and prime meridian location (ra, dec, and w).</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-w~15"></span>
+              real(kind=wp),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>w</strong></td>
+            <td>
+<p>prime meridian location [rad]</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-dec"></span>
+              real(kind=wp),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>dec</strong></td>
+            <td>
+<p>declination of the pole [rad]</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-ra~2"></span>
+              real(kind=wp),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>ra</strong></td>
+            <td>
+<p>right ascension of the pole [rad]</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+    <h4>
+    Return Value
+    <small>real(kind=wp), dimension(3,3)</small>
+    </h4>
+    <p>the rotation matrix</p>
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-iau_rotation_matrix_dot"></span> <h3>public pure function <a href='../proc/iau_rotation_matrix_dot.html'>iau_rotation_matrix_dot</a>(w, dec, ra, wdot, decdot, radot) result(rotmatdot)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>Time derivative of the rotation matrix from <a href="../proc/iau_rotation_matrix.html">iau_rotation_matrix</a>.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-w~16"></span>
+              real(kind=wp),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>w</strong></td>
+            <td>
+<p>prime meridian location [rad]</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-dec~2"></span>
+              real(kind=wp),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>dec</strong></td>
+            <td>
+<p>declination of the pole [rad]</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-ra~3"></span>
+              real(kind=wp),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>ra</strong></td>
+            <td>
+<p>right ascension of the pole [rad]</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-wdot"></span>
+              real(kind=wp),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>wdot</strong></td>
+            <td>
+<p>time derivative of <code>w</code> [rad/s]</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-decdot"></span>
+              real(kind=wp),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>decdot</strong></td>
+            <td>
+<p>time derivative of <code>dec</code> [rad/s]</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-radot"></span>
+              real(kind=wp),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>radot</strong></td>
+            <td>
+<p>time derivative of <code>ra</code> [rad/s]</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+    <h4>
+    Return Value
+    <small>real(kind=wp), dimension(3,3)</small>
+    </h4>
+    <p>time derivative of the rotation matrix [1/s]</p>
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-iau_rotation_matrix_ddot"></span> <h3>public pure function <a href='../proc/iau_rotation_matrix_ddot.html'>iau_rotation_matrix_ddot</a>(w, dec, ra, wdot, decdot, radot, wddot, decddot, raddot) result(rotmatddot)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>Second time derivative of the rotation matrix from <a href="../proc/iau_rotation_matrix.html">iau_rotation_matrix</a>.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-w~17"></span>
+              real(kind=wp),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>w</strong></td>
+            <td>
+<p>prime meridian location [rad]</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-dec~3"></span>
+              real(kind=wp),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>dec</strong></td>
+            <td>
+<p>declination of the pole [rad]</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-ra~4"></span>
+              real(kind=wp),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>ra</strong></td>
+            <td>
+<p>right ascension of the pole [rad]</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-wdot~2"></span>
+              real(kind=wp),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>wdot</strong></td>
+            <td>
+<p>time derivative of <code>w</code> [rad/s]</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-decdot~2"></span>
+              real(kind=wp),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>decdot</strong></td>
+            <td>
+<p>time derivative of <code>dec</code> [rad/s]</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-radot~2"></span>
+              real(kind=wp),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>radot</strong></td>
+            <td>
+<p>time derivative of <code>ra</code> [rad/s]</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-wddot"></span>
+              real(kind=wp),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>wddot</strong></td>
+            <td>
+<p>second time derivative of <code>w</code> [rad/s^2]</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-decddot"></span>
+              real(kind=wp),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>decddot</strong></td>
+            <td>
+<p>second time derivative of <code>dec</code> [rad/s^2]</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-raddot"></span>
+              real(kind=wp),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>raddot</strong></td>
+            <td>
+<p>second time derivative of <code>ra</code> [rad/s^2]</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+    <h4>
+    Return Value
+    <small>real(kind=wp), dimension(3,3)</small>
+    </h4>
+    <p>second time derivative of the rotation matrix [1/s^2]</p>
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-icrf_to_iau_earth"></span> <h3>public pure function <a href='../proc/icrf_to_iau_earth.html'>icrf_to_iau_earth</a>(et) result(rotmat)  
+</h3></div>
+    <div class="card-body">
+              <dl class="dl-horizontal">
+        <dt>Author</dt><dd>Jacob Williams</dd>
+        <dt>Date</dt><dd>2/3/2015</dd>
+    </dl>
+
+  <p>Rotation matrix from ICRF to IAU_EARTH.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-et~17"></span>
+              real(kind=wp),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>et</strong></td>
+            <td>
+<p>ephemeris time [sec]</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+    <h4>
+    Return Value
+    <small>real(kind=wp), dimension(3,3)</small>
+    </h4>
+    <p>the rotation matrix</p>
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-icrf_to_iau_earth_dot"></span> <h3>public pure function <a href='../proc/icrf_to_iau_earth_dot.html'>icrf_to_iau_earth_dot</a>(et) result(rotmatdot)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>Time derivative of the rotation matrix from ICRF to IAU_EARTH.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-et~18"></span>
+              real(kind=wp),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>et</strong></td>
+            <td>
+<p>ephemeris time [sec]</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+    <h4>
+    Return Value
+    <small>real(kind=wp), dimension(3,3)</small>
+    </h4>
+    <p>time derivative of the rotation matrix [1/s]</p>
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-icrf_to_iau_earth_ddot"></span> <h3>public pure function <a href='../proc/icrf_to_iau_earth_ddot.html'>icrf_to_iau_earth_ddot</a>(et) result(rotmatddot)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>Second time derivative of the rotation matrix from ICRF to IAU_EARTH.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-et~19"></span>
+              real(kind=wp),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>et</strong></td>
+            <td>
+<p>ephemeris time [sec]</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+    <h4>
+    Return Value
+    <small>real(kind=wp), dimension(3,3)</small>
+    </h4>
+    <p>second time derivative of the rotation matrix [1/s^2]</p>
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-icrf_to_iau_moon"></span> <h3>public pure function <a href='../proc/icrf_to_iau_moon.html'>icrf_to_iau_moon</a>(et) result(rotmat)  
+</h3></div>
+    <div class="card-body">
+              <dl class="dl-horizontal">
+        <dt>Author</dt><dd>Jacob Williams</dd>
+        <dt>Date</dt><dd>3/5/2016</dd>
+    </dl>
+
+  <p>Rotation matrix from ICRF to IAU_MOON.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-et~21"></span>
+              real(kind=wp),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>et</strong></td>
+            <td>
+<p>ephemeris time [sec]</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+    <h4>
+    Return Value
+    <small>real(kind=wp), dimension(3,3)</small>
+    </h4>
+    <p>the rotation matrix</p>
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-icrf_to_iau_moon_dot"></span> <h3>public pure function <a href='../proc/icrf_to_iau_moon_dot.html'>icrf_to_iau_moon_dot</a>(et) result(rotmatdot)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>Time derivative of the rotation matrix from ICRF to IAU_MOON.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-et~22"></span>
+              real(kind=wp),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>et</strong></td>
+            <td>
+<p>ephemeris time [sec]</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+    <h4>
+    Return Value
+    <small>real(kind=wp), dimension(3,3)</small>
+    </h4>
+    <p>time derivative of the rotation matrix [1/s]</p>
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-icrf_to_iau_moon_ddot"></span> <h3>public pure function <a href='../proc/icrf_to_iau_moon_ddot.html'>icrf_to_iau_moon_ddot</a>(et) result(rotmatddot)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>Second time derivative of the rotation matrix from ICRF to IAU_MOON.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-et~23"></span>
+              real(kind=wp),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>et</strong></td>
+            <td>
+<p>ephemeris time [sec]</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+    <h4>
+    Return Value
+    <small>real(kind=wp), dimension(3,3)</small>
+    </h4>
+    <p>second time derivative of the rotation matrix [1/s^2]</p>
+
+    </div>
+  </div>
+
+        </section>
+        <br>
+
+        <section>
+          <h2>Subroutines</h2>
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-iau_earth_angles"></span> <h3>private pure subroutine <a href='../proc/iau_earth_angles.html'>iau_earth_angles</a>(et, w, dec, ra, wdot, decdot, radot, wddot, decddot, raddot)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>Orientation angles of the IAU_EARTH frame, and their time derivatives.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-et~16"></span>
+              real(kind=wp),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>et</strong></td>
+            <td>
+<p>ephemeris time [sec]</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-w~18"></span>
+              real(kind=wp),
+            </td>
+<td>intent(out)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>w</strong></td>
+            <td>
+<p>prime meridian location [rad]</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-dec~4"></span>
+              real(kind=wp),
+            </td>
+<td>intent(out)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>dec</strong></td>
+            <td>
+<p>declination of the pole [rad]</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-ra~5"></span>
+              real(kind=wp),
+            </td>
+<td>intent(out)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>ra</strong></td>
+            <td>
+<p>right ascension of the pole [rad]</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-wdot~3"></span>
+              real(kind=wp),
+            </td>
+<td>intent(out)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>wdot</strong></td>
+            <td>
+<p>time derivative of <code>w</code> [rad/s]</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-decdot~3"></span>
+              real(kind=wp),
+            </td>
+<td>intent(out)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>decdot</strong></td>
+            <td>
+<p>time derivative of <code>dec</code> [rad/s]</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-radot~3"></span>
+              real(kind=wp),
+            </td>
+<td>intent(out)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>radot</strong></td>
+            <td>
+<p>time derivative of <code>ra</code> [rad/s]</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-wddot~2"></span>
+              real(kind=wp),
+            </td>
+<td>intent(out),</td>
+              <td>optional</td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>wddot</strong></td>
+            <td>
+<p>second time derivative of <code>w</code> [rad/s^2]</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-decddot~2"></span>
+              real(kind=wp),
+            </td>
+<td>intent(out),</td>
+              <td>optional</td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>decddot</strong></td>
+            <td>
+<p>second time derivative of <code>dec</code> [rad/s^2]</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-raddot~2"></span>
+              real(kind=wp),
+            </td>
+<td>intent(out),</td>
+              <td>optional</td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>raddot</strong></td>
+            <td>
+<p>second time derivative of <code>ra</code> [rad/s^2]</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-iau_moon_angles"></span> <h3>private pure subroutine <a href='../proc/iau_moon_angles.html'>iau_moon_angles</a>(et, w, dec, ra, wdot, decdot, radot, wddot, decddot, raddot)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>Orientation angles of the IAU_MOON frame, and their time derivatives.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-et~20"></span>
+              real(kind=wp),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>et</strong></td>
+            <td>
+<p>ephemeris time [sec]</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-w~22"></span>
+              real(kind=wp),
+            </td>
+<td>intent(out)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>w</strong></td>
+            <td>
+<p>prime meridian location [rad]</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-dec~8"></span>
+              real(kind=wp),
+            </td>
+<td>intent(out)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>dec</strong></td>
+            <td>
+<p>declination of the pole [rad]</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-ra~9"></span>
+              real(kind=wp),
+            </td>
+<td>intent(out)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>ra</strong></td>
+            <td>
+<p>right ascension of the pole [rad]</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-wdot~7"></span>
+              real(kind=wp),
+            </td>
+<td>intent(out)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>wdot</strong></td>
+            <td>
+<p>time derivative of <code>w</code> [rad/s]</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-decdot~7"></span>
+              real(kind=wp),
+            </td>
+<td>intent(out)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>decdot</strong></td>
+            <td>
+<p>time derivative of <code>dec</code> [rad/s]</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-radot~7"></span>
+              real(kind=wp),
+            </td>
+<td>intent(out)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>radot</strong></td>
+            <td>
+<p>time derivative of <code>ra</code> [rad/s]</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-wddot~4"></span>
+              real(kind=wp),
+            </td>
+<td>intent(out),</td>
+              <td>optional</td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>wddot</strong></td>
+            <td>
+<p>second time derivative of <code>w</code> [rad/s^2]</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-decddot~4"></span>
+              real(kind=wp),
+            </td>
+<td>intent(out),</td>
+              <td>optional</td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>decddot</strong></td>
+            <td>
+<p>second time derivative of <code>dec</code> [rad/s^2]</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-raddot~4"></span>
+              real(kind=wp),
+            </td>
+<td>intent(out),</td>
+              <td>optional</td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>raddot</strong></td>
+            <td>
+<p>second time derivative of <code>ra</code> [rad/s^2]</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-iau_test"></span> <h3>public  subroutine <a href='../proc/iau_test.html'>iau_test</a>()  
+</h3></div>
+    <div class="card-body">
+              <dl class="dl-horizontal">
+        <dt>Author</dt><dd>Jacob Williams</dd>
+        <dt>Date</dt><dd>2/3/2015</dd>
+    </dl>
+
+  <p>Unit test routine for iau_module.</p>
+
+  <h4>Arguments</h4>
+    <em>None</em>
+
+    </div>
+  </div>
+
+        </section>
+        <br>
+
+
+
+    </div>
+  </div>
+
+      <hr>
+    </div> <!-- /container -->
+    <footer>
+      <div class="container">
+        <div class="row justify-content-between">
+          <div class="col">
+            <p>
+              fortran-astrodynamics-toolkit
+ was developed by Jacob Williams<br>              &copy; 2026 
+</p>
+          </div>
+          <div class="col">
+            <p class="text-end">
+              Documentation generated by
+              <a href="https://github.com/Fortran-FOSS-Programmers/ford">FORD</a>
+            </p>
+          </div>
+        </div>
+        <br>
+      </div> <!-- /container -->
+    </footer>
+  </body>
+</html>

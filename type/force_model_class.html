@@ -1,0 +1,1571 @@
+<!-- -*- mode: jinja2 -*- -->
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+      <meta name="description" content="A modern Fortran library for Astrodynamics">
+    <meta name="author" content="Jacob Williams" >
+    <link rel="icon" href="../favicon.png">
+
+    <title>force_model_class &ndash; fortran-astrodynamics-toolkit </title>
+
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
+          integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+            integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+    <!-- Font Awesome -->
+    <link href="../css/fontawesome.min.css" rel="stylesheet">
+    <link href="../css/brands.min.css" rel="stylesheet">
+    <link href="../css/regular.min.css" rel="stylesheet">
+    <link href="../css/solid.min.css" rel="stylesheet">
+    <link href="../css/v4-font-face.min.css" rel="stylesheet">
+    <link href="../css/v4-shims.min.css" rel="stylesheet">
+    <!-- MathJax -->
+    <script type="text/x-mathjax-config">
+      MathJax.Hub.Config({
+        TeX: { equationNumbers: { autoNumber: "AMS" } }
+      });
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js?config=TeX-AMS-MML_HTMLorMML" async
+            integrity="sha256-DViIOMYdwlM/axqoGDPeUyf0urLoHMN4QACBKyB58Uw=" crossorigin="anonymous"></script>
+    <!-- Other scripts and stylesheets -->
+    <link href="../css/local.css" rel="stylesheet">
+    <link href="../css/pygments.css" rel="stylesheet">
+    <script src="../js/svg-pan-zoom.min.js"></script>
+  </head>
+
+  <body>
+
+    <!-- Fixed navbar -->
+    <div class="container-fluid mb-sm-4 mb-xl-2">
+      <nav class="navbar navbar-expand-lg navbar-dark bg-dark fixed-top">
+        <div class="container">
+          <a class="navbar-brand" href="../index.html">fortran-astrodynamics-toolkit </a>
+          <button type="button" class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#navbar"
+                  aria-expanded="false" aria-controls="navbar" aria-label="Toggle navigation">
+                  <span class="navbar-toggler-icon">
+          </button>
+
+          <div id="navbar" class="navbar-collapse collapse">
+            <ul class="navbar-nav">
+                  <li class="nav-item">
+                    <a class="nav-link" href="../lists/files.html">Source Files</a>
+                  </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="../lists/modules.html">Modules</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="../lists/procedures.html">Procedures</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="../lists/absint.html">Abstract Interfaces</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="../lists/types.html">Derived Types</a>
+                </li>
+            </ul>
+              <div class="d-flex align-items-end flex-grow-1">
+                <form action="../search.html" role="search" class="ms-auto">
+                  <input type="text" class="form-control" aria-label="Search" placeholder="Search" name="q" id="tipue_search_input" autocomplete="off" required>
+                </form>
+              </div>
+          </div><!--/.nav-collapse -->
+        </div>
+      </nav>
+    </div>
+
+    <div class="container">
+  <div class="row">
+    <h1>force_model_class
+      <small>Derived Type</small>
+      
+    </h1>
+      <div class="container p-2 mb-4 bg-light border rounded-3">
+    <div class="row align-items-center justify-content-between" id="info-bar">
+      <div class="col">
+        <ul class="list-inline" style="margin-bottom:0px;display:inline">
+
+            <li class="list-inline-item" id="statements"><i class="fa fa-list-ol"></i>
+              <a data-bs-toggle="tooltip" data-bs-placement="bottom" data-bs-html="true"
+                 title="<p> 3.7% of total for derived types.</p>Including implementation: 271 statements,  2.8% of total for derived types.">17 statements</a>
+            </li>
+
+            <li class="list-inline-item" id="source-file">
+              <i class="fa fa-code"></i>
+              <a href="../src/force_model_module.f90"> Source File</a>
+            </li>
+        </ul>
+      </div>
+      <div class="col">
+        <nav aria-label="breadcrumb">
+          <ol class="breadcrumb justify-content-end mb-0">
+                <li class="breadcrumb-item"><a href='../sourcefile/force_model_module.f90.html'>force_model_module.f90</a></li>
+                <li class="breadcrumb-item"><a href='../module/force_model_module.html'>force_model_module</a></li>
+            <li class="breadcrumb-item active" aria-current="page">force_model_class</li>
+          </ol>
+        </nav>
+      </div>
+    </div>
+  </div>
+  <script>
+    // Enable Bootstrap tooltips
+    (function () {
+      const tooltipTriggerList = document.querySelectorAll('[data-bs-toggle="tooltip"]')
+      const tooltipList = [...tooltipTriggerList].map(tooltipTriggerEl => new bootstrap.Tooltip(tooltipTriggerEl))
+    })();
+  </script>
+
+  </div>
+  
+  <div class="row">
+    <div class="col-md-3 hidden-xs hidden-sm visible-md visible-lg">
+      <div id="sidebar">
+      <h3>Contents</h3>
+  
+      <div class="card mb-4">
+      <a data-bs-toggle="collapse" href="#vars-0"
+         aria-expanded="false" aria-controls="vars-0">
+         <h4 class="card-header bg-primary text-white">Variables</h4>
+      </a>
+      <div id="vars-0" class="collapse">
+        <div class="list-group list-group-flush">
+            <a class="list-group-item" href="../type/force_model_class.html#variable-central_body~9">central_body</a>
+            <a class="list-group-item" href="../type/force_model_class.html#variable-mass~8">mass</a>
+            <a class="list-group-item" href="../type/force_model_class.html#variable-eph~13">eph</a>
+            <a class="list-group-item" href="../type/force_model_class.html#variable-forces">forces</a>
+            <a class="list-group-item" href="../type/force_model_class.html#variable-error_message">error_message</a>
+        </div>
+      </div>
+    </div>
+
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+      <div class="card mb-4">
+      <a data-bs-toggle="collapse" href="#boundprocs-0"
+         aria-expanded="false" aria-controls="boundprocs-0">
+         <h4 class="card-header bg-primary text-white">Type-Bound Procedures</h4>
+      </a>
+      <div id="boundprocs-0" class="collapse">
+        <div class="list-group list-group-flush">
+            <a class="list-group-item" href="../type/force_model_class.html#boundprocedure-initialize~17">initialize</a>
+            <a class="list-group-item" href="../type/force_model_class.html#boundprocedure-add~2">add</a>
+            <a class="list-group-item" href="../type/force_model_class.html#boundprocedure-get_acc~10">get_acc</a>
+            <a class="list-group-item" href="../type/force_model_class.html#boundprocedure-n_params~7">n_params</a>
+            <a class="list-group-item" href="../type/force_model_class.html#boundprocedure-get_param_partials~7">get_param_partials</a>
+            <a class="list-group-item" href="../type/force_model_class.html#boundprocedure-derivs">derivs</a>
+            <a class="list-group-item" href="../type/force_model_class.html#boundprocedure-start_segment">start_segment</a>
+            <a class="list-group-item" href="../type/force_model_class.html#boundprocedure-end_segment">end_segment</a>
+            <a class="list-group-item" href="../type/force_model_class.html#boundprocedure-destroy~4">destroy</a>
+        </div>
+      </div>
+    </div>
+
+  
+  
+    <div class="card card-primary">
+      <div class="card-header text-left"><h3 class="card-title">Source Code</h3></div>
+      <div class="list-group">
+        <a class="list-group-item" href="../type/force_model_class.html#src">force_model_class</a>
+      </div>
+    </div>
+
+
+  </div>
+
+    </div>
+    
+    <div class="col-md-9" id='text'>
+      <h2 id="type-def-statement">
+        type, public :: force_model_class</h2>
+    <p>A force model, which is a list of forces that are added together.</p>
+<br>      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">Inherits</h3>
+        </div>
+        <div class="card-body">
+          <div class="depgraph"><?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+ "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<!-- Generated by graphviz version 14.1.2 (20260126.1125)
+ -->
+<!-- Title: type~~force_model_class~~InheritsGraph Pages: 1 -->
+<svg id="typeforce_model_classInheritsGraph" width="424pt" height="116pt"
+ viewBox="0.00 0.00 424.00 116.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="type~~force_model_class~~InheritsGraph" class="graph" transform="scale(1 1) rotate(0) translate(4 112.27)">
+<title>type~~force_model_class~~InheritsGraph</title>
+<polygon fill="white" stroke="none" points="-4,4 -4,-112.27 419.56,-112.27 419.56,4 -4,4"/>
+<!-- type~force_model_class -->
+<g id="type~~force_model_class~~InheritsGraph_node1" class="node">
+<title>type~force_model_class</title>
+<polygon fill="none" stroke="black" points="415.56,-66.27 306.54,-66.27 306.54,-42 415.56,-42 415.56,-66.27"/>
+<text xml:space="preserve" text-anchor="middle" x="361.05" y="-50.53" font-family="Helvetica,sans-Serif" font-size="10.50">force_model_class</text>
+</g>
+<!-- type~celestial_body -->
+<g id="type~~force_model_class~~InheritsGraph_node2" class="node">
+<title>type~celestial_body</title>
+<g id="a_type~~force_model_class~~InheritsGraph_node2"><a xlink:href="../type/celestial_body.html" xlink:title="celestial_body">
+<polygon fill="#5cb85c" stroke="#5cb85c" points="202.66,-108.27 115.39,-108.27 115.39,-84 202.66,-84 202.66,-108.27"/>
+<text xml:space="preserve" text-anchor="middle" x="159.03" y="-92.54" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">celestial_body</text>
+</a>
+</g>
+</g>
+<!-- type~force_model_class&#45;&gt;type~celestial_body -->
+<g id="type~~force_model_class~~InheritsGraph_edge1" class="edge">
+<title>type~force_model_class&#45;&gt;type~celestial_body</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M306.19,-65.45C277.58,-71.45 242.53,-78.81 213.93,-84.82"/>
+<polygon fill="#000000" stroke="#000000" points="213.45,-81.34 204.39,-86.82 214.89,-88.19 213.45,-81.34"/>
+<text xml:space="preserve" text-anchor="middle" x="257.79" y="-83.58" font-family="Helvetica,sans-Serif" font-size="9.50">central_body</text>
+</g>
+<!-- type~ephemeris_class -->
+<g id="type~~force_model_class~~InheritsGraph_node3" class="node">
+<title>type~ephemeris_class</title>
+<g id="a_type~~force_model_class~~InheritsGraph_node3"><a xlink:href="../type/ephemeris_class.html" xlink:title="ephemeris_class">
+<polygon fill="#5cb85c" stroke="#5cb85c" points="209.04,-66.27 109.02,-66.27 109.02,-42 209.04,-42 209.04,-66.27"/>
+<text xml:space="preserve" text-anchor="middle" x="159.03" y="-50.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">ephemeris_class</text>
+</a>
+</g>
+</g>
+<!-- type~force_model_class&#45;&gt;type~ephemeris_class -->
+<g id="type~~force_model_class~~InheritsGraph_edge2" class="edge">
+<title>type~force_model_class&#45;&gt;type~ephemeris_class</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M306.19,-54.13C279.86,-54.13 248.07,-54.13 220.88,-54.13"/>
+<polygon fill="#000000" stroke="#000000" points="221.04,-50.64 211.04,-54.14 221.04,-57.64 221.04,-50.64"/>
+<text xml:space="preserve" text-anchor="middle" x="257.79" y="-56.36" font-family="Helvetica,sans-Serif" font-size="9.50">eph</text>
+</g>
+<!-- type~force_container -->
+<g id="type~~force_model_class~~InheritsGraph_node4" class="node">
+<title>type~force_container</title>
+<g id="a_type~~force_model_class~~InheritsGraph_node4"><a xlink:href="../type/force_container.html" xlink:title="force_container">
+<polygon fill="#5cb85c" stroke="#5cb85c" points="206.41,-24.27 111.64,-24.27 111.64,0 206.41,0 206.41,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="159.03" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">force_container</text>
+</a>
+</g>
+</g>
+<!-- type~force_model_class&#45;&gt;type~force_container -->
+<g id="type~~force_model_class~~InheritsGraph_edge3" class="edge">
+<title>type~force_model_class&#45;&gt;type~force_container</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M306.17,-42.62C300.22,-41.35 294.25,-40.09 288.54,-38.88 265.47,-34.02 240.05,-28.72 217.96,-24.13"/>
+<polygon fill="#000000" stroke="#000000" points="218.72,-20.71 208.22,-22.11 217.3,-27.57 218.72,-20.71"/>
+<text xml:space="preserve" text-anchor="middle" x="257.79" y="-41.11" font-family="Helvetica,sans-Serif" font-size="9.50">forces</text>
+</g>
+<!-- type~base_class -->
+<g id="type~~force_model_class~~InheritsGraph_node5" class="node">
+<title>type~base_class</title>
+<g id="a_type~~force_model_class~~InheritsGraph_node5"><a xlink:href="../type/base_class.html" xlink:title="base_class">
+<polygon fill="#5cb85c" stroke="#5cb85c" points="69.27,-108.27 0.75,-108.27 0.75,-84 69.27,-84 69.27,-108.27"/>
+<text xml:space="preserve" text-anchor="middle" x="35.01" y="-92.54" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">base_class</text>
+</a>
+</g>
+</g>
+<!-- type~celestial_body&#45;&gt;type~base_class -->
+<g id="type~~force_model_class~~InheritsGraph_edge4" class="edge">
+<title>type~celestial_body&#45;&gt;type~base_class</title>
+<path fill="none" stroke="#000000" d="M115.01,-96.14C103.91,-96.14 91.93,-96.14 80.75,-96.14"/>
+<polygon fill="#000000" stroke="#000000" points="80.96,-92.64 70.96,-96.14 80.96,-99.64 80.96,-92.64"/>
+</g>
+<!-- type~force_class -->
+<g id="type~~force_model_class~~InheritsGraph_node6" class="node">
+<title>type~force_class</title>
+<g id="a_type~~force_model_class~~InheritsGraph_node6"><a xlink:href="../type/force_class.html" xlink:title="force_class">
+<polygon fill="#5cb85c" stroke="#5cb85c" points="70.02,-24.27 0,-24.27 0,0 70.02,0 70.02,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="35.01" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">force_class</text>
+</a>
+</g>
+</g>
+<!-- type~force_container&#45;&gt;type~force_class -->
+<g id="type~~force_model_class~~InheritsGraph_edge5" class="edge">
+<title>type~force_container&#45;&gt;type~force_class</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M111.2,-12.13C101.55,-12.13 91.4,-12.13 81.78,-12.13"/>
+<polygon fill="#000000" stroke="#000000" points="81.91,-8.64 71.91,-12.14 81.91,-15.64 81.91,-8.64"/>
+<text xml:space="preserve" text-anchor="middle" x="89.52" y="-14.36" font-family="Helvetica,sans-Serif" font-size="9.50">f</text>
+</g>
+</g>
+</svg>
+</div>          <div>
+            <a type="button" class="graph-help" data-bs-toggle="modal" href="#InheritsGraph-help-text">Help</a>
+          </div>
+          <div class="modal fade" id="InheritsGraph-help-text" tabindex="-1" role="dialog">
+            <div class="modal-dialog modal-lg" role="document">
+              <div class="modal-content">
+                <div class="modal-header">
+                  <h4 class="modal-title" id="-graph-help-label">Graph Key</h4>
+                  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+<p>Nodes of different colours represent the following: </p>
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+ "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<!-- Generated by graphviz version 14.1.2 (20260126.1125)
+ -->
+<!-- Title: Graph Key Pages: 1 -->
+<svg width="184pt" height="32pt"
+ viewBox="0.00 0.00 184.00 32.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(4 28.27)">
+<title>Graph Key</title>
+<polygon fill="white" stroke="none" points="-4,4 -4,-28.27 179.88,-28.27 179.88,4 -4,4"/>
+<!-- Type -->
+<g id="node1" class="node">
+<title>Type</title>
+<polygon fill="#5cb85c" stroke="#5cb85c" points="54,-24.27 0,-24.27 0,0 54,0 54,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="27" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Type</text>
+</g>
+<!-- This Page&#39;s Entity -->
+<g id="node2" class="node">
+<title>This Page&#39;s Entity</title>
+<polygon fill="none" stroke="black" points="175.88,-24.27 72.12,-24.27 72.12,0 175.88,0 175.88,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="124" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50">This Page&#39;s Entity</text>
+</g>
+</g>
+</svg>
+
+<p>Solid arrows point from a derived type to the parent type which it
+extends. Dashed arrows point from a derived type to the other
+types it contains as a components, with a label listing the name(s) of
+said component(s).
+</p>
+ </div>
+            </div>
+          </div>
+        </div>
+        </div>
+      </div>
+    <br>
+
+    <section>
+    <h2>Components</h2>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Visibility</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+<th></th><th scope="col">Initial</th>        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-central_body~9"></span>
+              type(<a href='celestial_body.html'>celestial_body</a>),
+            </td>
+              <td>public</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>central_body</strong></td>
+                <td></td>
+                <td></td>
+            <td>
+                <p>the central body</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-mass~8"></span>
+              real(kind=wp),
+            </td>
+              <td>public</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>mass</strong></td>
+<td> =</td>
+                <td>zero</td>
+            <td>
+                <p>spacecraft mass [kg]
+(required for drag, solar radiation pressure, and maneuvers,
+unless it is an input or part of the state)</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-eph~13"></span>
+              class(<a href='ephemeris_class.html'>ephemeris_class</a>),
+            </td>
+              <td>public,</td>
+            <td>
+              pointer
+            </td>
+            <td>::</td>
+            <td><strong>eph</strong></td>
+<td>=&gt; </td>
+                <td>null()</td>
+            <td>
+                <p>the ephemeris
+(required for third bodies, solar radiation pressure,
+and the de Sitter relativistic correction)</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-forces"></span>
+              type(<a href='force_container.html'>force_container</a>),
+            </td>
+              <td>public,</td>
+            <td>
+              dimension(:), allocatable
+            </td>
+            <td>::</td>
+            <td><strong>forces</strong></td>
+                <td></td>
+                <td></td>
+            <td>
+                <p>the list of forces, in the order
+they were added</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-error_message"></span>
+              character(len=:),
+            </td>
+              <td>public,</td>
+            <td>
+              allocatable
+            </td>
+            <td>::</td>
+            <td><strong>error_message</strong></td>
+                <td></td>
+                <td></td>
+            <td>
+                <p>describes the last error, if there was one</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+    </section>
+    <br>
+    
+
+
+      <section>
+        <h2>Type-Bound Procedures</h2>
+          <div class="row">
+              <div class="card mt-3">
+    <div class="card-header codesum">
+      <span class="anchor" id="boundprocedure-initialize~17"></span>
+      <h3>
+          procedure, public ::
+  <strong>initialize</strong> => <a href='/home/runner/work/Fortran-Astrodynamics-Toolkit/Fortran-Astrodynamics-Toolkit/doc/proc/initialize_force_model.html'>initialize_force_model</a>
+        
+      </h3>
+    </div>
+      <ul class="list-group">
+          <li class="list-group-item">
+                    <h3>
+    private  subroutine <a href='../proc/initialize_force_model.html'>initialize_force_model</a>(me, central_body, eph, mass)  
+</h3>
+    
+
+  <p>Initialize a force model. Any existing forces are removed.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" ></span>
+              class(<a href='force_model_class.html'>force_model_class</a>),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>me</strong></td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" ></span>
+              type(<a href='celestial_body.html'>celestial_body</a>),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>central_body</strong></td>
+            <td>
+<p>the central body</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" ></span>
+              class(<a href='ephemeris_class.html'>ephemeris_class</a>),
+            </td>
+<td>intent(in),</td>
+              <td>optional,</td>            <td>
+              target
+            </td>
+            <td>::</td>
+            <td><strong>eph</strong></td>
+            <td>
+<p>the ephemeris. The force model keeps
+a pointer to this (it isn't copied), so the
+actual argument must have the <code>target</code>
+attribute, and exist as long
+as the force model is used.</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" ></span>
+              real(kind=wp),
+            </td>
+<td>intent(in),</td>
+              <td>optional</td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>mass</strong></td>
+            <td>
+<p>spacecraft mass [kg]</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+          </li>
+      </ul>
+  </div>
+
+          </div>
+          <div class="row">
+              <div class="card mt-3">
+    <div class="card-header codesum">
+      <span class="anchor" id="boundprocedure-add~2"></span>
+      <h3>
+          procedure, public ::
+  <strong>add</strong> => <a href='/home/runner/work/Fortran-Astrodynamics-Toolkit/Fortran-Astrodynamics-Toolkit/doc/proc/add_force.html'>add_force</a>
+        
+      </h3>
+    </div>
+      <ul class="list-group">
+          <li class="list-group-item">
+                    <h3>
+    private  subroutine <a href='../proc/add_force.html'>add_force</a>(me, f, status_ok)  
+</h3>
+    
+
+  <p>Add a force to the model.</p><a href="../proc/add_force.html" class="pull-right"><emph>Read more&hellip;</emph></a>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" ></span>
+              class(<a href='force_model_class.html'>force_model_class</a>),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>me</strong></td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" ></span>
+              class(<a href='force_class.html'>force_class</a>),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>f</strong></td>
+            <td>
+<p>the force to add (it must be initialized)</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" ></span>
+              logical,
+            </td>
+<td>intent(out),</td>
+              <td>optional</td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>status_ok</strong></td>
+            <td>
+<p>true if there were no problems.
+If not present, then an error will
+stop the program.</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+          </li>
+      </ul>
+  </div>
+
+          </div>
+          <div class="row">
+              <div class="card mt-3">
+    <div class="card-header codesum">
+      <span class="anchor" id="boundprocedure-get_acc~10"></span>
+      <h3>
+          procedure, public ::
+  <strong>get_acc</strong> => <a href='/home/runner/work/Fortran-Astrodynamics-Toolkit/Fortran-Astrodynamics-Toolkit/doc/proc/force_model_acc.html'>force_model_acc</a>
+        
+      </h3>
+    </div>
+      <ul class="list-group">
+          <li class="list-group-item">
+                    <h3>
+    private  subroutine <a href='../proc/force_model_acc.html'>force_model_acc</a>(me, et, rv, acc, status_ok, dadr, dadv, mass, contributions, dadm, mdot, dmdot)  
+</h3>
+    
+
+  <p>Compute the total acceleration of the spacecraft, and optionally its partials.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" ></span>
+              class(<a href='force_model_class.html'>force_model_class</a>),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>me</strong></td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" ></span>
+              real(kind=wp),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>et</strong></td>
+            <td>
+<p>ephemeris time [sec]</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" ></span>
+              real(kind=wp),
+            </td>
+<td>intent(in),</td>
+              <td></td>            <td>
+              dimension(6)
+            </td>
+            <td>::</td>
+            <td><strong>rv</strong></td>
+            <td>
+<p>state of the spacecraft w.r.t. the
+central body (ICRF) [km, km/s]</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" ></span>
+              real(kind=wp),
+            </td>
+<td>intent(out),</td>
+              <td></td>            <td>
+              dimension(3)
+            </td>
+            <td>::</td>
+            <td><strong>acc</strong></td>
+            <td>
+<p>total acceleration (ICRF) [km/s^2]</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" ></span>
+              logical,
+            </td>
+<td>intent(out)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>status_ok</strong></td>
+            <td>
+<p>true if there were no problems. If false, the
+outputs are zero, and see <code>error_message</code>.</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" ></span>
+              real(kind=wp),
+            </td>
+<td>intent(out),</td>
+              <td>optional,</td>            <td>
+              dimension(3,3)
+            </td>
+            <td>::</td>
+            <td><strong>dadr</strong></td>
+            <td>
+<p>
+<script type="math/tex"> \partial \mathbf{a}/\partial \mathbf{r} </script> [1/s^2]</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" ></span>
+              real(kind=wp),
+            </td>
+<td>intent(out),</td>
+              <td>optional,</td>            <td>
+              dimension(3,3)
+            </td>
+            <td>::</td>
+            <td><strong>dadv</strong></td>
+            <td>
+<p>
+<script type="math/tex"> \partial \mathbf{a}/\partial \mathbf{v} </script> [1/s]</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" ></span>
+              real(kind=wp),
+            </td>
+<td>intent(in),</td>
+              <td>optional</td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>mass</strong></td>
+            <td>
+<p>spacecraft mass [kg]
+(if not present, the one in the class is used)</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" ></span>
+              real(kind=wp),
+            </td>
+<td>intent(out),</td>
+              <td>optional,</td>            <td>
+              dimension(:,:), allocatable
+            </td>
+            <td>::</td>
+            <td><strong>contributions</strong></td>
+            <td>
+<p>the acceleration due to each force: <code>contributions(:,i)</code> is for <code>forces(i)</code>.
+(zero for the ones that are not enabled) [km/s^2]</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" ></span>
+              real(kind=wp),
+            </td>
+<td>intent(out),</td>
+              <td>optional,</td>            <td>
+              dimension(3)
+            </td>
+            <td>::</td>
+            <td><strong>dadm</strong></td>
+            <td>
+<p>
+<script type="math/tex"> \partial \mathbf{a}/\partial m </script> [km/s^2/kg]</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" ></span>
+              real(kind=wp),
+            </td>
+<td>intent(out),</td>
+              <td>optional</td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>mdot</strong></td>
+            <td>
+<p>time derivative of the mass (negative if
+mass is being used) [kg/s]</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" ></span>
+              real(kind=wp),
+            </td>
+<td>intent(out),</td>
+              <td>optional,</td>            <td>
+              dimension(7)
+            </td>
+            <td>::</td>
+            <td><strong>dmdot</strong></td>
+            <td>
+<p>partials of <code>mdot</code> with respect
+to <script type="math/tex">[\mathbf{r},\mathbf{v},m]</script>
+</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+          </li>
+      </ul>
+  </div>
+
+          </div>
+          <div class="row">
+              <div class="card mt-3">
+    <div class="card-header codesum">
+      <span class="anchor" id="boundprocedure-n_params~7"></span>
+      <h3>
+          procedure, public ::
+  <strong>n_params</strong> => <a href='/home/runner/work/Fortran-Astrodynamics-Toolkit/Fortran-Astrodynamics-Toolkit/doc/proc/force_model_n_params.html'>force_model_n_params</a>
+        
+      </h3>
+    </div>
+      <ul class="list-group">
+          <li class="list-group-item">
+                    <h3>
+    private pure function <a href='../proc/force_model_n_params.html'>force_model_n_params</a>(me) result(n)  
+</h3>
+    
+
+  <p>The total number of parameters of all the forces.</p><a href="../proc/force_model_n_params.html" class="pull-right"><emph>Read more&hellip;</emph></a>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" ></span>
+              class(<a href='force_model_class.html'>force_model_class</a>),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>me</strong></td>
+            <td>
+
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+    <h4>
+    Return Value
+    <small>integer</small>
+    </h4>
+    <p>number of parameters</p>
+
+          </li>
+      </ul>
+  </div>
+
+          </div>
+          <div class="row">
+              <div class="card mt-3">
+    <div class="card-header codesum">
+      <span class="anchor" id="boundprocedure-get_param_partials~7"></span>
+      <h3>
+          procedure, public ::
+  <strong>get_param_partials</strong> => <a href='/home/runner/work/Fortran-Astrodynamics-Toolkit/Fortran-Astrodynamics-Toolkit/doc/proc/force_model_param_partials.html'>force_model_param_partials</a>
+        
+      </h3>
+    </div>
+      <ul class="list-group">
+          <li class="list-group-item">
+                    <h3>
+    private  subroutine <a href='../proc/force_model_param_partials.html'>force_model_param_partials</a>(me, et, rv, dadp, dmdotdp, status_ok, mass)  
+</h3>
+    
+
+  <p>Compute the partials of the total acceleration and the mass rate with respect
+to the parameters of all the forces. They are in the order that the forces were added.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" ></span>
+              class(<a href='force_model_class.html'>force_model_class</a>),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>me</strong></td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" ></span>
+              real(kind=wp),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>et</strong></td>
+            <td>
+<p>ephemeris time [sec]</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" ></span>
+              real(kind=wp),
+            </td>
+<td>intent(in),</td>
+              <td></td>            <td>
+              dimension(6)
+            </td>
+            <td>::</td>
+            <td><strong>rv</strong></td>
+            <td>
+<p>state of the spacecraft w.r.t. the
+central body (ICRF) [km, km/s]</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" ></span>
+              real(kind=wp),
+            </td>
+<td>intent(out),</td>
+              <td></td>            <td>
+              dimension(:,:)
+            </td>
+            <td>::</td>
+            <td><strong>dadp</strong></td>
+            <td>
+<p>
+<script type="math/tex"> \partial \mathbf{a}/\partial \mathbf{p} </script>
+(the size is <code>3 x n_params()</code>)</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" ></span>
+              real(kind=wp),
+            </td>
+<td>intent(out),</td>
+              <td></td>            <td>
+              dimension(:)
+            </td>
+            <td>::</td>
+            <td><strong>dmdotdp</strong></td>
+            <td>
+<p>
+<script type="math/tex"> \partial \dot{m}/\partial \mathbf{p} </script>
+(the size is <code>n_params()</code>)</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" ></span>
+              logical,
+            </td>
+<td>intent(out)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>status_ok</strong></td>
+            <td>
+<p>true if there were no problems. If false, the
+outputs are zero, and see <code>error_message</code>.</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" ></span>
+              real(kind=wp),
+            </td>
+<td>intent(in),</td>
+              <td>optional</td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>mass</strong></td>
+            <td>
+<p>spacecraft mass [kg]
+(if not present, the one in the class is used)</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+          </li>
+      </ul>
+  </div>
+
+          </div>
+          <div class="row">
+              <div class="card mt-3">
+    <div class="card-header codesum">
+      <span class="anchor" id="boundprocedure-derivs"></span>
+      <h3>
+          procedure, public ::
+  <strong>derivs</strong> => <a href='/home/runner/work/Fortran-Astrodynamics-Toolkit/Fortran-Astrodynamics-Toolkit/doc/proc/force_model_derivs.html'>force_model_derivs</a>
+        
+      </h3>
+    </div>
+      <ul class="list-group">
+          <li class="list-group-item">
+                    <h3>
+    private  subroutine <a href='../proc/force_model_derivs.html'>force_model_derivs</a>(me, et, x, xdot, status_ok, mass)  
+</h3>
+    
+
+  <p>Derivatives of the state, and optionally the mass, the state transition matrix, and the
+partials with respect to the parameters and the segment times, for use with the
+integrators. The size of <code>x</code> determines which:</p><a href="../proc/force_model_derivs.html" class="pull-right"><emph>Read more&hellip;</emph></a>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" ></span>
+              class(<a href='force_model_class.html'>force_model_class</a>),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>me</strong></td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" ></span>
+              real(kind=wp),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>et</strong></td>
+            <td>
+<p>ephemeris time [sec]</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" ></span>
+              real(kind=wp),
+            </td>
+<td>intent(in),</td>
+              <td></td>            <td>
+              dimension(:)
+            </td>
+            <td>::</td>
+            <td><strong>x</strong></td>
+            <td>
+<p>state, and optionally the mass, STM, parameter
+partials, and segment time partials</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" ></span>
+              real(kind=wp),
+            </td>
+<td>intent(out),</td>
+              <td></td>            <td>
+              dimension(:)
+            </td>
+            <td>::</td>
+            <td><strong>xdot</strong></td>
+            <td>
+<p>time derivative of <code>x</code> (same size as <code>x</code>)</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" ></span>
+              logical,
+            </td>
+<td>intent(out)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>status_ok</strong></td>
+            <td>
+<p>true if there were no problems. If false, <code>xdot</code>
+is zero, and see <code>error_message</code>.</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" ></span>
+              real(kind=wp),
+            </td>
+<td>intent(in),</td>
+              <td>optional</td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>mass</strong></td>
+            <td>
+<p>spacecraft mass [kg]
+(if not present, the one in the class is used.
+this is ignored if the mass is in <code>x</code>)</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+          </li>
+      </ul>
+  </div>
+
+          </div>
+          <div class="row">
+              <div class="card mt-3">
+    <div class="card-header codesum">
+      <span class="anchor" id="boundprocedure-start_segment"></span>
+      <h3>
+          procedure, public ::
+  <strong>start_segment</strong>
+        
+      </h3>
+    </div>
+      <ul class="list-group">
+          <li class="list-group-item">
+                    <h3>
+    private  subroutine <a href='../proc/start_segment.html'>start_segment</a>(me, et, x, itime, status_ok)  
+</h3>
+    
+
+  <p>Start a segment of a trajectory. This and <a href="../proc/end_segment.html">end_segment</a> are used to compute the partials
+  of the state with respect to the times of the segment boundaries.</p><a href="../proc/start_segment.html" class="pull-right"><emph>Read more&hellip;</emph></a>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" ></span>
+              class(<a href='force_model_class.html'>force_model_class</a>),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>me</strong></td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" ></span>
+              real(kind=wp),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>et</strong></td>
+            <td>
+<p>ephemeris time of the start of the segment [sec]</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" ></span>
+              real(kind=wp),
+            </td>
+<td>intent(inout),</td>
+              <td></td>            <td>
+              dimension(:)
+            </td>
+            <td>::</td>
+            <td><strong>x</strong></td>
+            <td>
+<p>the state vector used in <code>derivs</code>
+(the size is <code>56 + 7*(n_params() + nt)</code>)</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" ></span>
+              integer,
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>itime</strong></td>
+            <td>
+<p>the segment time number (1 to <code>nt</code>)</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" ></span>
+              logical,
+            </td>
+<td>intent(out)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>status_ok</strong></td>
+            <td>
+<p>true if there were no problems. If false, <code>x</code>
+isn't changed, and see <code>error_message</code>.</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+          </li>
+      </ul>
+  </div>
+
+          </div>
+          <div class="row">
+              <div class="card mt-3">
+    <div class="card-header codesum">
+      <span class="anchor" id="boundprocedure-end_segment"></span>
+      <h3>
+          procedure, public ::
+  <strong>end_segment</strong>
+        
+      </h3>
+    </div>
+      <ul class="list-group">
+          <li class="list-group-item">
+                    <h3>
+    private  subroutine <a href='../proc/end_segment.html'>end_segment</a>(me, et, x, itime, status_ok)  
+</h3>
+    
+
+  <p>End a segment of a trajectory. See <a href="../proc/start_segment.html">start_segment</a> for details.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" ></span>
+              class(<a href='force_model_class.html'>force_model_class</a>),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>me</strong></td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" ></span>
+              real(kind=wp),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>et</strong></td>
+            <td>
+<p>ephemeris time of the end of the segment [sec]</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" ></span>
+              real(kind=wp),
+            </td>
+<td>intent(inout),</td>
+              <td></td>            <td>
+              dimension(:)
+            </td>
+            <td>::</td>
+            <td><strong>x</strong></td>
+            <td>
+<p>the state vector used in <code>derivs</code>
+(the size is <code>56 + 7*(n_params() + nt)</code>)</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" ></span>
+              integer,
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>itime</strong></td>
+            <td>
+<p>the segment time number (1 to <code>nt</code>)</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" ></span>
+              logical,
+            </td>
+<td>intent(out)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>status_ok</strong></td>
+            <td>
+<p>true if there were no problems. If false, <code>x</code>
+isn't changed, and see <code>error_message</code>.</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+          </li>
+      </ul>
+  </div>
+
+          </div>
+          <div class="row">
+              <div class="card mt-3">
+    <div class="card-header codesum">
+      <span class="anchor" id="boundprocedure-destroy~4"></span>
+      <h3>
+          procedure, public ::
+  <strong>destroy</strong> => <a href='/home/runner/work/Fortran-Astrodynamics-Toolkit/Fortran-Astrodynamics-Toolkit/doc/proc/destroy_force_model.html'>destroy_force_model</a>
+        
+      </h3>
+    </div>
+      <ul class="list-group">
+          <li class="list-group-item">
+                    <h3>
+    private  subroutine <a href='../proc/destroy_force_model.html'>destroy_force_model</a>(me)  
+</h3>
+    
+
+  <p>Destroy a force model.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" ></span>
+              class(<a href='force_model_class.html'>force_model_class</a>),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>me</strong></td>
+            <td>
+
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+          </li>
+      </ul>
+  </div>
+
+          </div>
+      </section>
+
+    <section>
+    <h3><span class="anchor" id="src"></span>Source Code</h3>
+    <div class="hl codehilite"><pre><span></span><span class="w">    </span><span class="k">type</span><span class="p">,</span><span class="k">public</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">force_model_class</span><span class="w"></span>
+<span class="w">        </span><span class="c">!! A force model, which is a list of forces that are added together.</span>
+<span class="w">        </span><span class="k">type</span><span class="p">(</span><span class="n">celestial_body</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">central_body</span><span class="w"> </span><span class="c">!! the central body</span>
+<span class="w">        </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">mass</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">zero</span><span class="w"> </span><span class="c">!! spacecraft mass [kg]</span>
+<span class="w">                                </span><span class="c">!! (required for drag, solar radiation pressure, and maneuvers,</span>
+<span class="w">                                </span><span class="c">!! unless it is an input or part of the state)</span>
+<span class="w">        </span><span class="k">class</span><span class="p">(</span><span class="n">ephemeris_class</span><span class="p">),</span><span class="k">pointer</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">eph</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="nb">null</span><span class="p">()</span><span class="w"> </span><span class="c">!! the ephemeris</span>
+<span class="w">                                </span><span class="c">!! (required for third bodies, solar radiation pressure,</span>
+<span class="w">                                </span><span class="c">!! and the de Sitter relativistic correction)</span>
+<span class="w">        </span><span class="k">type</span><span class="p">(</span><span class="n">force_container</span><span class="p">),</span><span class="k">dimension</span><span class="p">(:),</span><span class="k">allocatable</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">forces</span><span class="w"> </span><span class="c">!! the list of forces, in the order</span>
+<span class="w">                                                                 </span><span class="c">!! they were added</span>
+<span class="w">        </span><span class="kt">character</span><span class="p">(</span><span class="nb">len</span><span class="o">=</span><span class="p">:),</span><span class="k">allocatable</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">error_message</span><span class="w"> </span><span class="c">!! describes the last error, if there was one</span>
+<span class="w">    </span><span class="k">contains</span>
+<span class="k">        procedure</span><span class="p">,</span><span class="k">public</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">initialize</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">initialize_force_model</span><span class="w"></span>
+<span class="w">        </span><span class="k">procedure</span><span class="p">,</span><span class="k">public</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">add</span><span class="w">        </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">add_force</span><span class="w"></span>
+<span class="w">        </span><span class="k">procedure</span><span class="p">,</span><span class="k">public</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">get_acc</span><span class="w">    </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">force_model_acc</span><span class="w"></span>
+<span class="w">        </span><span class="k">procedure</span><span class="p">,</span><span class="k">public</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">n_params</span><span class="w">   </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">force_model_n_params</span><span class="w"></span>
+<span class="w">        </span><span class="k">procedure</span><span class="p">,</span><span class="k">public</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">get_param_partials</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">force_model_param_partials</span><span class="w"></span>
+<span class="w">        </span><span class="k">procedure</span><span class="p">,</span><span class="k">public</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">derivs</span><span class="w">     </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">force_model_derivs</span><span class="w"></span>
+<span class="w">        </span><span class="k">procedure</span><span class="p">,</span><span class="k">public</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">start_segment</span><span class="w"></span>
+<span class="w">        </span><span class="k">procedure</span><span class="p">,</span><span class="k">public</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">end_segment</span><span class="w"></span>
+<span class="w">        </span><span class="k">procedure</span><span class="p">,</span><span class="k">public</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">destroy</span><span class="w">    </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">destroy_force_model</span><span class="w"></span>
+<span class="w">    </span><span class="k">end type </span><span class="n">force_model_class</span><span class="w"></span>
+</pre></div>
+
+    </section>
+    
+    </div>
+  </div>
+
+      <hr>
+    </div> <!-- /container -->
+    <footer>
+      <div class="container">
+        <div class="row justify-content-between">
+          <div class="col">
+            <p>
+              fortran-astrodynamics-toolkit
+ was developed by Jacob Williams<br>              &copy; 2026 
+</p>
+          </div>
+          <div class="col">
+            <p class="text-end">
+              Documentation generated by
+              <a href="https://github.com/Fortran-FOSS-Programmers/ford">FORD</a>
+            </p>
+          </div>
+        </div>
+        <br>
+      </div> <!-- /container -->
+    </footer>
+  </body>
+</html>
