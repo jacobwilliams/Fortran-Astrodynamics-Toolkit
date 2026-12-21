@@ -35,6 +35,7 @@
     public :: cartesian_to_spherical
     public :: rotation_matrix
     public :: rotation_matrix_dot
+    public :: rotation_matrix_ddot
     public :: angle_between_vectors
 
     interface fill_vector
@@ -454,6 +455,39 @@
     rotmatdot = rotmatdot * angledot    ! d[C]/dt = d[C]/da * da/dt
 
     end function rotation_matrix_dot
+!*****************************************************************************************
+
+!*****************************************************************************************
+!>
+!  Second time derivative of the 3x3 rotation matrix
+!  for a rotation about the x, y, or z-axis.
+!
+!  \( \ddot{\mathbf{C}} = \frac{d^2 \mathbf{C}}{d a^2} \dot{a}^2 + \frac{d \mathbf{C}}{d a} \ddot{a} \)
+
+    pure function rotation_matrix_ddot(axis,angle,angledot,angleddot) result(rotmatddot)
+
+    implicit none
+
+    real(wp),dimension(3,3) :: rotmatddot  !! the second derivative \( d^2 \mathbf{C} / d t^2 \)
+    integer,intent(in)      :: axis        !! x_axis, y_axis, or z_axis
+    real(wp),intent(in)     :: angle       !! angle in radians
+    real(wp),intent(in)     :: angledot    !! time derivative of angle in radians/sec
+    real(wp),intent(in)     :: angleddot   !! second time derivative of angle in radians/sec^2
+
+    real(wp),dimension(3,3) :: d2 !! \( d^2 \mathbf{C} / d a^2 \)
+
+    select case (axis)
+    case(x_axis,y_axis,z_axis)
+        ! the second derivative w.r.t. the angle is the negative of the
+        ! rotation matrix, without the fixed axis element:
+        d2 = -rotation_matrix(axis,angle)
+        d2(axis,axis) = zero
+        rotmatddot = d2 * angledot**2 + rotation_matrix_dot(axis,angle,angleddot)
+    case default
+        rotmatddot = zero
+    end select
+
+    end function rotation_matrix_ddot
 !*****************************************************************************************
 
 !*****************************************************************************************

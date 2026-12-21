@@ -30,8 +30,10 @@ The **Fortran Astrodynamics Toolkit** is a comprehensive library, written in mod
  * Reference frames
    - [x] IAU_EARTH
    - [x] IAU_MOON
+   - [x] two-body rotating and pulsating frames
+   - [x] frame transformations (with partials w.r.t. the state and epochs)
  * Celestial Body Ephemerides
-   - [x] JPLEPH
+   - [x] JPLEPH (with accelerations)
    - [x] SPICE
    - [x] Analytical Moon w.r.t Earth
    - [x] Analytical solar system primary bodies

@@ -25,10 +25,13 @@
 
     public :: iau_rotation_matrix      !base routine
     public :: iau_rotation_matrix_dot  !base routine
+    public :: iau_rotation_matrix_ddot !base routine
     public :: icrf_to_iau_earth
     public :: icrf_to_iau_earth_dot
+    public :: icrf_to_iau_earth_ddot
     public :: icrf_to_iau_moon
     public :: icrf_to_iau_moon_dot
+    public :: icrf_to_iau_moon_ddot
 
     !test routines:
     public :: iau_test
@@ -103,9 +106,53 @@
 
 !*****************************************************************************************
 !>
+!  Second time derivative of the rotation matrix from [[iau_rotation_matrix]].
+
+    pure function iau_rotation_matrix_ddot(w,dec,ra,wdot,decdot,radot,&
+                                           wddot,decddot,raddot) result(rotmatddot)
+
+    use vector_module, only: rotation_matrix,rotation_matrix_dot,rotation_matrix_ddot,x_axis,z_axis
+
+    implicit none
+
+    real(wp),intent(in)     :: w          !! prime meridian location [rad]
+    real(wp),intent(in)     :: dec        !! declination of the pole [rad]
+    real(wp),intent(in)     :: ra         !! right ascension of the pole [rad]
+    real(wp),intent(in)     :: wdot       !! time derivative of `w` [rad/s]
+    real(wp),intent(in)     :: decdot     !! time derivative of `dec` [rad/s]
+    real(wp),intent(in)     :: radot      !! time derivative of `ra` [rad/s]
+    real(wp),intent(in)     :: wddot      !! second time derivative of `w` [rad/s^2]
+    real(wp),intent(in)     :: decddot    !! second time derivative of `dec` [rad/s^2]
+    real(wp),intent(in)     :: raddot     !! second time derivative of `ra` [rad/s^2]
+    real(wp),dimension(3,3) :: rotmatddot !! second time derivative of the rotation matrix [1/s^2]
+
+    real(wp),parameter :: pi2 = pi / two
+
+    real(wp),dimension(3,3) :: a,b,c       !! the three rotations (`a*b*c`)
+    real(wp),dimension(3,3) :: ad,bd,cd    !! their first derivatives
+    real(wp),dimension(3,3) :: add,bdd,cdd !! their second derivatives
+
+    a   = rotation_matrix(z_axis,w)
+    b   = rotation_matrix(x_axis,pi2-dec)
+    c   = rotation_matrix(z_axis,pi2+ra)
+    ad  = rotation_matrix_dot(z_axis,w,wdot)
+    bd  = rotation_matrix_dot(x_axis,pi2-dec,-decdot)
+    cd  = rotation_matrix_dot(z_axis,pi2+ra,radot)
+    add = rotation_matrix_ddot(z_axis,w,wdot,wddot)
+    bdd = rotation_matrix_ddot(x_axis,pi2-dec,-decdot,-decddot)
+    cdd = rotation_matrix_ddot(z_axis,pi2+ra,radot,raddot)
+
+    rotmatddot = matmul(add,matmul(b,c)) + matmul(a,matmul(bdd,c)) + matmul(a,matmul(b,cdd)) + &
+                 two * ( matmul(ad,matmul(bd,c)) + matmul(ad,matmul(b,cd)) + matmul(a,matmul(bd,cd)) )
+
+    end function iau_rotation_matrix_ddot
+!*****************************************************************************************
+
+!*****************************************************************************************
+!>
 !  Orientation angles of the IAU_EARTH frame, and their time derivatives.
 
-    pure subroutine iau_earth_angles(et,w,dec,ra,wdot,decdot,radot)
+    pure subroutine iau_earth_angles(et,w,dec,ra,wdot,decdot,radot,wddot,decddot,raddot)
 
     implicit none
 
@@ -116,11 +163,19 @@
     real(wp),intent(out) :: wdot    !! time derivative of `w` [rad/s]
     real(wp),intent(out) :: decdot  !! time derivative of `dec` [rad/s]
     real(wp),intent(out) :: radot   !! time derivative of `ra` [rad/s]
+    real(wp),intent(out),optional :: wddot    !! second time derivative of `w` [rad/s^2]
+    real(wp),intent(out),optional :: decddot  !! second time derivative of `dec` [rad/s^2]
+    real(wp),intent(out),optional :: raddot   !! second time derivative of `ra` [rad/s^2]
 
     real(wp) :: d,t
 
     d = et * sec2day     !interval in days from the J2000 epoch
     t = et * sec2century !interval in Julian centuries (36525 days) from the J2000 epoch
+
+    ! (these are linear in time)
+    if (present(wddot))   wddot   = zero
+    if (present(decddot)) decddot = zero
+    if (present(raddot))  raddot  = zero
 
     ra  = (         - 0.641_wp * t          ) * deg2rad
     dec = ( 90.0_wp - 0.557_wp * t          ) * deg2rad
@@ -175,9 +230,28 @@
 
 !*****************************************************************************************
 !>
+!  Second time derivative of the rotation matrix from ICRF to IAU_EARTH.
+
+    pure function icrf_to_iau_earth_ddot(et) result(rotmatddot)
+
+    implicit none
+
+    real(wp),intent(in)     :: et         !! ephemeris time [sec]
+    real(wp),dimension(3,3) :: rotmatddot !! second time derivative of the rotation matrix [1/s^2]
+
+    real(wp) :: w,dec,ra,wdot,decdot,radot,wddot,decddot,raddot
+
+    call iau_earth_angles(et,w,dec,ra,wdot,decdot,radot,wddot,decddot,raddot)
+    rotmatddot = iau_rotation_matrix_ddot(w,dec,ra,wdot,decdot,radot,wddot,decddot,raddot)
+
+    end function icrf_to_iau_earth_ddot
+!*****************************************************************************************
+
+!*****************************************************************************************
+!>
 !  Orientation angles of the IAU_MOON frame, and their time derivatives.
 
-    pure subroutine iau_moon_angles(et,w,dec,ra,wdot,decdot,radot)
+    pure subroutine iau_moon_angles(et,w,dec,ra,wdot,decdot,radot,wddot,decddot,raddot)
 
     implicit none
 
@@ -188,6 +262,9 @@
     real(wp),intent(out) :: wdot    !! time derivative of `w` [rad/s]
     real(wp),intent(out) :: decdot  !! time derivative of `dec` [rad/s]
     real(wp),intent(out) :: radot   !! time derivative of `ra` [rad/s]
+    real(wp),intent(out),optional :: wddot    !! second time derivative of `w` [rad/s^2]
+    real(wp),intent(out),optional :: decddot  !! second time derivative of `dec` [rad/s^2]
+    real(wp),intent(out),optional :: raddot   !! second time derivative of `ra` [rad/s^2]
 
     !> Nutation/precession angles E1-E13 at the J2000 epoch [deg]
     real(wp),dimension(13),parameter :: e0 = [ &
@@ -233,6 +310,10 @@
     decdot = ( 0.0130_wp * sec2century - sum(c_dec * sin(e) * edot) * sec2day ) * deg2rad
     wdot   = ( 13.17635815_wp - 2.8e-12_wp * d + sum(c_w * cos(e) * edot) ) * sec2day * deg2rad
 
+    if (present(raddot))  raddot  = -sum(c_ra  * sin(e) * edot**2) * sec2day**2 * deg2rad
+    if (present(decddot)) decddot = -sum(c_dec * cos(e) * edot**2) * sec2day**2 * deg2rad
+    if (present(wddot))   wddot   = ( -2.8e-12_wp - sum(c_w * sin(e) * edot**2) ) * sec2day**2 * deg2rad
+
     end subroutine iau_moon_angles
 !*****************************************************************************************
 
@@ -274,6 +355,25 @@
     rotmatdot = iau_rotation_matrix_dot(w,dec,ra,wdot,decdot,radot)
 
     end function icrf_to_iau_moon_dot
+!*****************************************************************************************
+
+!*****************************************************************************************
+!>
+!  Second time derivative of the rotation matrix from ICRF to IAU_MOON.
+
+    pure function icrf_to_iau_moon_ddot(et) result(rotmatddot)
+
+    implicit none
+
+    real(wp),intent(in)     :: et         !! ephemeris time [sec]
+    real(wp),dimension(3,3) :: rotmatddot !! second time derivative of the rotation matrix [1/s^2]
+
+    real(wp) :: w,dec,ra,wdot,decdot,radot,wddot,decddot,raddot
+
+    call iau_moon_angles(et,w,dec,ra,wdot,decdot,radot,wddot,decddot,raddot)
+    rotmatddot = iau_rotation_matrix_ddot(w,dec,ra,wdot,decdot,radot,wddot,decddot,raddot)
+
+    end function icrf_to_iau_moon_ddot
 !*****************************************************************************************
 
 !*****************************************************************************************
@@ -342,6 +442,10 @@
                        icrf_to_iau_earth(et+1.0_wp), icrf_to_iau_earth(et-1.0_wp), 2.0_wp)
         call check_dot('icrf_to_iau_moon_dot', icrf_to_iau_moon_dot(et), &
                        icrf_to_iau_moon(et+60.0_wp), icrf_to_iau_moon(et-60.0_wp), 120.0_wp)
+        call check_dot('icrf_to_iau_earth_ddot', icrf_to_iau_earth_ddot(et), &
+                       icrf_to_iau_earth_dot(et+1.0_wp), icrf_to_iau_earth_dot(et-1.0_wp), 2.0_wp)
+        call check_dot('icrf_to_iau_moon_ddot', icrf_to_iau_moon_ddot(et), &
+                       icrf_to_iau_moon_dot(et+60.0_wp), icrf_to_iau_moon_dot(et-60.0_wp), 120.0_wp)
     end do
 
     contains
