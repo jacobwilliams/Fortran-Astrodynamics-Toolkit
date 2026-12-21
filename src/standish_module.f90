@@ -49,6 +49,7 @@
     use kind_module,            only: wp
     use conversion_module,      only: deg2rad,rad2deg,year2day,&
                                       day2sec,au2m,m2km,day2century
+    use vector_module,          only: cross
     use numbers_module,         only: zero,one,two,twopi
     use ephemeris_module,       only: ephemeris_class
     use time_module,            only: et_to_jd
@@ -64,6 +65,7 @@
     contains
         procedure,public :: get_rv => standish_rv_func
         procedure,public :: get_r => standish_r_func
+        procedure,public :: get_rva => standish_rva_func
     end type standish_ephemeris
 
     ! constants
@@ -330,6 +332,59 @@
 
 !*****************************************************************************************
 !>
+!  Return the state and acceleration of the `targ` body relative to
+!  the `obs` body, in the inertial frame [ICRF].
+!
+!  This is the function that can be used in the [[ephemeris_class]].
+!
+!  The acceleration is the exact time derivative of the velocity from [[standish_rv_func]]
+!  (see [[helio]]).
+!
+!@note The velocity of this ephemeris is the two-body velocity for the elements
+!      at the time. Since the elements change with time, it is not exactly the time
+!      derivative of the position (the difference is about `1e-5`, relative).
+
+    subroutine standish_rva_func(me,et,targ,obs,rva,status_ok)
+
+    implicit none
+
+    class(standish_ephemeris),intent(inout) :: me
+    real(wp),intent(in)                     :: et         !! ephemeris time [sec]
+    type(celestial_body),intent(in)         :: targ       !! target body
+    type(celestial_body),intent(in)         :: obs        !! observer body
+    real(wp),dimension(9),intent(out)       :: rva        !! position, velocity, and acceleration of `targ`
+                                                          !! w.r.t. `obs` [km, km/s, km/s^2]
+    logical,intent(out)                     :: status_ok  !! true if there were no problems
+
+    real(wp),dimension(3) :: acc   !! acceleration [km/s^2]
+    real(wp),dimension(3) :: a_targ, a_obs !! heliocentric accelerations [j2000 ecliptic, au/yr^2]
+    real(wp),dimension(6) :: p     !! heliocentric state [j2000 ecliptic, au, au/yr]
+    real(wp),dimension(6) :: a6    !! acceleration [j2000 ecliptic and equatorial, au/yr^2]
+    real(wp) :: jd
+    integer :: itbl
+
+    integer,parameter :: naif_id_sun = 10 !! NAIF ID for the Sun
+
+    rva = zero
+    call me%get_rv(et,targ,obs,rva(1:6),status_ok)
+    if (.not. status_ok .or. targ==obs) return
+
+    jd = et_to_jd(et)
+    a_targ = zero
+    a_obs  = zero
+    if (targ%id/=naif_id_sun) call helio(spice_id_to_standish_id(targ%id), jd, p, itbl, a_targ)
+    if (obs%id/=naif_id_sun)  call helio(spice_id_to_standish_id(obs%id),  jd, p, itbl, a_obs)
+
+    ! convert to ICRF, and to km/s^2:
+    call ec2eq([zero,zero,zero,a_targ-a_obs], a6)
+    acc = a6(4:6) * (au2m * m2km / (year2day*day2sec)**2)
+    rva(7:9) = acc
+
+    end subroutine standish_rva_func
+!*****************************************************************************************
+
+!*****************************************************************************************
+!>
 !  Return the position of the `targ` body relative to
 !  the `obs` body, in the inertial frame [ICRF].
 !
@@ -362,8 +417,20 @@
 !  For planet np and julian date jd and using using table `itbl`,
 !  return j2000 ecliptic position (au) and velocity (au/yr).
 !  in cartesian coordinates (p(1)-p(6)).
+!
+!  Optionally, also return the acceleration, which is the exact time derivative
+!  of the velocity. The velocity \( \mathbf{v} = R \mathbf{u} \) is the
+!  two-body velocity \( \mathbf{u} \) in the orbit plane (a function of
+!  \(a\), \(e\), and the eccentric anomaly \(E\)), rotated by the elements \(\Omega\),
+!  \(i\), and \(\omega = \varpi - \Omega\). All the elements are functions of time, so:
+!
+!  $$ \dot{\mathbf{v}} = R \dot{\mathbf{u}} + \dot{\Omega} \hat{\mathbf{z}} \times \mathbf{v}
+!     + \dot{i} \hat{\mathbf{n}} \times \mathbf{v} + \dot{\omega} \hat{\mathbf{h}} \times \mathbf{v} $$
+!
+!  where \( \hat{\mathbf{n}} \) is the node direction, \( \hat{\mathbf{h}} \) is the orbit normal,
+!  and \( \dot{E} = (\dot{M} + \dot{e} \sin E)/(1 - e \cos E) \) from Kepler's equation.
 
-    pure subroutine helio (np, jd, p, itbl)
+    pure subroutine helio (np, jd, p, itbl, acc)
 
     implicit none
 
@@ -371,17 +438,55 @@
     real(wp), intent (in) :: jd     !! julian date
     real(wp), dimension(6), intent(out) :: p !! position (au)/velocity (au/yr)
     integer, intent (out) :: itbl   !! table used or error if zero
+    real(wp), dimension(3), intent(out), optional :: acc !! acceleration (au/yr^2)
 
-    real(wp),dimension(8) :: z  !! elements [a, e, i, l, w, o, ma, ea]
+    real(wp),dimension(8) :: z    !! elements [a, e, i, l, w, o, ma, ea]
+    real(wp),dimension(8) :: zdot !! time derivatives of `z` (1/yr)
     real(wp),dimension(8) :: po
+    real(wp),dimension(6) :: podot !! time derivative of the velocity in `po`
+    real(wp),dimension(6) :: pe
+    real(wp),dimension(3) :: v,nhat,hhat
+    real(wp) :: s1,c1,s2,vmag,ome,dvdecc,dvdea,si,ci,so,co
 
     z = zero
     po = zero
+    p = zero
+    if (present(acc)) acc = zero
     itbl = tbl (jd)
     if (itbl > 0) then
-        call calcelements (np, jd, itbl, z)
+        call calcelements (np, jd, itbl, z, zdot)
         call el2op (z, po)
         call op2ec (z, po, p)
+
+        if (present(acc)) then
+
+            ! time derivative of the velocity in the orbit plane:
+            ! (u = vmag*[-sin(E), cos(E)*sqrt(1-e^2)], vmag = 2pi/(sqrt(a)*(1-e*cos(E))))
+            s1   = sin(z(8))
+            c1   = cos(z(8))
+            s2   = sqrt(one-z(2)*z(2))
+            ome  = one-z(2)*c1
+            vmag = twopi/(sqrt(z(1))*ome)
+            dvdecc = vmag*c1/ome         ! partial of vmag w.r.t. e
+            dvdea = -vmag*z(2)*s1/ome   ! partial of vmag w.r.t. E
+            podot = zero
+            podot(4) = -s1*(-vmag/(two*z(1))*zdot(1) + dvdecc*zdot(2) + dvdea*zdot(8)) - vmag*c1*zdot(8)
+            podot(5) = c1*s2*(-vmag/(two*z(1))*zdot(1) + dvdecc*zdot(2) + dvdea*zdot(8)) &
+                       - vmag*c1*z(2)/s2*zdot(2) - vmag*s1*s2*zdot(8)
+            call op2ec (z, podot, pe)
+
+            ! the rotation of the orbit:
+            v    = p(4:6)
+            si   = sin(z(3))
+            ci   = cos(z(3))
+            so   = sin(z(6))
+            co   = cos(z(6))
+            nhat = [co, so, zero]
+            hhat = [so*si, -co*si, ci]
+            acc  = pe(4:6) + zdot(6)*cross([zero,zero,one],v) + zdot(3)*cross(nhat,v) + &
+                   (zdot(5)-zdot(6))*cross(hhat,v)
+
+        end if
     end if
 
     end subroutine helio
@@ -453,9 +558,10 @@
 
 !*****************************************************************************************
 !>
-!  Calculate current elements `z(jd)` for planet `j` from jpl data
+!  Calculate current elements `z(jd)` for planet `j` from jpl data,
+!  and optionally their time derivatives.
 
-    pure subroutine calcelements (np, jd, itbl, z)
+    pure subroutine calcelements (np, jd, itbl, z, zdot)
 
     implicit none
 
@@ -472,10 +578,13 @@
                                               !!  * o = longitude of ascending mode (rad)
                                               !!  * ma = mean anomaly (rad)
                                               !!  * ea = eccentric anomaly (rad)
+    real(wp), dimension(8), intent(out), optional :: zdot  !! time derivatives of `z` (per year)
 
     integer :: i   !! counter
     real(wp) :: t  !! centuries since epoch
     real(wp) :: tz !! perturbation term
+    real(wp) :: tzdot !! time derivative of `tz` (per century)
+    real(wp),parameter :: century2year = year2day*day2century !! to convert rates per century to per year
 
     t = (jd-epoch) * day2century
 
@@ -489,12 +598,23 @@
         tz =  eph_set(itbl)%o(13, np) * t ** 2 + &
               eph_set(itbl)%o(14, np) * cos(eph_set(itbl)%o(16, np)*t) + &
               eph_set(itbl)%o(15, np) * sin(eph_set(itbl)%o(16, np)*t)
+        tzdot = two * eph_set(itbl)%o(13, np) * t + eph_set(itbl)%o(16, np) * &
+                ( - eph_set(itbl)%o(14, np) * sin(eph_set(itbl)%o(16, np)*t) &
+                  + eph_set(itbl)%o(15, np) * cos(eph_set(itbl)%o(16, np)*t) )
     else
         tz = zero
+        tzdot = zero
     end if
 
     z (7) = modulo ((z(4)-z(5)+tz), twopi)  ! mean anomaly
     z (8) = kepler (z(7), z(2))             ! eccentric anomaly
+
+    if (present(zdot)) then
+        zdot(1:6) = eph_set(itbl)%o(7:12, np) * century2year
+        zdot(7)   = zdot(4) - zdot(5) + tzdot * century2year
+        ! from kepler's equation, ma = ea - e*sin(ea):
+        zdot(8)   = (zdot(7) + zdot(2)*sin(z(8))) / (one - z(2)*cos(z(8)))
+    end if
 
     end subroutine calcelements
 !*****************************************************************************************

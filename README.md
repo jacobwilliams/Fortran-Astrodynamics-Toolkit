@@ -26,12 +26,14 @@ The **Fortran Astrodynamics Toolkit** is a comprehensive library, written in mod
    - [x] solar radiation pressure
    - [x] atmospheric drag
    - [x] finite burn maneuvers (with partials)
-   - [ ] relativistic effects
+   - [x] relativistic correction (with partials)
  * Reference frames
    - [x] IAU_EARTH
    - [x] IAU_MOON
+   - [x] two-body rotating and pulsating frames
+   - [x] frame transformations (with partials w.r.t. the state and epochs)
  * Celestial Body Ephemerides
-   - [x] JPLEPH
+   - [x] JPLEPH (with accelerations)
    - [x] SPICE
    - [x] Analytical Moon w.r.t Earth
    - [x] Analytical solar system primary bodies
@@ -40,7 +42,7 @@ The **Fortran Astrodynamics Toolkit** is a comprehensive library, written in mod
    - [x] Clohessy-Wiltshire
    - [x] Modified equinoctial elements
  * Misc
-   - [x] orbital element conversions
+   - [x] orbital element conversions (with partials)
    - [x] halo orbits
    - [x] solar eclipsing
    - [ ] targeting and optimization
@@ -55,6 +57,7 @@ The Fortran Astrodynamics Toolkit can be used in conjunction with other Fortran 
 * [brouwer-elements](https://github.com/jacobwilliams/brouwer-elements): Brouwer-Lyddane mean orbital elements.
 * [vkframes](https://github.com/jacobwilliams/vkframes): Advanced 3D trajectory simulation with VulkanSceneGraph.
 * [pepper](https://github.com/jacobwilliams/pepper): Planetary Ephemerides, Positions, Pointing, Events & Rotations. A modern Fortran reimagining of SPICELIB.
+* [nlesolver-fortran](https://github.com/jacobwilliams/nlesolver-fortran): Nonlinear Equation Solver with Modern Fortran.
 
 ## Examples
 

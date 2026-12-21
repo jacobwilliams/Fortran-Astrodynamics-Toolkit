@@ -22,6 +22,7 @@
 !  | [[zonal_gravity_force]]      | central body J2, J3, J4        | [[gravity_j2_j3_j4]]    | [[pines_gravity]]               |
 !  | [[geopotential_force]]       | central body spherical harmonics | any [[geopotential_model]] | [[pines_gravity]]          |
 !  | [[third_body_force]]         | third-body point mass          | [[third_body_gravity_alt]] or [[third_body_gravity]] | [[third_body_gravity_gradient]] |
+!  | [[relativistic_force]]       | relativistic corrections       | [[relativistic_acceleration]], [[lense_thirring_acceleration]], [[de_sitter_acceleration]] | (the same routines) |
 !  | [[drag_force]]               | atmospheric drag               | [[drag_acceleration]], with any [[atmosphere_class]] | [[drag_acceleration]] |
 !  | [[solar_radiation_force]]    | solar radiation pressure, with eclipses | [[solar_radiation_pressure]] | [[pointmass_gravity_gradient]], [[solar_fraction_alt]] |
 !  | [[maneuver_force]]           | finite burn (see [[maneuver_module]]) | any [[engine_class]] and [[control_law_class]] | [[maneuver_force]] |
@@ -120,7 +121,9 @@
     use ephemeris_module,      only: ephemeris_class
     use vector_module,         only: cross,cross_matrix,outer_product,unit
     use geodesy_module,        only: heikkinen
-    use gravity_module,        only: third_body_gravity,third_body_gravity_alt,gravity_j2_j3_j4
+    use gravity_module,        only: third_body_gravity,third_body_gravity_alt,gravity_j2_j3_j4,&
+                                     relativistic_acceleration,lense_thirring_acceleration,&
+                                     de_sitter_acceleration
     use geopotential_module,   only: geopotential_model,geopotential_model_matrix_coeff
     use drag_module,           only: drag_acceleration,exponential_atmosphere
     use lighting_module,       only: solar_radiation_pressure,solar_fraction,&
@@ -218,6 +221,28 @@
         procedure,public :: get_acc    => third_body_acc
     end type third_body_force
 
+    type,extends(body_fixed_force_class),public :: relativistic_force
+        !! Relativistic correction to the gravity of the central body. This doesn't
+        !! include the Newtonian gravity, so it is used along with one of the forces that does.
+        !!
+        !! The Schwarzschild term ([[relativistic_acceleration]]) is always included.
+        !! The other two are optional.
+        real(wp) :: mu = zero !! gravitational parameter [km^3/s^2].
+                              !! If zero, the value from the central body of the
+                              !! [[force_model_class]] is used.
+        logical  :: de_sitter = .false. !! include the effect of the motion of the central body around
+                                        !! the Sun ([[de_sitter_acceleration]]). Requires an ephemeris.
+                                        !! (It is zero if the central body is the Sun.)
+        real(wp) :: angular_momentum = zero !! angular momentum of the central body per unit mass, about the
+                                            !! body-fixed z-axis [km^2/s] (negative if the rotation is
+                                            !! clockwise about this axis). If not zero, then include
+                                            !! the effect of the rotation of the central body
+                                            !! ([[lense_thirring_acceleration]]).
+    contains
+        procedure,public :: initialize => initialize_relativistic
+        procedure,public :: get_acc    => relativistic_acc
+    end type relativistic_force
+
     type,abstract,public :: atmosphere_class
         !! The base abstract class for an atmospheric density model.
     contains
@@ -280,7 +305,8 @@
                                 !! (required for drag, solar radiation pressure, and maneuvers,
                                 !! unless it is an input or part of the state)
         class(ephemeris_class),pointer :: eph => null() !! the ephemeris
-                                !! (required for third bodies and solar radiation pressure)
+                                !! (required for third bodies, solar radiation pressure,
+                                !! and the de Sitter relativistic correction)
         type(force_container),dimension(:),allocatable :: forces !! the list of forces, in the order
                                                                  !! they were added
         character(len=:),allocatable :: error_message !! describes the last error, if there was one
@@ -1358,6 +1384,94 @@
     if (present(drho_dr)) drho_dr = drho_dh * up
 
     end subroutine exponential_atmosphere_density
+!*****************************************************************************************
+
+!*****************************************************************************************
+!>
+!  Initialize a [[relativistic_force]].
+
+    subroutine initialize_relativistic(me,mu,de_sitter,angular_momentum,icrf_to_body)
+
+    implicit none
+
+    class(relativistic_force),intent(out) :: me
+    real(wp),intent(in),optional :: mu !! gravitational parameter [km^3/s^2]. If not present, the
+                                       !! value from the central body of the force model is used.
+    logical,intent(in),optional  :: de_sitter !! include the effect of the motion of the central body
+                                              !! around the Sun [default is false]
+    real(wp),intent(in),optional :: angular_momentum !! angular momentum of the central body per unit mass,
+                                                     !! about the body-fixed z-axis [km^2/s], to include the
+                                                     !! effect of its rotation (about 980 for the Earth)
+                                                     !! [default is 0, which is no effect]
+    procedure(rotation_func),optional :: icrf_to_body !! ICRF to body-fixed rotation matrix function
+                                                      !! (only used with `angular_momentum`)
+
+    me%name = 'relativistic correction'
+    if (present(mu)) me%mu = mu
+    if (present(de_sitter)) me%de_sitter = de_sitter
+    if (present(angular_momentum)) me%angular_momentum = angular_momentum
+    if (present(icrf_to_body)) me%icrf_to_body => icrf_to_body
+
+    end subroutine initialize_relativistic
+!*****************************************************************************************
+
+!*****************************************************************************************
+!>
+!  Acceleration due to a [[relativistic_force]].
+
+    subroutine relativistic_acc(me,et,rv,mass,central_body,eph,acc,status_ok,dadr,dadv,dadm)
+
+    implicit none
+
+    class(relativistic_force),intent(inout)      :: me
+    real(wp),intent(in)                          :: et
+    real(wp),dimension(6),intent(in)             :: rv
+    real(wp),intent(in)                          :: mass
+    type(celestial_body),intent(in)              :: central_body
+    class(ephemeris_class),pointer,intent(in)    :: eph
+    real(wp),dimension(3),intent(out)            :: acc
+    logical,intent(out)                          :: status_ok
+    real(wp),dimension(3,3),intent(out),optional :: dadr
+    real(wp),dimension(3,3),intent(out),optional :: dadv
+    real(wp),dimension(3),intent(out),optional   :: dadm
+
+    real(wp),dimension(3,3) :: rotmat !! ICRF to body-fixed
+    real(wp),dimension(3,3) :: ar     !! partial of `a` w.r.t. position
+    real(wp),dimension(3,3) :: av     !! partial of `a` w.r.t. velocity
+    real(wp),dimension(3)   :: a      !! acceleration due to one of the terms
+    real(wp),dimension(6)   :: rv_sun !! state of the Sun w.r.t. the central body [km, km/s]
+    real(wp) :: mu                    !! gravitational parameter
+
+    mu = me%mu
+    if (mu==zero) mu = central_body%mu
+
+    status_ok = .true.
+    call relativistic_acceleration(rv(1:3),rv(4:6),mu,acc,dadr,dadv)
+    if (present(dadm)) dadm = zero
+
+    if (me%angular_momentum/=zero) then
+        rotmat = me%get_rotation(et)  ! (the third row is the body z-axis in the ICRF)
+        call lense_thirring_acceleration(rv(1:3),rv(4:6),mu,me%angular_momentum*rotmat(3,:),a,ar,av)
+        acc = acc + a
+        if (present(dadr)) dadr = dadr + ar
+        if (present(dadv)) dadv = dadv + av
+    end if
+
+    if (me%de_sitter .and. central_body/=body_sun) then
+        status_ok = associated(eph)
+        if (status_ok) call eph%get_rv(et,body_sun,central_body,rv_sun,status_ok)
+        if (.not. status_ok) then
+            acc = zero
+            if (present(dadr)) dadr = zero
+            if (present(dadv)) dadv = zero
+            return
+        end if
+        call de_sitter_acceleration(rv(4:6),-rv_sun(1:3),-rv_sun(4:6),body_sun%mu,a,av)
+        acc = acc + a
+        if (present(dadv)) dadv = dadv + av
+    end if
+
+    end subroutine relativistic_acc
 !*****************************************************************************************
 
 !*****************************************************************************************

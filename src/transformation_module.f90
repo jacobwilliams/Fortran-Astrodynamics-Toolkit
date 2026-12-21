@@ -65,6 +65,8 @@
         type(celestial_body) :: secondary_body = body_moon  !! the secondary body used to construct the frame
         integer :: center = center_at_barycenter  !! the frame center (can be primary_body,secondary_body, or barycenter)
         real(wp),dimension(6) :: rv12 = zero  !! [r,v] of secondary body w.r.t. primary body
+        real(wp),dimension(3) :: a12 = zero   !! acceleration of secondary body w.r.t. primary body
+                                              !! (only computed for the derivatives w.r.t. the frame epoch)
         logical :: inertial = .false. !! to make it a quasi-inertial frame (cdot is zero)
     contains
         procedure :: from_primary_to_center
@@ -130,17 +132,23 @@
     end interface ecliptic_frame
 
     abstract interface
-        subroutine c_cdot_func(me,eph,to_icrf,c,cdot,status_ok)
+        subroutine c_cdot_func(me,eph,to_icrf,c,cdot,status_ok,c_et,cdot_et)
             import :: wp,reference_frame,ephemeris_class
             implicit none
             class(reference_frame),intent(inout)         :: me
             class(ephemeris_class),intent(inout)         :: eph     !! for ephemeris computations
                                                                     !! (assumed to have already
                                                                     !! been initialized)
-            logical,intent(in)                           :: to_icrf
-            real(wp),dimension(3,3),intent(out)          :: c
-            real(wp),dimension(3,3),intent(out),optional :: cdot
+            logical,intent(in)                           :: to_icrf !! if true, the matrices are for
+                                                                    !! frame -> ICRF, otherwise ICRF -> frame
+            real(wp),dimension(3,3),intent(out)          :: c       !! the rotation matrix
+            real(wp),dimension(3,3),intent(out),optional :: cdot    !! the time derivative of `c`
+                                                                    !! used for the velocity transformation
             logical,intent(out)                          :: status_ok
+            real(wp),dimension(3,3),intent(out),optional :: c_et    !! derivative of `c` w.r.t.
+                                                                    !! the frame epoch `me%et`
+            real(wp),dimension(3,3),intent(out),optional :: cdot_et !! derivative of `cdot` w.r.t.
+                                                                    !! the frame epoch `me%et`
         end subroutine c_cdot_func
     end interface
 
@@ -294,28 +302,65 @@
 !  be defined at a different epoch. The `et` ephemeris time is the time
 !  the transformation is to be done, and accounts for the motion of the two
 !  frame centers from `from%et` and `to%et` to `et`.
+!
+!### Partial derivatives
+!
+!  * `jac` is the Jacobian of `rv_out` w.r.t. `rv`:
+!    \( \left[ \begin{array}{cc} \mathbf{C} & \mathbf{0} \\
+!                                \dot{\mathbf{C}} & \mathbf{C} \end{array} \right] \)
+!  * `jac_et` are the partial derivatives of `rv_out` w.r.t. the three epochs:
+!     1. `et`, the time of the transformation (the motion of the two frame centers,
+!        which requires their relative acceleration from the ephemeris `get_rva`),
+!     2. `from%et`, the epoch of the `from` frame (the motion of its axes), and
+!     3. `to%et`, the epoch of the `to` frame (the motion of its axes).
+!
+!    If both frames are defined at the time of the transformation, the total derivative
+!    w.r.t. that time is `sum(jac_et,dim=2)`. For an inertial frame, its column is zero.
+!
+!    These are the derivatives of what is computed here, so they treat the ephemeris
+!    velocity as the derivative of its position, and they include the rotation of the
+!    orbit plane for the [[two_body_rotating_frame]] axes (which is not included
+!    in its angular velocity; see the note there).
 
-    subroutine transform(from,rv,to,et,eph,rv_out,status_ok)
+    subroutine transform(from,rv,to,et,eph,rv_out,status_ok,jac,jac_et)
 
     implicit none
 
     class(reference_frame),intent(inout) :: from
-    real(wp),dimension(6),intent(in)     :: rv
+    real(wp),dimension(6),intent(in)     :: rv      !! state in the `from` frame [km, km/s]
     class(reference_frame),intent(inout) :: to
     real(wp),intent(in)                  :: et      !! the time of the transformation [sec]
     class(ephemeris_class),intent(inout) :: eph     !! for ephemeris computations (assumed to have already been initialized)
-    real(wp),dimension(6),intent(out)    :: rv_out
+    real(wp),dimension(6),intent(out)    :: rv_out  !! state in the `to` frame [km, km/s]
     logical,intent(out)                  :: status_ok
+    real(wp),dimension(6,6),intent(out),optional :: jac     !! partial derivative of `rv_out` w.r.t. `rv`
+    real(wp),dimension(6,3),intent(out),optional :: jac_et  !! partial derivatives of `rv_out` w.r.t.
+                                                            !! `et`, `from%et`, and `to%et` (the columns)
+                                                            !! [km/s, km/s^2]
 
     ! local variables
     real(wp), dimension(3,3) :: c, cdot
     real(wp), dimension(3,3) :: rot1, rotd1
     real(wp), dimension(3,3) :: rot2, rotd2
+    real(wp), dimension(3,3) :: rot1_et, rotd1_et !! derivatives of `rot1` and `rotd1` w.r.t. `from%et`
+    real(wp), dimension(3,3) :: rot2_et, rotd2_et !! derivatives of `rot2` and `rotd2` w.r.t. `to%et`
     real(wp), dimension(3)   :: rc21_out, vc21_out
     real(wp), dimension(3)   :: rc21_icrf, vc21_icrf
+    real(wp), dimension(3)   :: ac21_icrf !! acceleration of the `from` frame center w.r.t. the `to` frame center
+    real(wp), dimension(3)   :: r1, v1    !! state w.r.t. the `to` frame center, in the inertial frame
+    logical :: need_et !! if the epoch partials are needed
+
+    need_et = present(jac_et)
+    if (present(jac))    jac    = zero
+    if (present(jac_et)) jac_et = zero
 
     ! rotation matrix: input -> inertial
-    call from%get_c_cdot(eph=eph,to_icrf=.true.,c=rot1,cdot=rotd1,status_ok=status_ok)
+    if (need_et) then
+        call from%get_c_cdot(eph=eph,to_icrf=.true.,c=rot1,cdot=rotd1,status_ok=status_ok,&
+                             c_et=rot1_et,cdot_et=rotd1_et)
+    else
+        call from%get_c_cdot(eph=eph,to_icrf=.true.,c=rot1,cdot=rotd1,status_ok=status_ok)
+    end if
     if (.not. status_ok) then
         write(error_unit,'(A)') 'Error in transform: '//&
                         'Could not compute rotation matrix from FROM frame to inertial.'
@@ -323,7 +368,12 @@
         return
     end if
     ! rotation matrix: inertial -> output
-    call to%get_c_cdot(eph=eph,to_icrf=.false.,c=rot2,cdot=rotd2,status_ok=status_ok)
+    if (need_et) then
+        call to%get_c_cdot(eph=eph,to_icrf=.false.,c=rot2,cdot=rotd2,status_ok=status_ok,&
+                           c_et=rot2_et,cdot_et=rotd2_et)
+    else
+        call to%get_c_cdot(eph=eph,to_icrf=.false.,c=rot2,cdot=rotd2,status_ok=status_ok)
+    end if
     if (.not. status_ok) then
         write(error_unit,'(A)') 'Error in transform: '//&
                         'Could not compute rotation matrix from inertial to TO frame.'
@@ -337,8 +387,13 @@
 
     ! get the state of the `from` frame center w.r.t. the `to` frame center,
     ! at the transformation time:
-    call rvcto_rvcfrom_icrf(from, to, eph, et, &
-                rc21_icrf, vc21_icrf, status_ok)
+    if (need_et) then
+        call rvcto_rvcfrom_icrf(from, to, eph, et, &
+                    rc21_icrf, vc21_icrf, status_ok, ac21_icrf)
+    else
+        call rvcto_rvcfrom_icrf(from, to, eph, et, &
+                    rc21_icrf, vc21_icrf, status_ok)
+    end if
 
     if (status_ok) then
 
@@ -350,6 +405,27 @@
         rv_out(1:3) = matmul(c, rv(1:3)) + rc21_out
         rv_out(4:6) = matmul(c, rv(4:6)) + matmul(cdot,rv(1:3)) + vc21_out
 
+        if (present(jac)) then
+            jac(1:3,1:3) = c
+            jac(4:6,1:3) = cdot
+            jac(4:6,4:6) = c
+        end if
+
+        if (need_et) then
+            ! the time of the transformation (the motion of the frame centers):
+            jac_et(1:3,1) = matmul(rot2, vc21_icrf)
+            jac_et(4:6,1) = matmul(rotd2, vc21_icrf) + matmul(rot2, ac21_icrf)
+            ! the epoch of the `from` frame:
+            jac_et(1:3,2) = matmul(rot2, matmul(rot1_et, rv(1:3)))
+            jac_et(4:6,2) = matmul(rot2, matmul(rot1_et, rv(4:6))) + &
+                            matmul(matmul(rotd2, rot1_et) + matmul(rot2, rotd1_et), rv(1:3))
+            ! the epoch of the `to` frame:
+            r1 = matmul(rot1, rv(1:3)) + rc21_icrf
+            v1 = matmul(rot1, rv(4:6)) + matmul(rotd1, rv(1:3)) + vc21_icrf
+            jac_et(1:3,3) = matmul(rot2_et, r1)
+            jac_et(4:6,3) = matmul(rotd2_et, r1) + matmul(rot2_et, v1)
+        end if
+
     else !error
         rv_out = zero
     end if
@@ -358,7 +434,7 @@
 !********************************************************************************
 
 !********************************************************************************
-    subroutine rvcto_rvcfrom_icrf(from, to, eph, et, rc21, vc21, status_ok)
+    subroutine rvcto_rvcfrom_icrf(from, to, eph, et, rc21, vc21, status_ok, ac21)
 
     !! Returns the state of the `from` frame center w.r.t. the `to` frame center,
     !! at the specified ephemeris time `et`.
@@ -372,22 +448,40 @@
     real(wp),dimension(3),intent(out)    :: rc21      !! position of `from` frame center w.r.t. `to` frame center
     real(wp),dimension(3),intent(out)    :: vc21      !! velocity of `from` frame center w.r.t. `to` frame center
     logical,intent(out)                  :: status_ok !! true if there were no errors
+    real(wp),dimension(3),intent(out),optional :: ac21 !! acceleration of `from` frame center w.r.t.
+                                                       !! `to` frame center
 
     ! local variables
     real(wp),dimension(6) :: rvc1  !! inertial state of `from` frame center w.r.t. `from` primary body
     real(wp),dimension(6) :: rvc2  !! inertial state of `to`   frame center w.r.t. `to`   primary body
     real(wp),dimension(6) :: rvb21 !! inertial state of `from` primary body w.r.t. `to`   primary body
     real(wp),dimension(6) :: rvc21 !! inertial state of `from` frame center w.r.t. `to`   frame center
+    real(wp),dimension(9) :: rvab21 !! `rvb21` and its acceleration
+    real(wp),dimension(3) :: ac1   !! acceleration of `from` frame center w.r.t. `from` primary body
+    real(wp),dimension(3) :: ac2   !! acceleration of `to`   frame center w.r.t. `to`   primary body
+
+    if (present(ac21)) ac21 = zero
+    ac1 = zero
+    ac2 = zero
 
     ! get TO primary body -> FROM primary body state [inertial]
-    call eph%get_rv(et,from%primary_body,to%primary_body,rvb21,status_ok)
+    if (present(ac21)) then
+        call eph%get_rva(et,from%primary_body,to%primary_body,rvab21,status_ok)
+        rvb21 = rvab21(1:6)
+    else
+        call eph%get_rv(et,from%primary_body,to%primary_body,rvb21,status_ok)
+    end if
     if (status_ok) then
 
         ! currently, only the two-body rotating frames may be
         ! centered somewhere other than the primary body.
         select type (from)
         class is (two_body_rotating_frame)
-            call from%from_primary_to_center(eph,et,rvc1,status_ok)
+            if (present(ac21)) then
+                call from%from_primary_to_center(eph,et,rvc1,status_ok,ac1)
+            else
+                call from%from_primary_to_center(eph,et,rvc1,status_ok)
+            end if
         class default
             rvc1 = zero
         end select
@@ -396,7 +490,11 @@
 
             select type (to)
             class is (two_body_rotating_frame)
-                call to%from_primary_to_center(eph,et,rvc2,status_ok)
+                if (present(ac21)) then
+                    call to%from_primary_to_center(eph,et,rvc2,status_ok,ac2)
+                else
+                    call to%from_primary_to_center(eph,et,rvc2,status_ok)
+                end if
             class default
                 rvc2 = zero
             end select
@@ -405,6 +503,7 @@
                 rvc21 = rvb21 + rvc1 - rvc2
                 rc21  = rvc21(1:3)
                 vc21  = rvc21(4:6)
+                if (present(ac21)) ac21 = rvab21(7:9) + ac1 - ac2
                 return
             else
                 write(error_unit,'(A)') 'Error in rvcto_rvcfrom_icrf: '//&
@@ -422,14 +521,15 @@
     end if
 
     ! we end up here if there was an error:
-    rc21  = zero
+    rc21 = zero
     vc21 = zero
+    if (present(ac21)) ac21 = zero
 
     end subroutine rvcto_rvcfrom_icrf
 !********************************************************************************
 
 !********************************************************************************
-    subroutine from_primary_to_center(me,eph,et,rc,status_ok)
+    subroutine from_primary_to_center(me,eph,et,rc,status_ok,ac)
 
     !! returns the state of the frame center w.r.t. the frame primary body.
 
@@ -440,9 +540,14 @@
     real(wp),intent(in)                       :: et         !! ephemeris time [sec]
     real(wp),dimension(6),intent(out)         :: rc         !! state of frame center w.r.t. primary body [inertial]
     logical,intent(out)                       :: status_ok  !! true if no errors.
+    real(wp),dimension(3),intent(out),optional :: ac        !! acceleration of frame center w.r.t.
+                                                            !! primary body [inertial]
 
     real(wp) :: mu1 !! gravitational parameter of primary body
     real(wp) :: mu2 !! gravitational parameter of secondary body
+    real(wp),dimension(9) :: rva !! state and acceleration of secondary body w.r.t. primary body
+
+    if (present(ac)) ac = zero
 
     if (me%center == center_at_primary_body) then
         rc = zero
@@ -450,12 +555,19 @@
     else
 
         ! primary body -> secondary body state [inertial]:
-        call eph%get_rv(et,me%secondary_body,me%primary_body,rc,status_ok)
+        if (present(ac)) then
+            call eph%get_rva(et,me%secondary_body,me%primary_body,rva,status_ok)
+            rc = rva(1:6)
+            ac = rva(7:9)
+        else
+            call eph%get_rv(et,me%secondary_body,me%primary_body,rc,status_ok)
+        end if
         if (status_ok) then
             if (me%center == center_at_barycenter) then
                 mu1 = me%primary_body%mu
                 mu2 = me%secondary_body%mu
                 rc = rc * ( mu2/(mu1 + mu2) )
+                if (present(ac)) ac = ac * ( mu2/(mu1 + mu2) )
             elseif (me%center == center_at_secondary_body) then
                 !frame center is secondary body (rc already computed)
             else
@@ -471,9 +583,14 @@
 !********************************************************************************
 
 !********************************************************************************
-    subroutine get_c_cdot_two_body_rotating(me,eph,to_icrf,c,cdot,status_ok)
+    subroutine get_c_cdot_two_body_rotating(me,eph,to_icrf,c,cdot,status_ok,c_et,cdot_et)
 
     !! rotation matrix for ROTATING <-> ICRF
+    !!
+    !! The derivative of `c` w.r.t. the frame epoch (`c_et`) is the full derivative,
+    !! including the rotation of the orbit plane, so it requires the acceleration
+    !! of the secondary body w.r.t. the primary body (from the ephemeris `get_rva`).
+    !! `cdot` uses the usual angular velocity (`r x v / r**2`), which does not include it.
 
     implicit none
 
@@ -483,19 +600,37 @@
     real(wp),dimension(3,3),intent(out)          :: c
     real(wp),dimension(3,3),intent(out),optional :: cdot
     logical,intent(out)                          :: status_ok
+    real(wp),dimension(3,3),intent(out),optional :: c_et    !! derivative of `c` w.r.t. `me%et`
+    real(wp),dimension(3,3),intent(out),optional :: cdot_et !! derivative of `cdot` w.r.t. `me%et`
 
     real(wp),dimension(3) :: r         !! position of secondary body w.r.t. primary body [inertial frame]
     real(wp),dimension(3) :: v         !! velocity of secondary body w.r.t. primary body [inertial frame]
+    real(wp),dimension(3) :: a         !! acceleration of secondary body w.r.t. primary body [inertial frame]
     real(wp),dimension(3) :: h         !! angular momentum vector
+    real(wp),dimension(3) :: hdot      !! time derivative of `h`
     real(wp),dimension(3) :: w         !! angular velocity of frame
-    logical               :: need_cdot !! if we need to compute `cdot`
+    real(wp),dimension(3) :: wdot      !! time derivative of `w`
+    logical               :: need_et   !! if we need to compute the derivatives w.r.t. the epoch
     real(wp),dimension(3) :: rhat      !! `r` unit vector
     real(wp),dimension(3) :: hhat      !! `h` unit vector
+    real(wp),dimension(3) :: rhatdot   !! time derivative of `rhat`
+    real(wp),dimension(3) :: hhatdot   !! time derivative of `hhat`
+    real(wp),dimension(9) :: rva       !! state and acceleration of secondary body w.r.t. primary body
+    real(wp),dimension(3,3) :: cd      !! `cdot`
+    real(wp),dimension(3,3) :: ce      !! `c_et`
+    real(wp),dimension(3,3) :: cde     !! `cdot_et`
+    real(wp) :: r2                     !! `r` magnitude squared
 
-    need_cdot = present(cdot)
+    need_et = present(c_et) .or. present(cdot_et)
 
     ! get position & velocity of secondary body w.r.t. primary body, in the inertial frame
-    call eph%get_rv(me%et,me%secondary_body,me%primary_body,me%rv12,status_ok)
+    if (need_et) then
+        call eph%get_rva(me%et,me%secondary_body,me%primary_body,rva,status_ok)
+        me%rv12 = rva(1:6)
+        me%a12  = rva(7:9)
+    else
+        call eph%get_rv(me%et,me%secondary_body,me%primary_body,me%rv12,status_ok)
+    end if
 
     if (status_ok) then
 
@@ -507,34 +642,59 @@
         c(1,:) = rhat
         c(3,:) = hhat
         c(2,:) = cross(hhat,rhat)
+        r2     = dot_product(r,r)
+        w      = h / r2                     ! see: https://en.wikipedia.org/wiki/Angular_velocity
 
-        if (need_cdot) then
+        if (me%inertial) then
+            ! quasi inertial frame
+            cd = zero
+        else
+            cd = -matmul(c,cross_matrix(w)) ! see: http://arxiv.org/pdf/1311.6010.pdf
+        end if
+
+        if (need_et) then
+            a       = me%a12
+            hdot    = cross(r,a)
+            rhatdot = (v - rhat*dot_product(rhat,v)) / sqrt(r2)
+            hhatdot = (hdot - hhat*dot_product(hhat,hdot)) / norm2(h)
+            ce(1,:) = rhatdot
+            ce(2,:) = cross(hhatdot,rhat) + cross(hhat,rhatdot)
+            ce(3,:) = hhatdot
             if (me%inertial) then
-                ! quasi inertial frame
-                cdot = zero
+                cde = zero
             else
-                w = h / dot_product(r,r)            ! see: https://en.wikipedia.org/wiki/Angular_velocity
-                cdot = -matmul(c,cross_matrix(w))   ! see: http://arxiv.org/pdf/1311.6010.pdf
+                wdot = hdot/r2 - two*dot_product(r,v)*h/r2**2
+                cde  = -matmul(ce,cross_matrix(w)) - matmul(c,cross_matrix(wdot))
             end if
         end if
 
         if (to_icrf) then
             c = transpose(c)
-            if (need_cdot) cdot = transpose(cdot)
+            cd = transpose(cd)
+            if (need_et) then
+                ce  = transpose(ce)
+                cde = transpose(cde)
+            end if
         end if
+
+        if (present(cdot))    cdot    = cd
+        if (present(c_et))    c_et    = ce
+        if (present(cdot_et)) cdot_et = cde
 
     else
         write(error_unit,'(A)') 'Error in get_c_cdot_two_body_rotating: '//&
                                 'Could not compute rotation matrix.'
         c = zero
-        if (need_cdot) cdot = zero
+        if (present(cdot))    cdot    = zero
+        if (present(c_et))    c_et    = zero
+        if (present(cdot_et)) cdot_et = zero
     end if
 
     end subroutine get_c_cdot_two_body_rotating
 !********************************************************************************
 
 !********************************************************************************
-    subroutine get_c_cdot_two_body_rotating_pulsating(me,eph,to_icrf,c,cdot,status_ok)
+    subroutine get_c_cdot_two_body_rotating_pulsating(me,eph,to_icrf,c,cdot,status_ok,c_et,cdot_et)
 
     !! rotation matrix for ROTATING_PULSATING <-> ICRF
 
@@ -546,26 +706,39 @@
     real(wp),dimension(3,3),intent(out)                    :: c
     real(wp),dimension(3,3),intent(out),optional           :: cdot
     logical,intent(out)                                    :: status_ok
+    real(wp),dimension(3,3),intent(out),optional           :: c_et    !! derivative of `c` w.r.t. `me%et`
+    real(wp),dimension(3,3),intent(out),optional           :: cdot_et !! derivative of `cdot` w.r.t. `me%et`
 
     ! local variables
-    real(wp),dimension(3,3) :: cr, crdot
-    real(wp),dimension(3) :: r12,v12
-    real(wp) :: r12mag,factor
-    logical :: need_cdot
+    real(wp),dimension(3,3) :: cr, crdot  !! the rotating frame matrices
+    real(wp),dimension(3,3) :: cr_et, crdot_et !! their derivatives w.r.t. the frame epoch
+    real(wp),dimension(3) :: r12,v12,a12
+    real(wp) :: r12mag  !! distance between the bodies
+    real(wp) :: factor  !! the scale factor for the matrices
+    real(wp) :: sgn     !! +1 for to ICRF, -1 for from ICRF
+    real(wp) :: q       !! `dot(r,v)/r**2` (the time derivative of `factor` is `sgn*q*factor`)
+    real(wp) :: qdot    !! time derivative of `q`
+    logical :: need_cdot, need_et
 
     need_cdot = present(cdot)
+    need_et   = present(c_et) .or. present(cdot_et)
 
     if (me%scale <= zero) then
         write(error_unit,'(A)') 'Error in get_c_cdot_two_body_rotating_pulsating: '//&
                                 'scale factor must be > 0.'
         c = zero
         if (need_cdot) cdot = zero
+        if (present(c_et))    c_et    = zero
+        if (present(cdot_et)) cdot_et = zero
         status_ok = .false.
         return
     end if
 
     ! rotating frame transformation matrices:
-    if (need_cdot) then
+    if (need_et) then
+        call me%two_body_rotating_frame%get_c_cdot(eph,to_icrf,cr,crdot,status_ok=status_ok,&
+                                                   c_et=cr_et,cdot_et=crdot_et)
+    else if (need_cdot) then
         call me%two_body_rotating_frame%get_c_cdot(eph,to_icrf,cr,crdot,status_ok=status_ok)
     else
         call me%two_body_rotating_frame%get_c_cdot(eph,to_icrf,cr,status_ok=status_ok)
@@ -576,15 +749,25 @@
         r12    = me%rv12(1:3) ! was computed in get_c_cdot_two_body_rotating
         v12    = me%rv12(4:6)
         r12mag = norm2(r12)
+        q      = dot_product(v12,r12)/(r12mag**2)
 
         if (to_icrf) then
             factor = r12mag/me%scale
-            c = factor*cr
-            if (need_cdot) cdot = factor*(dot_product(v12,r12)*cr/(r12mag**2)+crdot)
+            sgn    = one
         else
             factor = me%scale/r12mag
-            c = factor*cr
-            if (need_cdot) cdot = factor*(-dot_product(v12,r12)*cr/(r12mag**2)+crdot)
+            sgn    = -one
+        end if
+
+        c = factor*cr
+        if (need_cdot) cdot = factor*(sgn*q*cr+crdot)
+
+        if (need_et) then
+            a12  = me%a12
+            qdot = (dot_product(v12,v12) + dot_product(r12,a12))/(r12mag**2) - two*q**2
+            if (present(c_et)) c_et = factor*(sgn*q*cr + cr_et)
+            if (present(cdot_et)) cdot_et = factor*( sgn*q*(sgn*q*cr + crdot) + &
+                                                     sgn*qdot*cr + sgn*q*cr_et + crdot_et )
         end if
 
     else  !error
@@ -592,13 +775,15 @@
                                 'Could not compute rotation matrix.'
         c = zero
         if (need_cdot) cdot = zero
+        if (present(c_et))    c_et    = zero
+        if (present(cdot_et)) cdot_et = zero
     end if
 
     end subroutine get_c_cdot_two_body_rotating_pulsating
 !********************************************************************************
 
 !********************************************************************************
-    subroutine get_c_cdot_icrf(me,eph,to_icrf,c,cdot,status_ok)
+    subroutine get_c_cdot_icrf(me,eph,to_icrf,c,cdot,status_ok,c_et,cdot_et)
 
     !! rotation matrix for ICRF <-> ICRF
 
@@ -610,16 +795,20 @@
     real(wp),dimension(3,3),intent(out)          :: c
     real(wp),dimension(3,3),intent(out),optional :: cdot
     logical,intent(out)                          :: status_ok
+    real(wp),dimension(3,3),intent(out),optional :: c_et
+    real(wp),dimension(3,3),intent(out),optional :: cdot_et
 
     c = identity_3x3
-    if (present(cdot)) cdot = zero
+    if (present(cdot))    cdot    = zero
+    if (present(c_et))    c_et    = zero
+    if (present(cdot_et)) cdot_et = zero
     status_ok = .true.
 
     end subroutine get_c_cdot_icrf
 !********************************************************************************
 
 !********************************************************************************
-    subroutine get_c_cdot_ecliptic(me,eph,to_icrf,c,cdot,status_ok)
+    subroutine get_c_cdot_ecliptic(me,eph,to_icrf,c,cdot,status_ok,c_et,cdot_et)
 
     !! rotation matrix for ICRF <-> Mean Ecliptic
 
@@ -633,6 +822,8 @@
     real(wp),dimension(3,3),intent(out)          :: c
     real(wp),dimension(3,3),intent(out),optional :: cdot
     logical,intent(out)                          :: status_ok
+    real(wp),dimension(3,3),intent(out),optional :: c_et
+    real(wp),dimension(3,3),intent(out),optional :: cdot_et
 
     if (to_icrf) then
         c = mean_ecliptic_to_equatorial_rotmat()
@@ -640,14 +831,16 @@
         c = equatorial_to_mean_ecliptic_rotmat()
     end if
 
-    if (present(cdot)) cdot = zero
+    if (present(cdot))    cdot    = zero
+    if (present(c_et))    c_et    = zero
+    if (present(cdot_et)) cdot_et = zero
     status_ok = .true.
 
     end subroutine get_c_cdot_ecliptic
 !********************************************************************************
 
 !********************************************************************************
-    subroutine get_c_cdot_iau_earth(me,eph,to_icrf,c,cdot,status_ok)
+    subroutine get_c_cdot_iau_earth(me,eph,to_icrf,c,cdot,status_ok,c_et,cdot_et)
 
     !! rotation matrix for IAU_EARTH <-> ICRF
 
@@ -659,13 +852,19 @@
     real(wp),dimension(3,3),intent(out)           :: c
     real(wp),dimension(3,3),intent(out),optional  :: cdot
     logical,intent(out)                           :: status_ok
+    real(wp),dimension(3,3),intent(out),optional  :: c_et
+    real(wp),dimension(3,3),intent(out),optional  :: cdot_et
 
     c = icrf_to_iau_earth(me%et)
-    if (present(cdot)) cdot = icrf_to_iau_earth_dot(me%et)
+    if (present(cdot))    cdot    = icrf_to_iau_earth_dot(me%et)
+    if (present(c_et))    c_et    = icrf_to_iau_earth_dot(me%et)
+    if (present(cdot_et)) cdot_et = icrf_to_iau_earth_ddot(me%et)
 
     if (to_icrf) then
         c = transpose(c)
-        if (present(cdot)) cdot = transpose(cdot)
+        if (present(cdot))    cdot    = transpose(cdot)
+        if (present(c_et))    c_et    = transpose(c_et)
+        if (present(cdot_et)) cdot_et = transpose(cdot_et)
     end if
 
     status_ok = .true.
@@ -674,7 +873,7 @@
 !********************************************************************************
 
 !********************************************************************************
-    subroutine get_c_cdot_iau_moon(me,eph,to_icrf,c,cdot,status_ok)
+    subroutine get_c_cdot_iau_moon(me,eph,to_icrf,c,cdot,status_ok,c_et,cdot_et)
 
     !! rotation matrix for IAU_MOON <-> ICRF
 
@@ -686,13 +885,19 @@
     real(wp),dimension(3,3),intent(out)          :: c
     real(wp),dimension(3,3),intent(out),optional :: cdot
     logical,intent(out)                          :: status_ok
+    real(wp),dimension(3,3),intent(out),optional :: c_et
+    real(wp),dimension(3,3),intent(out),optional :: cdot_et
 
     c = icrf_to_iau_moon(me%et)
-    if (present(cdot)) cdot = icrf_to_iau_moon_dot(me%et)
+    if (present(cdot))    cdot    = icrf_to_iau_moon_dot(me%et)
+    if (present(c_et))    c_et    = icrf_to_iau_moon_dot(me%et)
+    if (present(cdot_et)) cdot_et = icrf_to_iau_moon_ddot(me%et)
 
     if (to_icrf) then
         c = transpose(c)
-        if (present(cdot)) cdot = transpose(cdot)
+        if (present(cdot))    cdot    = transpose(cdot)
+        if (present(c_et))    c_et    = transpose(c_et)
+        if (present(cdot_et)) cdot_et = transpose(cdot_et)
     end if
 
     status_ok = .true.

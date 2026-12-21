@@ -15,10 +15,16 @@ module force_model_tests_module
 
     implicit none
 
+    real(wp),parameter :: close_sun_dist = 1.496e6_wp !! radius for the `close_sun` orbit [km]
+    real(wp),parameter :: close_sun_inc  = 0.4_wp     !! inclination for the `close_sun` orbit [rad]
+    real(wp),parameter :: close_sun_rate = sqrt(body_sun%mu/close_sun_dist**3) !! angular rate for the
+                                                                               !! `close_sun` orbit [rad/s]
+
     type,extends(ephemeris_class) :: circular_ephemeris
         !! A simple ephemeris where the Sun and Moon are in circular orbits around the Earth.
         logical :: fail_moon = .false. !! to test an ephemeris failure
         logical :: fail_sun  = .false. !! to test an ephemeris failure
+        logical :: close_sun = .false. !! use a much smaller orbit for the Sun
     contains
         procedure :: get_rv => circular_ephemeris_rv
         procedure :: get_r  => circular_ephemeris_r
@@ -80,6 +86,10 @@ module force_model_tests_module
         if (targ==body_sun) then
             t = 0.3_wp + et*2.0e-7_wp
             r = 1.496e8_wp * [cos(t),sin(t)*0.917_wp,sin(t)*0.398_wp]
+            if (me%close_sun) then
+                t = et*close_sun_rate
+                r = close_sun_dist * [cos(t),sin(t)*cos(close_sun_inc),sin(t)*sin(close_sun_inc)]
+            end if
             status_ok = status_ok .and. .not. me%fail_sun
         else if (targ==body_moon) then
             t = 1.0_wp + et*2.66e-6_wp
@@ -103,6 +113,14 @@ module force_model_tests_module
         if (status_ok .and. targ==body_moon) then
             t = 1.0_wp + et*2.66e-6_wp
             rv(4:6) = 2.66e-6_wp * 384400.0_wp * [-sin(t),cos(t)*0.9_wp,cos(t)*0.43_wp]
+        else if (status_ok .and. targ==body_sun) then
+            t = 0.3_wp + et*2.0e-7_wp
+            rv(4:6) = 2.0e-7_wp * 1.496e8_wp * [-sin(t),cos(t)*0.917_wp,cos(t)*0.398_wp]
+            if (me%close_sun) then
+                t = et*close_sun_rate
+                rv(4:6) = close_sun_rate * close_sun_dist * &
+                          [-sin(t),cos(t)*cos(close_sun_inc),cos(t)*sin(close_sun_inc)]
+            end if
         end if
     end subroutine circular_ephemeris_rv
 
@@ -344,6 +362,8 @@ program force_model_tests
     call zonal_tests()
     call geopotential_tests()
     call third_body_tests()
+    call relativity_tests()
+    call relativistic_precession_tests()
     call drag_tests()
     call srp_tests()
     call combined_tests()
@@ -535,6 +555,203 @@ program force_model_tests
         call start(.false.); call fm%add(f)
         call check_partials('sun',fm,et,rv,10000.0_wp,0.1_wp,1.0e-9_wp,0.0_wp)
     end subroutine third_body_tests
+
+    subroutine relativity_tests()
+        !! Compared to analytic results from general relativity.
+        type(relativistic_force) :: f
+        real(wp),parameter :: mu_sun = body_sun%mu
+        real(wp),parameter :: sma = 57909050.0_wp, ecc = 0.205630_wp !! orbit of Mercury [km]
+        real(wp),parameter :: period = twopi*sqrt(sma**3/mu_sun)     !! [sec]
+        real(wp),parameter :: arcsec = 3600.0_wp*180.0_wp/pi
+        real(wp),dimension(6) :: x,x0,xf
+        real(wp),dimension(3) :: r,e_vec
+        real(wp),dimension(2) :: energy,h,energy_newton
+        real(wp) :: rmag,vmag,angle
+        integer  :: i
+
+        call f%initialize()
+        call start(.false.)
+        call fm%add(f)
+        r = rv(1:3); rmag = norm2(r)
+
+        ! circular orbit: the angular rate squared is mu/(r+mu/c^2)^3, or
+        ! mu/r^3*(1-3*mu/(r*c^2)) to this order. So, it is outward, and 3*mu^2/(c^2*r^3):
+        x = [r, sqrt(body_earth%mu/rmag)*unit(cross(r,[1.0_wp,2.0_wp,3.0_wp]))]
+        call fm%get_acc(et,x,acc,ok)
+        a = 3.0_wp*body_earth%mu**2/(c_light**2*rmag**4) * r
+        call check('relativity, circular orbit',acc,a,1.0e-14_wp)
+
+        ! radial motion (inward or outward): outward, and mu/(c^2*r^2)*(4*mu/r+3*v^2)
+        do i = -1, 1, 2
+            x = [r, i*7.0_wp*r/rmag]
+            call fm%get_acc(et,x,acc,ok)
+            a = body_earth%mu/(c_light*rmag)**2 * (4.0_wp*body_earth%mu/rmag + 3.0_wp*49.0_wp) * r/rmag
+            call check('relativity, radial motion',acc,a,1.0e-14_wp)
+        end do
+
+        call check_partials('relativity',fm,et,rv,10.0_wp,0.1_wp,1.0e-10_wp,1.0e-10_wp)
+
+        ! specify mu:
+        call fm%get_acc(et,rv,acc,ok)
+        call f%initialize(mu=body_earth%mu/2.0_wp)
+        call fm%initialize(body_sun)
+        call fm%add(f)
+        call fm%get_acc(et,rv,a,ok)
+        call relativistic_acceleration(rv(1:3),rv(4:6),body_earth%mu/2.0_wp,a1)
+        call check('relativity with mu',a,a1,0.0_wp)
+        call check_true('relativity with mu',norm2(a-acc)>0.1_wp*norm2(acc))
+
+        ! orbit of Mercury, starting at perihelion:
+        x0 = 0.0_wp
+        x0(1) = sma*(1.0_wp-ecc)
+        x0(5) = sqrt(mu_sun/sma*(1.0_wp+ecc)/(1.0_wp-ecc))
+        call f%initialize()
+        call fm%initialize(body_sun)
+        call fm%add(pointmass)
+        call fm%add(f)
+
+        ! the post-Newtonian energy and angular momentum are constant:
+        call propagate_fm(fm,et,0.3_wp*period,x0,xf,86400.0_wp)
+        do i = 1, 2
+            x = x0; if (i==2) x = xf
+            rmag = norm2(x(1:3)); vmag = norm2(x(4:6))
+            energy_newton(i) = vmag**2/2.0_wp - mu_sun/rmag
+            energy(i) = energy_newton(i) + (3.0_wp/8.0_wp*vmag**4 + 1.5_wp*mu_sun*vmag**2/rmag + &
+                                            0.5_wp*(mu_sun/rmag)**2)/c_light**2
+            h(i) = norm2(cross(x(1:3),x(4:6)))*(1.0_wp + (vmag**2/2.0_wp + 3.0_wp*mu_sun/rmag)/c_light**2)
+        end do
+        call check('relativity, energy',energy(2:2),energy(1:1),1.0e-12_wp)
+        call check('relativity, angular momentum',h(2:2),h(1:1),1.0e-12_wp)
+        call check_true('Newtonian energy is not constant',&
+                        abs(energy_newton(2)/energy_newton(1)-1.0_wp)>1.0e-9_wp)
+
+        ! perihelion precession for one revolution (it is about 43 arcsec per century):
+        call propagate_fm(fm,et,period,x0,xf,86400.0_wp)
+        e_vec = cross(xf(4:6),cross(xf(1:3),xf(4:6)))/mu_sun - unit(xf(1:3))
+        angle = atan2(e_vec(2),e_vec(1))
+        call check('perihelion precession of Mercury',[angle],&
+                   [6.0_wp*pi*mu_sun/(c_light**2*sma*(1.0_wp-ecc**2))],1.0e-5_wp)
+        call check('perihelion precession of Mercury [arcsec/century]',&
+                   [angle*arcsec*36525.0_wp*86400.0_wp/period],[42.98_wp],1.0e-4_wp)
+    end subroutine relativity_tests
+
+    subroutine relativistic_precession_tests()
+        !! The Lense-Thirring and de Sitter terms, compared to the analytic precession rates.
+        type(relativistic_force) :: f
+        real(wp),parameter :: j_earth = 980.0_wp     !! Earth angular momentum per unit mass [km^2/s]
+        real(wp),parameter :: scale = 1.0e4_wp       !! scale factor, to have a larger effect
+        real(wp),parameter :: to_mas_per_year = 180.0_wp/pi*3600.0e3_wp*365.25_wp*86400.0_wp
+        real(wp),parameter :: au = 1.495978707e8_wp  !! [km]
+        real(wp),parameter :: ecc = 0.2_wp, inc = 109.84_wp*pi/180.0_wp
+        real(wp),dimension(3,3) :: dadr,dadv,dadr1,dadv1,dadr2,dadv2
+        real(wp),dimension(6) :: x0,rv_sun
+        real(wp),dimension(3) :: h_hat,z_hat,omega,normal,a2
+        real(wp) :: sma,rate,period
+
+        sma = 12270.0_wp ! (this is LAGEOS)
+        period = twopi*sqrt(sma**3/body_earth%mu)
+
+        ! each term compared to the low-level routines:
+        call start(.false.)
+        call f%initialize(de_sitter=.true.,angular_momentum=j_earth,icrf_to_body=icrf_to_iau_earth)
+        call fm%add(f)
+        call fm%get_acc(et,rv,acc,ok,dadr,dadv)
+        call check_true('relativity, all terms',ok)
+        call relativistic_acceleration(rv(1:3),rv(4:6),body_earth%mu,a,dadr1,dadv1)
+        call lense_thirring_acceleration(rv(1:3),rv(4:6),body_earth%mu,j_earth*c(3,:),a1,dadr2,dadv2)
+        dadv1 = dadv1 + dadv2
+        call eph%get_rv(et,body_sun,body_earth,rv_sun,ok)
+        call de_sitter_acceleration(rv(4:6),-rv_sun(1:3),-rv_sun(4:6),body_sun%mu,a2,dadv2)
+        call check('relativity, all terms',acc,a+a1+a2,1.0e-15_wp)
+        call check('relativity, all terms: da/dr',reshape(dadr,[9]),reshape(dadr1+dadr2,[9]),1.0e-15_wp)
+        call check('relativity, all terms: da/dv',reshape(dadv,[9]),reshape(dadv1+dadv2,[9]),1.0e-15_wp)
+
+        ! the partials, when each term is large:
+        call f%initialize(angular_momentum=j_earth*scale,icrf_to_body=icrf_to_iau_earth)
+        call start(.false.)
+        call fm%add(f)
+        call check_partials('Lense-Thirring',fm,et,rv,10.0_wp,0.1_wp,1.0e-10_wp,1.0e-10_wp)
+        eph%close_sun = .true.
+        call f%initialize(de_sitter=.true.)
+        call start(.false.)
+        call fm%add(f)
+        call check_partials('de Sitter',fm,et,rv,10.0_wp,0.1_wp,1.0e-10_wp,1.0e-10_wp)
+        eph%close_sun = .false.
+
+        ! Lense-Thirring: the node and the argument of periapsis precess:
+        rate = 2.0_wp*body_earth%mu*j_earth*scale/(c_light**2*sma**3*(1.0_wp-ecc**2)**1.5_wp)
+        call orbital_elements_to_rv(body_earth%mu,sma*(1.0_wp-ecc**2),ecc,inc,0.5_wp,1.0_wp,0.0_wp,x0(1:3),x0(4:6))
+        h_hat = unit(cross(x0(1:3),x0(4:6)))
+        z_hat = [0.0_wp,0.0_wp,1.0_wp]
+        call f%initialize(angular_momentum=j_earth*scale)
+        call check_precession('Lense-Thirring',f,x0,period,rate*(z_hat - 3.0_wp*cos(inc)*h_hat))
+        call f%initialize(angular_momentum=-j_earth*scale) ! opposite rotation
+        call check_precession('Lense-Thirring, negative',f,x0,period,-rate*(z_hat - 3.0_wp*cos(inc)*h_hat))
+
+        ! the same, where the pole isn't the ICRF z-axis:
+        call f%initialize(angular_momentum=j_earth*scale,icrf_to_body=tilted_pole)
+        z_hat = matmul(transpose(tilted_pole(et)),z_hat)
+        call check_precession('Lense-Thirring, tilted pole',f,x0,period,rate*(z_hat - 3.0_wp*dot_product(z_hat,h_hat)*h_hat))
+
+        ! the rate for LAGEOS is about 31 milliarcseconds per year:
+        call check('Lense-Thirring, LAGEOS',&
+                   [2.0_wp*body_earth%mu*j_earth/(c_light**2*sma**3)*to_mas_per_year],[30.65_wp],2.0e-3_wp)
+
+        ! de Sitter: the orbit precesses about the normal of the orbit of the Sun:
+        eph%close_sun = .true.
+        normal = [0.0_wp,-sin(close_sun_inc),cos(close_sun_inc)]
+        rate = 1.5_wp*body_sun%mu*close_sun_rate/(c_light**2*close_sun_dist)
+        call f%initialize(de_sitter=.true.)
+        call check_precession('de Sitter',f,x0,period,rate*normal)
+        eph%close_sun = .false.
+
+        ! the rate for the Earth is 19.2 milliarcseconds per year, in the direction of its motion:
+        call de_sitter_acceleration([1.0_wp,2.0_wp,3.0_wp],[au,0.0_wp,0.0_wp],[0.0_wp,sqrt(body_sun%mu/au),0.0_wp],&
+                                    body_sun%mu,acc,dadv)
+        omega = [dadv(3,2),dadv(1,3),dadv(2,1)]/2.0_wp
+        call check('de Sitter, Earth',omega*to_mas_per_year,[0.0_wp,0.0_wp,19.2_wp],1.0e-3_wp)
+
+        ! there isn't any de Sitter term for the Sun (and no ephemeris is required):
+        call fm%initialize(body_sun)
+        call fm%add(f)
+        call fm%get_acc(et,rv,acc,ok)
+        call relativistic_acceleration(rv(1:3),rv(4:6),body_sun%mu,a)
+        call check_true('de Sitter, central body is the Sun',ok .and. all(acc==a))
+
+    end subroutine relativistic_precession_tests
+
+    subroutine check_precession(what,f,x0,period,omega)
+        !! Check the precession of an orbit after one revolution, compared
+        !! to the same orbit without the Lense-Thirring and de Sitter terms.
+        character(len=*),intent(in)         :: what
+        type(relativistic_force),intent(in) :: f
+        real(wp),dimension(6),intent(in)    :: x0     !! initial state (at periapsis)
+        real(wp),intent(in)                 :: period !! orbit period [sec]
+        real(wp),dimension(3),intent(in)    :: omega  !! expected precession rate vector [rad/s]
+        type(relativistic_force) :: f0
+        real(wp),dimension(6)    :: xf
+        real(wp),dimension(3,2)  :: h,e !! orbit normal and eccentricity vectors
+        integer :: i
+        call f0%initialize()
+        do i = 1, 2
+            call start(.true.)
+            if (i==1) call fm%add(f0)
+            if (i==2) call fm%add(f)
+            call propagate_fm(fm,et,period,x0,xf,600.0_wp)
+            h(:,i) = cross(xf(1:3),xf(4:6))
+            e(:,i) = cross(xf(4:6),h(:,i))/body_earth%mu - unit(xf(1:3))
+            h(:,i) = unit(h(:,i))
+        end do
+        call check(what//': orbit normal',h(:,2)-h(:,1),period*cross(omega,h(:,1)),1.0e-4_wp)
+        call check(what//': periapsis',e(:,2)-e(:,1),period*cross(omega,e(:,1)),1.0e-4_wp)
+    end subroutine check_precession
+
+    function tilted_pole(et) result(rotmat)
+        !! a body-fixed frame with a pole that isn't the ICRF z-axis
+        real(wp),intent(in)     :: et
+        real(wp),dimension(3,3) :: rotmat
+        rotmat = matmul(rotation_matrix(z_axis,7.3e-5_wp*mod(et,86400.0_wp)),rotation_matrix(x_axis,0.7_wp))
+    end function tilted_pole
 
     subroutine drag_tests()
         type(exponential_atmosphere_model) :: atm
@@ -1323,6 +1540,7 @@ program force_model_tests
         type(drag_force) :: drag,drag2
         type(exponential_atmosphere_model) :: atm
         type(failed_atmosphere) :: bad_atm
+        type(relativistic_force) :: rel
         type(solar_radiation_force) :: srp
         real(wp),dimension(3,3) :: dadr,dadv
         real(wp),dimension(:,:),allocatable :: contributions
@@ -1357,9 +1575,12 @@ program force_model_tests
         call expect_failure(drag2,'atmosphere error')
         call srp%initialize(1.3_wp,10.0_wp)
         call expect_failure(srp,'no ephemeris',no_eph=.true.)
+        call rel%initialize(de_sitter=.true.)
+        call expect_failure(rel,'de Sitter: no ephemeris',no_eph=.true.)
         call expect_failure(srp,'no mass',no_mass=.true.)
         eph%fail_sun = .true.
         call expect_failure(srp,'sun ephemeris failure')
+        call expect_failure(rel,'de Sitter: sun ephemeris failure')
         eph%fail_sun = .false.
         call srp%initialize(1.3_wp,10.0_wp,eclipse_bodies=[body_moon],eclipse_radii=[1737.4_wp])
         eph%fail_moon = .true.

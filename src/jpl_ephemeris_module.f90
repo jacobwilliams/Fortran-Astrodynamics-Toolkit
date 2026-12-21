@@ -102,6 +102,8 @@
         !stcomx
         real(wp),dimension(6) :: pvsun = 0.0_wp   !! dp 6-word array containing the barycentric position and
                                                   !! velocity of the sun.
+        real(wp),dimension(3) :: asun  = 0.0_wp   !! the barycentric acceleration of the sun
+                                                  !! (only computed when accelerations are requested).
         logical               :: km    = .true.   !! logical flag defining physical units of the output states.
                                                   !!   km = .true.  : km and km/sec
                                                   !!   km = .false. : au and au/day
@@ -126,14 +128,17 @@
         ! formerly in interp:
         real(wp),dimension(18) :: pc = 0.0_wp
         real(wp),dimension(18) :: vc = 0.0_wp
+        real(wp),dimension(18) :: ac = 0.0_wp !! second derivatives of the chebyshev polynomials
         integer                :: np = 2
         integer                :: nv = 3
+        integer                :: na = 3
         real(wp)               :: twot = 0.0_wp
 
     contains
 
         procedure,public :: get_rv => get_rv_from_jpl_ephemeris
         procedure,public :: get_r => get_r_from_jpl_ephemeris
+        procedure,public :: get_rva => get_rva_from_jpl_ephemeris
 
         procedure,public :: initialize => initialize_ephemeris
         procedure,public :: get_state
@@ -229,6 +234,75 @@
     end if
 
     end subroutine get_rv_from_jpl_ephemeris
+!*****************************************************************************************
+
+!*****************************************************************************************
+!>
+!  Interface for the [[ephemeris_module]].
+!
+!  The acceleration is the exact derivative of the interpolated velocity
+!  (the second derivative of the Chebyshev polynomials).
+
+    subroutine get_rva_from_jpl_ephemeris(me,et,targ,obs,rva,status_ok)
+
+    use time_module,           only: et_to_jd
+    use conversion_module,     only: day2sec
+    use celestial_body_module, only: celestial_body
+    use numbers_module,        only: zero
+
+    implicit none
+
+    class(jpl_ephemeris),intent(inout)    :: me
+    real(fat_wp),intent(in)               :: et         !! ephemeris time [sec]
+    type(celestial_body),intent(in)       :: targ       !! target body
+    type(celestial_body),intent(in)       :: obs        !! observer body
+    real(fat_wp),dimension(9),intent(out) :: rva        !! position, velocity, and acceleration of `targ`
+                                                        !! w.r.t. `obs` [km, km/s, km/s^2] in ICRF frame
+    logical,intent(out)                   :: status_ok  !! true if there were no problems
+
+    real(wp) :: jd     !! julian date for input to [[get_state]].
+    integer :: ntarg   !! id code for target body
+    integer :: ncent   !! id code for observer body
+    real(wp),dimension(6) :: rv_  !! in case `wp /= fat_wp` we need a copy
+    real(wp),dimension(3) :: acc_ !! in case `wp /= fat_wp` we need a copy
+
+    rva = zero
+
+    if (targ==obs) then
+        !don't bother if target and observer are the same body
+        status_ok = .true.
+    else
+
+        !convert to expected inputs:
+        jd    = et_to_jd(et)
+        ntarg = spice_id_to_old_id(targ%id)
+        ncent = spice_id_to_old_id(obs%id)
+
+        if (ntarg>0 .and. ncent>0) then
+            call me%get_state(jd,ntarg,ncent,rv_,status_ok,acc=acc_)
+            if (status_ok) then
+                rva(1:6) = rv_
+                rva(7:9) = acc_
+                if (.not. me%km) then
+                    !we must return in units of km/s
+                    !so, convert from AU, AU/day, AU/day^2 to km, km/s, km/s^2
+                    rva      = rva * me%au
+                    rva(4:6) = rva(4:6) / day2sec
+                    rva(7:9) = rva(7:9) / day2sec**2
+                end if
+            else
+                write(error_unit,'(A)') 'Error in get_rva_from_jpl_ephemeris: '//&
+                            'Error calling ephemeris.'
+            end if
+        else
+            write(error_unit,'(A)') 'Error in get_rva_from_jpl_ephemeris: '//&
+                        'No ephemeris for this body.'
+            status_ok = .false.
+        end if
+
+    end if
+
+    end subroutine get_rva_from_jpl_ephemeris
 !*****************************************************************************************
 
 !*****************************************************************************************
@@ -362,7 +436,7 @@
 !  (if nutations are wanted, set ntarg = 14.
 !  for librations, set ntarg = 15. set ncent=0.)
 
-    subroutine get_state(me,jd,ntarg,ncent,rrd,status_ok,pos_only)
+    subroutine get_state(me,jd,ntarg,ncent,rrd,status_ok,pos_only,acc)
 
     implicit none
 
@@ -383,19 +457,28 @@
     logical,intent(in),optional        :: pos_only   !! if .true. only the position is computed, and the velocity
                                                      !! components are returned as zero. [default is False].
                                                      !! (this has no effect for nutations and librations)
+    real(wp),dimension(3),intent(out),optional :: acc !! the acceleration of point `ntarg` relative to `ncent`
+                                                      !! (AU/day^2, or km/s^2 if `me%km=.true.`). It is
+                                                      !! the exact derivative of the interpolated velocity.
+                                                      !! If present, `pos_only` is ignored. (This isn't
+                                                      !! computed for nutations and librations, and is
+                                                      !! returned as zero).
 
     real(wp),dimension(2)    :: et2
-    real(wp),dimension(6,13) :: pv
-    real(wp),dimension(6,11) :: pvst
+    real(wp),dimension(9,13) :: pv
+    real(wp),dimension(9,11) :: pvst
     real(wp),dimension(4)    :: pnut
     integer,dimension(12)    :: list
     integer                  :: i,k
     logical                  :: bsave
     logical                  :: full_state !! if .true. then we return the full state, otherwise only the position
-    integer                  :: ilist !! for the `list` array: 1=position only, 2=position and velocity
-    integer                  :: n     !! number of components to compute: 3=position only, 6=position and velocity
+    integer                  :: ilist !! for the `list` array: 1=position only, 2=position and velocity,
+                                      !! 3=position, velocity, and acceleration
+    integer                  :: n     !! number of components to compute: 3=position only, 6=position and velocity,
+                                      !! 9=position, velocity, and acceleration
 
     status_ok = .false.
+    if (present(acc)) acc = 0.0_wp
 
     if (present(pos_only)) then
         full_state = .not. pos_only
@@ -407,6 +490,7 @@
     else
         ilist = 1   ! only return the position
     end if
+    if (present(acc)) ilist = 3 ! also the acceleration
     n = 3*ilist
 
     if (me%initialized) then
@@ -449,7 +533,7 @@
                         write(error_unit,'(A)') 'error interpolating librations in get_state.'
                         return
                     end if
-                    rrd = pvst(:,11)
+                    rrd = pvst(1:6,11)
                     return
                 else
                     write(error_unit,'(A)') 'error in get_state: the ephemeris file does not contain librations.'
@@ -479,7 +563,7 @@
 
                 ! make call to state
 
-                call me%state(et2,list,pvst,pnut,status_ok,pos_only)
+                call me%state(et2,list,pvst,pnut,status_ok,pos_only=ilist==1,sun_acc=ilist==3)
                 me%bary = bsave
                 if (.not. status_ok) then
                     write(error_unit,'(A)') 'error interpolating state in get_state.'
@@ -492,7 +576,10 @@
                     if (list(i) > 0) pv(1:n,i) = pvst(1:n,i)
                 enddo
 
-                if (ntarg == 11 .or. ncent == 11) pv(1:n,11) = me%pvsun(1:n)
+                if (ntarg == 11 .or. ncent == 11) then
+                    pv(1:min(n,6),11) = me%pvsun(1:min(n,6))
+                    if (n==9) pv(7:9,11) = me%asun
+                end if
                 if (ntarg == 12 .or. ncent == 12) pv(1:n,12) = 0.0_wp
                 if (ntarg == 13 .or. ncent == 13) pv(1:n,13) = pvst(1:n,3)
 
@@ -505,7 +592,8 @@
                     pv(1:n,10) = pv(1:n,3) + pvst(1:n,10)
                 end if
 
-                rrd(1:n) = pv(1:n,ntarg) - pv(1:n,ncent)
+                rrd(1:min(n,6)) = pv(1:min(n,6),ntarg) - pv(1:min(n,6),ncent)
+                if (present(acc)) acc = pv(7:9,ntarg) - pv(7:9,ncent)
 
             end select
 
@@ -523,7 +611,7 @@
 !*****************************************************************************************
 !>
 !  this subroutine differentiates and interpolates a
-!  set of chebyshev coefficients to give position and velocity.
+!  set of chebyshev coefficients to give position, velocity, and acceleration.
 
     subroutine interp(me,buf,t,ncf,ncm,na,ifl,pv)
 
@@ -539,10 +627,11 @@
     integer,intent(in)                 :: ifl  !! integer flag
                                                !! = 1 for positions only
                                                !! = 2 for pos and vel
+                                               !! = 3 for pos, vel, and acc
     real(wp),dimension(ncm,*)          :: pv   !! interpolated quantities requested.  dimension
                                                !! expected is pv(ncm,ifl), dp.
 
-    real(wp) :: dna,dt1,temp,vfac,tc
+    real(wp) :: dna,dt1,temp,vfac,afac,tc
     integer :: l,i,j
 
     ! entry point. get correct sub-interval number for this set
@@ -566,6 +655,7 @@
     if (tc/=me%pc(2)) then
         me%np    = 2
         me%nv    = 3
+        me%na    = 3
         me%pc(2) = tc
         me%twot  = tc+tc
     endif
@@ -610,6 +700,31 @@
             pv(i,2)=pv(i,2)+me%vc(j)*buf(j,i,l)
         end do
         pv(i,2)=pv(i,2)*vfac
+    end do
+    if (ifl<=2) return
+
+    ! if acceleration interpolation is wanted, be sure enough second
+    ! derivative polynomials have been generated and stored.
+    ! [from T(n) = 2 tc T(n-1) - T(n-2): T''(n) = 2 tc T''(n-1) + 4 T'(n-1) - T''(n-2),
+    !  where T''(0) = T''(1) = 0 and T''(2) = 4]
+
+    afac=vfac*vfac
+    me%ac(3)=4.0_wp
+    if (me%na<ncf) then
+        do i=me%na+1,ncf
+            me%ac(i)=me%twot*me%ac(i-1)+4.0_wp*me%vc(i-1)-me%ac(i-2)
+        end do
+        me%na=ncf
+    endif
+
+    ! interpolate to get acceleration for each component
+
+    do i=1,ncm
+        pv(i,3)=0.0_wp
+        do j=ncf,3,-1
+            pv(i,3)=pv(i,3)+me%ac(j)*buf(j,i,l)
+        end do
+        pv(i,3)=pv(i,3)*afac
     end do
 
     end subroutine interp
@@ -780,7 +895,7 @@
 !
 !@note The ephemeris is assumed to have been initialized.
 
-    subroutine state(me,et2,list,pv,pnut,status_ok,pos_only)
+    subroutine state(me,et2,list,pv,pnut,status_ok,pos_only,sun_acc)
 
     implicit none
 
@@ -803,7 +918,9 @@
                                                     !! is wanted for each of the bodies on the file.
                                                     !!    ***list(i) = 0*** : no interpolation for body i,
                                                     !!    ***list(i) = 1*** : position only,
-                                                    !!    ***list(i) = 2*** : position and velocity.
+                                                    !!    ***list(i) = 2*** : position and velocity,
+                                                    !!    ***list(i) = 3*** : position, velocity, and acceleration
+                                                    !!    (for bodies 1-10 only).
                                                     !!
                                                     !! The designation of the astronomical bodies by i is:
                                                     !!    ***i = 1*** : mercury,
@@ -819,7 +936,8 @@
                                                     !!    ***i =11*** : nutations in longitude and obliquity,
                                                     !!    ***i =12*** : lunar librations (if on file).
 
-    real(wp),dimension(6,11),intent(out) :: pv      !! dp 6 x 11 array that will contain requested interpolated
+    real(wp),dimension(:,:),intent(inout) :: pv     !! dp 6 x 11 array (or 9 x 11 if any `list(i)` is 3)
+                                                    !! that will contain requested interpolated
                                                     !! quantities (other than nutation, stored in `pnut`).
                                                     !! the body specified by `list(i)` will have its
                                                     !! state in the array starting at `pv(1,i)`.
@@ -828,7 +946,7 @@
                                                     !! if librations are on the file, are set.
                                                     !! the rest of the `pv` array is untouched.)
                                                     !! the order of components starting in `pv(1,i)` is:
-                                                    !! `x`,`y`,`z`,`dx`,`dy`,`dz`.
+                                                    !! `x`,`y`,`z`,`dx`,`dy`,`dz` (and `ddx`,`ddy`,`ddz`).
                                                     !!
                                                     !! All output vectors are referenced to the earth mean
                                                     !! equator and equinox of J2000 if the DE number is 200 or
@@ -853,18 +971,31 @@
     logical,intent(in),optional :: pos_only !! if .true. only the position of the sun is computed, and its velocity
                                             !! is set to zero. [default is False]. In this case, the elements
                                             !! of `list(1:10)` must be 0 or 1.
+    logical,intent(in),optional :: sun_acc  !! if .true., the acceleration of the sun is also computed
+                                            !! (it is also computed if any `list(i)` is 3) [default is False].
 
     real(wp),dimension(2)    :: t
     real(wp),dimension(4)    :: pjd
     real(wp) :: aufac,s,tmp1,tmp2
     integer :: istat,i,j,k,nr
-    integer :: isun !! for interpolating the sun: 1=position only, 2=position and velocity
+    integer :: isun !! for interpolating the sun: 1=position only, 2=position and velocity,
+                    !! 3=position, velocity, and acceleration
+    real(wp),dimension(9) :: pvsun !! the sun state and acceleration
 
     status_ok = .true.
 
     isun = 2
     if (present(pos_only)) then
         if (pos_only) isun = 1
+    end if
+    if (any(list(1:10)==3)) isun = 3
+    if (present(sun_acc)) then
+        if (sun_acc) isun = 3
+    end if
+    if (size(pv,1)<3*maxval(list(1:10)) .or. size(pv,2)<11) then
+        write(error_unit,'(A)') 'Error in state: pv is not large enough.'
+        status_ok = .false.
+        return
     end if
 
     s = et2(1)-0.5_wp
@@ -918,19 +1049,20 @@
 
     ! interpolate ssbary sun
 
-    call me%interp(me%buf(me%ipt(1,11)),t,me%ipt(2,11),3,me%ipt(3,11),isun,me%pvsun)
-    if (isun==1) me%pvsun(4:6) = 0.0_wp
-
-    me%pvsun = me%pvsun * aufac
+    pvsun = 0.0_wp
+    call me%interp(me%buf(me%ipt(1,11)),t,me%ipt(2,11),3,me%ipt(3,11),isun,pvsun)
+    pvsun = pvsun * aufac
+    me%pvsun = pvsun(1:6)
+    me%asun  = pvsun(7:9)
 
     ! check and interpolate whichever bodies are requested
 
     do i=1,10
         if (list(i)==0) cycle
-        call me%interp(me%buf(me%ipt(1,i)),t,me%ipt(2,i),3,me%ipt(3,i),list(i),pv(1,i))
+        call me%interp(me%buf(me%ipt(1,i)),t,me%ipt(2,i),3,me%ipt(3,i),list(i),pv(:,i))
         do j=1,3*list(i)
             if (i<=9 .and. .not.me%bary) then
-                pv(j,i) = pv(j,i)*aufac - me%pvsun(j)
+                pv(j,i) = pv(j,i)*aufac - pvsun(j)
             else
                 pv(j,i) = pv(j,i)*aufac
             endif
@@ -945,7 +1077,7 @@
     ! get librations if requested (and if on file)
 
     if (list(12)>0 .and. me%ipt(2,13)>0) &
-        call me%interp(me%buf(me%ipt(1,13)),t,me%ipt(2,13),3,me%ipt(3,13),list(12),pv(1,11))
+        call me%interp(me%buf(me%ipt(1,13)),t,me%ipt(2,13),3,me%ipt(3,13),min(list(12),2),pv(:,11))
 
     end subroutine state
 !*****************************************************************************************

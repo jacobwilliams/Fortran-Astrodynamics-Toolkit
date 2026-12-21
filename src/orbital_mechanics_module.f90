@@ -9,6 +9,7 @@
     use numbers_module
     use vector_module
     use math_module, only: wrap_angle
+    use ieee_arithmetic, only: ieee_value,ieee_quiet_nan
 
     implicit none
 
@@ -36,10 +37,22 @@
 !    ascending node (or from the x-axis if the orbit is also equatorial).
 !  * Rectilinear orbits (where `r` and `v` are parallel) are not supported.
 !
+!### Jacobian
+!  The optional `jac` output is the matrix of the partial derivatives of
+!  `[p,ecc,inc,raan,aop,tru]` with respect to `[r,v]`. In the special cases above, some
+!  elements are not differentiable functions of the state, so their rows are set to NaN:
+!
+!  * equatorial: `inc`, `raan`, `aop`
+!  * circular: `ecc`, `aop`, `tru`
+!
+!  Near these cases, the partials are large. The [[modified_equinoctial_module]]
+!  elements can be used instead (see [[cartesian_to_equinoctial]]).
+!
 !### See also
 !  * The poliastro routine `rv2coe`.
+!  * [[orbital_elements_to_rv]], which also has the inverse Jacobian.
 
-    pure subroutine rv_to_orbital_elements(mu, r, v, p, ecc, inc, raan, aop, tru)
+    pure subroutine rv_to_orbital_elements(mu, r, v, p, ecc, inc, raan, aop, tru, jac)
 
     implicit none
 
@@ -52,6 +65,8 @@
     real(wp),intent(out)             :: raan !! raan [rad]
     real(wp),intent(out)             :: aop  !! argument of peripsis [rad]
     real(wp),intent(out)             :: tru  !! true anomaly [rad]
+    real(wp),dimension(6,6),intent(out),optional :: jac !! partials of `[p,ecc,inc,raan,aop,tru]`
+                                                        !! w.r.t. `[r,v]`
 
     real(wp),dimension(3) :: h,n,e
     logical :: circular,equatorial
@@ -89,14 +104,97 @@
         tru  = wrap_angle(atan2(dot_product(r,cross(h,e))/hmag,dot_product(r,e)))
     endif
 
+    if (present(jac)) call compute_jacobian(jac)
+
+    contains
+
+        pure subroutine compute_jacobian(jac)
+            !! the partials of the elements w.r.t. the state.
+
+            real(wp),dimension(6,6),intent(out) :: jac
+            real(wp),dimension(3,6) :: dh   !! partial of `h` w.r.t. the state
+            real(wp),dimension(3,6) :: de   !! partial of `e` w.r.t. the state
+            real(wp),dimension(3,6) :: dnn  !! partial of `nn` w.r.t. the state
+            real(wp),dimension(3,6) :: dhv  !! partial of a cross product with `h`
+            real(wp),dimension(6)   :: dhmag,dx,dy
+            real(wp),dimension(3)   :: nn   !! node vector (not normalized)
+            real(wp),dimension(3)   :: hv   !! a cross product with `h`
+            real(wp),dimension(3)   :: rhat
+            real(wp) :: hxy !! magnitude of the x,y components of `h`
+            real(wp) :: x,y
+
+            rhat = r/rmag
+            hxy  = norm2(h(1:2))
+
+            dh(:,1:3) = -cross_matrix(v)
+            dh(:,4:6) = cross_matrix(r)
+            de(:,1:3) = -matmul(cross_matrix(v),cross_matrix(v))/mu - &
+                        (identity_3x3 - outer_product(rhat,rhat))/rmag
+            de(:,4:6) = (matmul(cross_matrix(v),cross_matrix(r)) - cross_matrix(h))/mu
+            dhmag = matmul(h,dh)/hmag
+
+            jac = ieee_value(one,ieee_quiet_nan)
+
+            jac(1,:) = two*matmul(h,dh)/mu
+
+            if (.not. circular) jac(2,:) = matmul(e,de)/ecc
+
+            if (.not. equatorial) then
+                jac(3,:) = (h(3)*(h(1)*dh(1,:)+h(2)*dh(2,:))/hxy - hxy*dh(3,:))/hmag**2
+                jac(4,:) = (h(1)*dh(2,:) - h(2)*dh(1,:))/hxy**2
+            end if
+
+            if (.not. (circular .or. equatorial)) then
+                ! aop = atan2(e.(h x nn), |h| e.nn), where nn = z x h:
+                nn = [-h(2),h(1),zero]
+                dnn(1,:) = -dh(2,:)
+                dnn(2,:) = dh(1,:)
+                dnn(3,:) = zero
+                hv  = cross(h,nn)
+                dhv = matmul(cross_matrix(h),dnn) - matmul(cross_matrix(nn),dh)
+                y   = dot_product(e,hv)
+                dy  = matmul(hv,de) + matmul(e,dhv)
+                x   = hmag*dot_product(e,nn)
+                dx  = dot_product(e,nn)*dhmag + hmag*(matmul(nn,de) + matmul(e,dnn))
+                jac(5,:) = atan2_partial(y,x,dy,dx)
+            end if
+
+            if (.not. circular) then
+                ! tru = atan2(r.(h x e), |h| r.e):
+                hv  = cross(h,e)
+                dhv = matmul(cross_matrix(h),de) - matmul(cross_matrix(e),dh)
+                y   = dot_product(r,hv)
+                dy  = matmul(r,dhv)
+                dy(1:3) = dy(1:3) + hv
+                x   = hmag*dot_product(r,e)
+                dx  = dot_product(r,e)*dhmag + hmag*matmul(r,de)
+                dx(1:3) = dx(1:3) + hmag*e
+                jac(6,:) = atan2_partial(y,x,dy,dx)
+            end if
+
+        end subroutine compute_jacobian
+
     end subroutine rv_to_orbital_elements
 !*****************************************************************************************
 
 !*****************************************************************************************
 !>
 !  Convert orbital elements to position and velocity vectors.
+!
+!### Jacobian
+!  The optional `jac` output is the matrix of the partial derivatives of `[r,v]` with
+!  respect to `[p,ecc,inc,raan,aop,tru]`. With \( \hat{\mathbf{z}} \), the node
+!  direction \( \hat{\mathbf{n}} \), and the orbit normal \( \hat{\mathbf{h}} \),
+!  the angles are rotations, so for example
+!  \( \partial \mathbf{r} / \partial \Omega = \hat{\mathbf{z}} \times \mathbf{r} \),
+!  \( \partial \mathbf{r} / \partial i = \hat{\mathbf{n}} \times \mathbf{r} \), and
+!  \( \partial \mathbf{r} / \partial \omega = \hat{\mathbf{h}} \times \mathbf{r} \).
+!
+!@note The Jacobian is singular for circular orbits (`aop` and `tru` have the same effect)
+!      and for equatorial orbits (`raan` and `aop` have the same effect), so it can't be inverted
+!      there (see [[rv_to_orbital_elements]]).
 
-    pure subroutine orbital_elements_to_rv(mu, p, ecc, inc, raan, aop, tru, r, v)
+    pure subroutine orbital_elements_to_rv(mu, p, ecc, inc, raan, aop, tru, r, v, jac)
 
     implicit none
 
@@ -109,10 +207,13 @@
     real(wp),intent(in)               :: tru  !! true anomaly [rad]
     real(wp),dimension(3),intent(out) :: r    !! position vector [km]
     real(wp),dimension(3),intent(out) :: v    !! velocity vector [km/s]
+    real(wp),dimension(6,6),intent(out),optional :: jac !! partials of `[r,v]` w.r.t.
+                                                        !! `[p,ecc,inc,raan,aop,tru]`
 
     real(wp),dimension(3,2) :: rotmat
     real(wp),dimension(2)   :: r_pqw,v_pqw
-    real(wp)                :: ctru,stru,sr,cr,si,ci,sa,ca
+    real(wp),dimension(3)   :: nhat,hhat
+    real(wp)                :: ctru,stru,sr,cr,si,ci,sa,ca,w,smp
 
     ! perifocal position and velocity:
     ctru   = cos(tru)
@@ -135,7 +236,45 @@
     r = matmul(rotmat,r_pqw)
     v = matmul(rotmat,v_pqw)
 
+    if (present(jac)) then
+        w    = one + ecc*ctru
+        smp  = sqrt(mu/p)
+        nhat = [cr, sr, zero]      ! node direction
+        hhat = [sr*si, -cr*si, ci] ! orbit normal
+        jac(1:3,1) = r/p
+        jac(4:6,1) = -v/(two*p)
+        jac(1:3,2) = matmul(rotmat,[ctru,stru]) * (-p*ctru/w**2)
+        jac(4:6,2) = rotmat(:,2) * smp
+        jac(1:3,3) = cross(nhat,r)
+        jac(4:6,3) = cross(nhat,v)
+        jac(1:3,4) = cross([zero,zero,one],r)
+        jac(4:6,4) = cross([zero,zero,one],v)
+        jac(1:3,5) = cross(hhat,r)
+        jac(4:6,5) = cross(hhat,v)
+        jac(1:3,6) = matmul(rotmat,[-stru,ecc+ctru]) * (p/w**2)
+        jac(4:6,6) = matmul(rotmat,[-ctru,-stru]) * smp
+    end if
+
     end subroutine orbital_elements_to_rv
+!*****************************************************************************************
+
+!*****************************************************************************************
+!>
+!  The partial derivatives of `atan2(y,x)`, given the partials of `y` and `x`.
+
+    pure function atan2_partial(y,x,dy,dx) result(d)
+
+    implicit none
+
+    real(wp),intent(in)              :: y
+    real(wp),intent(in)              :: x
+    real(wp),dimension(:),intent(in) :: dy !! partials of `y`
+    real(wp),dimension(:),intent(in) :: dx !! partials of `x`
+    real(wp),dimension(size(dy))     :: d  !! partials of `atan2(y,x)`
+
+    d = (x*dy - y*dx) / (x**2 + y**2)
+
+    end function atan2_partial
 !*****************************************************************************************
 
 !*****************************************************************************************
