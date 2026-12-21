@@ -273,8 +273,18 @@
 !*****************************************************************************************
 !>
 !  Modified equinoctial elements (posigrade formulation) equations of motion.
+!
+!  Optionally, the partial derivatives of the rates can also be computed, with respect to:
+!
+!  * the elements (`dfde`), for a constant perturbation in the RSW frame, and
+!  * the perturbation (`dfdscn`).
+!
+!  If the perturbation depends on the elements (for example, a force computed from the
+!  Cartesian state), the total partial w.r.t. the elements is `dfde + matmul(dfdscn,dscn_de)`,
+!  where `dscn_de` is the partial of the perturbation w.r.t. the elements.
+!  These can be used to integrate the state transition matrix in terms of the elements.
 
-    subroutine modified_equinoctial_derivs(mu,evec,scn,evecd)
+    subroutine modified_equinoctial_derivs(mu,evec,scn,evecd,dfde,dfdscn)
 
     implicit none
 
@@ -282,8 +292,16 @@
     real(wp),dimension(6),intent(in)  :: evec  !! modified equinoctial element vector
     real(wp),dimension(3),intent(in)  :: scn   !! Perturbation (in the RSW frame)
     real(wp),dimension(6),intent(out) :: evecd !! derivative of `evec`
+    real(wp),dimension(6,6),intent(out),optional :: dfde   !! partial of `evecd` w.r.t. `evec`
+    real(wp),dimension(6,3),intent(out),optional :: dfdscn !! partial of `evecd` w.r.t. `scn`
 
     real(wp) :: p,f,g,h,k,L,c,s,n,sqrtpm,sl,cl,s2no2w,s2,w
+    real(wp) :: z      !! `h*sin(L) - k*cos(L)`
+    real(wp) :: wl     !! partial of `w` w.r.t. `L`
+    real(wp) :: zl     !! partial of `z` w.r.t. `L`
+    real(wp) :: kep    !! the Keplerian part of the rate of `L`
+    real(wp) :: pert6  !! the perturbation part of the rate of `L`
+    real(wp),dimension(6) :: da2, da3 !! partials of the terms in brackets of `evecd(2:3)`
 
     p      = evec(1)
     f      = evec(2)
@@ -300,13 +318,78 @@
     s2     = one + h*h + k*k
     w      = one + f*cl + g*sl
     s2no2w = s2*n / (two*w)
+    z      = h*sl - k*cl
+    kep    = sqrt(mu*p)*(w/p)**2
+    pert6  = sqrtpm * z*n/w
 
     evecd(1) = (two*p*c/w) * sqrtpm
-    evecd(2) = sqrtpm * ( s*sl + ((w+one)*cl+f)*c/w - g*n*(h*sl-k*cl)/w )
-    evecd(3) = sqrtpm * (-s*cl + ((w+one)*sl+g)*c/w + f*n*(h*sl-k*cl)/w )
+    evecd(2) = sqrtpm * ( s*sl + ((w+one)*cl+f)*c/w - g*n*z/w )
+    evecd(3) = sqrtpm * (-s*cl + ((w+one)*sl+g)*c/w + f*n*z/w )
     evecd(4) = sqrtpm * s2no2w * cl
     evecd(5) = sqrtpm * s2no2w * sl
-    evecd(6) = sqrt(mu*p)*(w/p)**2 + sqrtpm * ((h*sl-k*cl)*n)/w
+    evecd(6) = kep + pert6
+
+    if (present(dfde)) then
+
+        wl = g*cl - f*sl
+        zl = h*cl + k*sl
+
+        ! the p partials (sqrt(p/mu) is the only p dependence except for evecd(1) and kep):
+        dfde(:,1) = evecd / (two*p)
+        dfde(1,1) = 1.5_wp * evecd(1) / p
+        dfde(6,1) = -1.5_wp * kep / p + pert6 / (two*p)
+
+        ! p:
+        dfde(1,2) = -evecd(1)*cl/w
+        dfde(1,3) = -evecd(1)*sl/w
+        dfde(1,4) = zero
+        dfde(1,5) = zero
+        dfde(1,6) = -evecd(1)*wl/w
+
+        ! f and g. the terms in brackets are written as:
+        !   s*sin(L) + c*(cos(L) + (cos(L)+f)/w) - g*n*z/w
+        !  -s*cos(L) + c*(sin(L) + (sin(L)+g)/w) + f*n*z/w
+        da2(1) = zero
+        da2(2) = c*(one/w - (cl+f)*cl/w**2) + g*n*z*cl/w**2
+        da2(3) = -c*(cl+f)*sl/w**2 - n*z/w + g*n*z*sl/w**2
+        da2(4) = -g*n*sl/w
+        da2(5) =  g*n*cl/w
+        da2(6) = s*cl + c*(-sl - sl/w - (cl+f)*wl/w**2) - g*n*(zl/w - z*wl/w**2)
+        da3(1) = zero
+        da3(2) = -c*(sl+g)*cl/w**2 + n*z/w - f*n*z*cl/w**2
+        da3(3) = c*(one/w - (sl+g)*sl/w**2) - f*n*z*sl/w**2
+        da3(4) =  f*n*sl/w
+        da3(5) = -f*n*cl/w
+        da3(6) = s*sl + c*(cl + cl/w - (sl+g)*wl/w**2) + f*n*(zl/w - z*wl/w**2)
+        dfde(2,2:6) = sqrtpm*da2(2:6)
+        dfde(3,2:6) = sqrtpm*da3(2:6)
+
+        ! h and k:
+        dfde(4,2) = -evecd(4)*cl/w
+        dfde(4,3) = -evecd(4)*sl/w
+        dfde(4,4) = sqrtpm*n*h*cl/w
+        dfde(4,5) = sqrtpm*n*k*cl/w
+        dfde(4,6) = sqrtpm*s2*n/two*(-sl/w - cl*wl/w**2)
+        dfde(5,2) = -evecd(5)*cl/w
+        dfde(5,3) = -evecd(5)*sl/w
+        dfde(5,4) = sqrtpm*n*h*sl/w
+        dfde(5,5) = sqrtpm*n*k*sl/w
+        dfde(5,6) = sqrtpm*s2*n/two*(cl/w - sl*wl/w**2)
+
+        ! L:
+        dfde(6,2) = (two*kep - pert6)*cl/w
+        dfde(6,3) = (two*kep - pert6)*sl/w
+        dfde(6,4) =  sqrtpm*n*sl/w
+        dfde(6,5) = -sqrtpm*n*cl/w
+        dfde(6,6) = two*kep*wl/w + sqrtpm*n*(zl/w - z*wl/w**2)
+
+    end if
+
+    if (present(dfdscn)) then
+        dfdscn(:,1) = sqrtpm*[zero, sl, -cl, zero, zero, zero]
+        dfdscn(:,2) = sqrtpm*[two*p/w, cl + (cl+f)/w, sl + (sl+g)/w, zero, zero, zero]
+        dfdscn(:,3) = sqrtpm*[zero, -g*z/w, f*z/w, s2*cl/(two*w), s2*sl/(two*w), z/w]
+    end if
 
     end subroutine modified_equinoctial_derivs
 !*****************************************************************************************

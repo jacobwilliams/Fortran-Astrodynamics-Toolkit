@@ -7,6 +7,8 @@
 !  * The Jacobians of the two directions of each conversion are inverses of each other.
 !  * For the classical elements, the rows that are not defined in the special cases
 !    (circular or equatorial) are NaN.
+!  * The partials of the modified equinoctial equations of motion w.r.t. the elements
+!    and the perturbation.
 
     program element_partials_test
 
@@ -34,8 +36,12 @@
         9000.0_wp,      0.3_wp,      3.1_wp,   5.5_wp,   0.2_wp,   4.0_wp, &
         400000.0_wp,    0.6_wp,      0.05_wp,  1.0_wp,   1.0_wp,   1.0_wp ], [6,n_cases])
 
-    real(wp),dimension(6) :: oe,x,evec
-    real(wp),dimension(6,6) :: jac_x_oe,jac_oe_x,jac_x_e,jac_e_x
+    !> perturbation for the modified equinoctial equations of motion (RSW frame) [km/s^2]
+    real(wp),dimension(3),parameter :: scn = [2.0e-6_wp, -3.0e-6_wp, 4.0e-6_wp]
+
+    real(wp),dimension(6) :: oe,x,evec,evecd
+    real(wp),dimension(6,6) :: jac_x_oe,jac_oe_x,jac_x_e,jac_e_x,dfde
+    real(wp),dimension(6,3) :: dfdscn
     integer :: i
 
     write(*,*) ''
@@ -64,6 +70,12 @@
         call equinoctial_to_cartesian(mu,evec,x,jac_x_e)
         call check_matrix('d(rv)/d(mee)',jac_x_e,fd_rv_e(evec),[evec(1),1.0_wp,1.0_wp,1.0_wp,1.0_wp,1.0_wp])
         call check_inverse('equinoctial',jac_e_x,jac_x_e,[evec(1),1.0_wp,1.0_wp,1.0_wp,1.0_wp,1.0_wp],1.0e-9_wp)
+
+        ! modified equinoctial equations of motion:
+        call modified_equinoctial_derivs(mu,evec,scn,evecd,dfde,dfdscn)
+        call check_matrix('d(mee eom)/d(mee)',dfde,fd_derivs_e(evec),&
+                          [evec(1),1.0_wp,1.0_wp,1.0_wp,1.0_wp,1.0_wp])
+        call check_matrix('d(mee eom)/d(scn)',dfdscn,fd_derivs_scn(evec),[1.0_wp,1.0_wp,1.0_wp])
 
     end do
 
@@ -164,6 +176,44 @@
         end do
     end function fd_rv_e
 
+    function fd_derivs_e(evec) result(fd)
+        !! finite difference partials of the equinoctial rates w.r.t. the elements
+        real(wp),dimension(6),intent(in) :: evec
+        real(wp),dimension(6,6) :: fd
+        real(wp),dimension(6) :: e,fp,fm
+        real(wp) :: h
+        integer :: j,k
+        fd = 0.0_wp
+        do j = 1, 6
+            h = 1.0e-4_wp
+            if (j==1) h = 1.0e-4_wp*evec(1)
+            do k = 1, 3
+                e = evec; e(j) = e(j) + k*h
+                call modified_equinoctial_derivs(mu,e,scn,fp)
+                e = evec; e(j) = e(j) - k*h
+                call modified_equinoctial_derivs(mu,e,scn,fm)
+                fd(:,j) = fd(:,j) + coeffs(k)*(fp-fm)/h
+            end do
+        end do
+    end function fd_derivs_e
+
+    function fd_derivs_scn(evec) result(fd)
+        !! finite difference partials of the equinoctial rates w.r.t. the perturbation
+        !! (they are linear, so a central difference is exact, except for roundoff)
+        real(wp),dimension(6),intent(in) :: evec
+        real(wp),dimension(6,3) :: fd
+        real(wp),dimension(3) :: d
+        real(wp),dimension(6) :: fp,fm
+        real(wp),parameter :: h = 1.0e-3_wp
+        integer :: j
+        do j = 1, 3
+            d = 0.0_wp; d(j) = h
+            call modified_equinoctial_derivs(mu,evec,scn+d,fp)
+            call modified_equinoctial_derivs(mu,evec,scn-d,fm)
+            fd(:,j) = (fp-fm)/(2.0_wp*h)
+        end do
+    end function fd_derivs_scn
+
     pure function angle_diff(a,b,i1) result(d)
         !! `a-b`, where the elements from `i1` on are angles (wrapped to [-pi,pi])
         real(wp),dimension(6),intent(in) :: a,b
@@ -177,14 +227,14 @@
         !! Compare a Jacobian to finite differences. The error of each column is
         !! scaled by the size of the variable, so that they can be compared.
         character(len=*),intent(in) :: what
-        real(wp),dimension(6,6),intent(in) :: jac,fd
-        real(wp),dimension(6),intent(in) :: col_scales
+        real(wp),dimension(:,:),intent(in) :: jac,fd
+        real(wp),dimension(:),intent(in) :: col_scales !! one for each column
         real(wp),parameter :: tol = 1.0e-8_wp
         real(wp) :: err
         integer :: i,j
         err = 0.0_wp
-        do i = 1, 6
-            do j = 1, 6
+        do i = 1, size(jac,1)
+            do j = 1, size(jac,2)
                 ! relative to the largest partial in the row (written so that NaNs also fail):
                 if (.not. abs(jac(i,j)-fd(i,j))*col_scales(j) <= &
                           tol*maxval(abs(fd(i,:))*col_scales)) then
