@@ -2,7 +2,8 @@
 !>
 !  Tests for the accelerations from the ephemerides (the `get_rva` method of [[ephemeris_class]]):
 !
-!  * The default finite difference method, for a body in a circular orbit.
+!  * The default finite difference method, for a body in a circular orbit,
+!    and its step size setting.
 !  * The JPL ephemeris (derivative of the Chebyshev polynomials), compared to finite
 !    differences of its velocity, and to the point mass gravity of the solar system bodies.
 !  * The Standish ephemeris (analytic), compared to finite differences of its velocity.
@@ -22,6 +23,7 @@ module ephemeris_acceleration_test_module
 
     type,extends(ephemeris_class) :: circular_ephemeris
         !! The Moon in a circular orbit around the Earth (uses the default `get_rva`).
+        real(wp) :: w = omega !! angular rate of the orbit [rad/s]
     contains
         procedure :: get_rv => circular_rv
         procedure :: get_r  => circular_r
@@ -40,9 +42,9 @@ module ephemeris_acceleration_test_module
         rv = 0.0_wp
         status_ok = targ==body_moon .and. obs==body_earth .and. et<=et_max
         if (.not. status_ok) return
-        t = omega*et
+        t = me%w*et
         rv(1:3) = radius * [cos(t), sin(t)*cos(tilt), sin(t)*sin(tilt)]
-        rv(4:6) = radius * omega * [-sin(t), cos(t)*cos(tilt), cos(t)*sin(tilt)]
+        rv(4:6) = radius * me%w * [-sin(t), cos(t)*cos(tilt), cos(t)*sin(tilt)]
     end subroutine circular_rv
 
     subroutine circular_r(me,et,targ,obs,r,status_ok)
@@ -134,6 +136,7 @@ program ephemeris_acceleration_test
     subroutine default_tests()
         !! the default finite difference method.
         type(circular_ephemeris) :: eph
+        type(circular_ephemeris) :: fast !! a fast orbit
         write(*,'(/A)') 'default (finite differences):'
         et = 1.0e8_wp
         call eph%get_rva(et,body_moon,body_earth,rva,ok)
@@ -146,6 +149,35 @@ program ephemeris_acceleration_test
         call check_true('default: invalid body',.not. ok .and. all(rva==0.0_wp))
         call eph%get_rva(et_max-100.0_wp,body_moon,body_earth,rva,ok) ! the finite differences go past the end
         call check_true('default: end of the ephemeris',.not. ok .and. all(rva==0.0_wp))
+
+        ! the step size:
+        call check_true('default: default step',eph%get_rva_step()==default_rva_step .and. &
+                                                default_rva_step==300.0_wp)
+        call eph%set_rva_step(30.0_wp)
+        call check_true('default: set step',eph%get_rva_step()==30.0_wp)
+        call eph%get_rva(et_max-100.0_wp,body_moon,body_earth,rva,ok) ! now the finite differences fit
+        call eph%get_rv(et_max-100.0_wp,body_moon,body_earth,rv,ok)
+        call check_true('default: end of the ephemeris (30 sec step)',ok)
+        call check('default: acceleration (30 sec step)',rva(7:9),-omega**2*rv(1:3),1.0e-8_wp)
+        call eph%set_rva_step(0.0_wp)
+        call check_true('default: zero step resets',eph%get_rva_step()==default_rva_step)
+        call eph%set_rva_step(30.0_wp)
+        call eph%set_rva_step(-60.0_wp)
+        call check_true('default: negative step resets',eph%get_rva_step()==default_rva_step)
+
+        ! a fast orbit (low Earth orbit rate): the default step has a truncation error
+        ! of about (w*h)^6/140 = 1e-5, which a smaller step fixes.
+        fast%w = 1.13e-3_wp
+        call fast%get_rva(et,body_moon,body_earth,rva,ok)
+        call fast%get_rv(et,body_moon,body_earth,rv,ok)
+        call check_true('default: fast orbit',ok)
+        call check('default: fast orbit, 300 sec step',rva(7:9),-fast%w**2*rv(1:3),1.0e-4_wp)
+        call check_true('default: fast orbit, 300 sec step is truncation limited', &
+                        norm2(rva(7:9)+fast%w**2*rv(1:3)) > 1.0e-6_wp*fast%w**2*radius)
+        call fast%set_rva_step(60.0_wp)
+        call fast%get_rva(et,body_moon,body_earth,rva,ok)
+        call check('default: fast orbit, 60 sec step',rva(7:9),-fast%w**2*rv(1:3),1.0e-8_wp)
+        call check_true('default: steps are per object',eph%get_rva_step()==default_rva_step)
     end subroutine default_tests
 
     subroutine jpl_tests()
