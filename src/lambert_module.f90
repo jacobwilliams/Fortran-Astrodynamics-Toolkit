@@ -1,8 +1,8 @@
 !*****************************************************************************************
 !> author: Jacob Williams
 !
-!  This module contains the Izzo, Gooding, and Arora/Russell algorithms for solving
-!  Lambert's problem, and the partial derivatives of the solution.
+!  This module contains the Izzo, Gooding, Arora/Russell, and McElreath algorithms for
+!  solving Lambert's problem, and the partial derivatives of the solution.
 
     module lambert_module
 
@@ -34,6 +34,7 @@
     public :: solve_lambert_izzo
     public :: solve_lambert_gooding
     public :: solve_lambert_arorarussell
+    public :: solve_lambert_mcelreath
     public :: lambert_partials
 
     public :: lambert_test
@@ -2109,14 +2110,650 @@
 
 !*****************************************************************************************
 !>
+!  Solve Lambert's problem using the universal method of McElreath, Down, and Majji.
+!
+!  The time of flight equation is written in terms of a universal variable \( x \)
+!  (from the Sundman transformation), using trigonometric functions for elliptic
+!  transfers and hyperbolic functions (of \( x_h \), where \( x = j x_h \)) for
+!  hyperbolic ones. The inverse semi-major axis is a function of \( x \):
+!  $$ \alpha = \frac{1 - U_0}{r_0 + r_f - 2 m U_0^*} $$
+!  where \( m = (-1)^N \sqrt{r_0 r_f} \cos(\theta/2) \). For an \( N \)-rev elliptic
+!  transfer, \( x \) is in \( (2 \pi N, 2 \pi (N+1)) \), so there is no explicit
+!  multi-revolution term in the time equation. The root is found by a 3rd-order
+!  Householder iteration (with Halley, Newton, and bisection fallbacks if a step
+!  leaves the valid interval).
+!
+!  This routine returns one solution per call (as [[solve_lambert_arorarussell]] does).
+!  For `nrev>0` there are two solutions, selected by `low_path`.
+!
+!### Notes
+!
+!  * `McElreathSolver` from [Lambert.jl](https://github.com/HAMMERHEAD-Space/Lambert.jl) 
+!    Unlike that version, the problem is nondimensionalized here (lengths by \( |\mathbf{r}_1| \)), 
+!    so that the fixed thresholds in the algorithm do not depend on the units.
+!  * The transfer angle must not be 0 or \( \pi \) (the velocities are computed from
+!    \( 1/\sin\theta \)).
+!
+!### Reference
+!
+!  * J. McElreath, I. M. Down, M. Majji, "A universal approach for solving the
+!    multi-revolution Lambert's problem", Celestial Mechanics and Dynamical Astronomy,
+!    137, 22 (2025). [DOI: 10.1007/s10569-025-10251-5](https://doi.org/10.1007/s10569-025-10251-5)
+
+    subroutine solve_lambert_mcelreath(r1,r2,tof,mu,nrev,long_way,low_path,v1,v2,status_ok,&
+                                       tolerance,max_iterations,iterations)
+
+    implicit none
+
+    real(wp),dimension(3),intent(in)  :: r1             !! first cartesian position [km]
+    real(wp),dimension(3),intent(in)  :: r2             !! second cartesian position [km]
+    real(wp),intent(in)               :: tof            !! time of flight [sec]
+    real(wp),intent(in)               :: mu             !! gravity parameter [km^3/s^2]
+    integer,intent(in)                :: nrev           !! number of complete revolutions (>=0)
+    logical,intent(in)                :: long_way       !! when true, do "long way" (>pi) transfers
+    logical,intent(in)                :: low_path       !! for `nrev>0`: which of the two solutions
+                                                        !! to return (the `low_path` option of the
+                                                        !! original). Not used if `nrev=0`.
+    real(wp),dimension(3),intent(out) :: v1             !! velocity at `r1` [km/s]
+    real(wp),dimension(3),intent(out) :: v2             !! velocity at `r2` [km/s]
+    logical,intent(out)               :: status_ok      !! true if a solution was found
+    real(wp),intent(in),optional      :: tolerance      !! relative convergence tolerance on the
+                                                        !! universal variable (default: `1e-10`)
+    integer,intent(in),optional       :: max_iterations !! maximum number of iterations (default: 50)
+    integer,intent(out),optional      :: iterations     !! number of iterations used
+
+    real(wp),parameter :: small = 1.0e-30_wp !! "zero" denominator
+    real(wp),parameter :: eps15 = 1.0e-15_wp
+
+    real(wp) :: rtol         !! relative tolerance
+    integer  :: maxiter      !! maximum iterations
+    integer  :: numiter      !! iterations used
+    real(wp) :: r0, rf       !! dimensional position magnitudes [km]
+    real(wp) :: lu           !! length unit for nondimensionalization [km]
+    real(wp) :: r0n, rfn     !! nondimensional position magnitudes
+    real(wp) :: m            !! geometric constant (nondimensional)
+    real(wp) :: theta        !! transfer angle [rad]
+    real(wp) :: t_star       !! scaled (nondimensional) time of flight
+    real(wp) :: t0           !! parabolic time
+    real(wp) :: tm           !! minimum time (multi-rev)
+    real(wp) :: x, x0, xh_max, xm, x_lo, x_hi
+    logical  :: converged, is_hyp
+
+    v1 = zero
+    v2 = zero
+    status_ok = .false.
+    numiter = 0
+    rtol = 1.0e-10_wp
+    maxiter = 50
+    if (present(tolerance)) rtol = tolerance
+    if (present(max_iterations)) maxiter = max_iterations
+
+    r0 = norm2(r1)
+    rf = norm2(r2)
+
+    ! this also returns if any input is NaN:
+    if (.not. (mu>zero .and. tof>zero .and. r0>zero .and. rf>zero .and. nrev>=0)) then
+        call finish(); return
+    end if
+
+    theta = acos(max(-one, min(one, dot_product(r1,r2)/(r0*rf))))
+    if (long_way) theta = twopi - theta
+    if (abs(theta) <= 1.0e-12_wp .or. .not. abs(sin(theta)) > zero) then
+        call finish(); return
+    end if
+
+    ! nondimensionalize:
+    lu     = r0
+    r0n    = one
+    rfn    = rf/lu
+    m      = merge(-one, one, mod(nrev,2)==1) * sqrt(r0n*rfn) * cos(theta/two)  ! eq. 41
+    t_star = sqrt(mu)*tof / (lu*sqrt(lu))
+
+    is_hyp = .false.
+
+    if (nrev==0) then
+
+        t0 = parabolic_time()  ! eq. 49
+
+        if (abs(t_star - t0) < 1.0e-12_wp*t0) then
+
+            ! parabolic
+            x = zero
+            converged = .true.
+
+        else if (t_star > t0) then
+
+            ! elliptic single-rev: T(x) increases on (0, 2pi)
+            x0 = guess_elliptic_singlerev()
+            x0 = max(1.0e-10_wp, min(twopi - 1.0e-10_wp, x0))
+            call householder(x0, 0, zero, twopi, .true., .false., x, converged)
+
+        else
+
+            ! hyperbolic: T(xh) decreases on (0, xh_max)
+            is_hyp = .true.
+            xh_max = compute_xh_max()
+            if (xh_max < 1.0e-12_wp) then
+                call finish(); return
+            end if
+
+            if (theta >= pi) then
+                x0 = guess_hyperbolic_large_theta()
+            else
+                x0 = guess_hyperbolic_small_theta()
+            end if
+
+            if (xh_max < huge(one)) then
+                x_hi = xh_max*(one - 1.0e-8_wp)
+            else
+                ! unbounded (long way): find an upper bound for the root
+                x_hi = one
+                if (x0 > zero .and. x0 < 300.0_wp) x_hi = max(x_hi, two*x0)
+                do while (eval_t_hyperbolic(x_hi) > t_star)
+                    x_hi = two*x_hi
+                    if (x_hi > 600.0_wp) then  ! cosh would overflow
+                        call finish(); return
+                    end if
+                end do
+            end if
+
+            ! if the guess is not valid, use bisection:
+            if (.not. (x0 > zero .and. x0 < x_hi)) x0 = bracket_hyperbolic(x_hi)
+            x0 = max(1.0e-10_wp, min(x_hi, x0))
+            call householder(x0, 0, zero, x_hi, .false., .true., x, converged)
+
+        end if
+
+    else
+
+        ! multi-rev
+        x0 = guess_xm()
+        x0 = max(twopi*nrev + 1.0e-6_wp, min(twopi*(nrev+1) - 1.0e-6_wp, x0))
+        xm = find_xm(x0, .false.)
+        tm = eval_t_elliptic(xm)
+        if (t_star < tm) then
+            ! make sure, since xm may not be fully converged:
+            xm = find_xm(xm, .true.)
+            tm = eval_t_elliptic(xm)
+        end if
+
+        if (t_star < tm) then
+            ! no solution for this number of revs
+            call finish(); return
+        else if (abs(t_star - tm) < 1.0e-12_wp*tm) then
+            ! minimum time solution
+            x = xm
+            converged = .true.
+        else
+            x0 = guess_multirev()
+            ! T(x) decreases on (2 pi N, xm) and increases on (xm, 2 pi (N+1)).
+            ! low_path is the solution with x > xm.
+            if (low_path) then
+                x_lo = xm
+                x_hi = twopi*(nrev+1)
+            else
+                x_lo = twopi*nrev
+                x_hi = xm
+            end if
+            if (.not. (x0 > x_lo .and. x0 < x_hi)) x0 = (x_lo + x_hi)/two  ! also if NaN
+            call householder(x0, nrev, x_lo, x_hi, low_path, .false., x, converged)
+        end if
+
+    end if
+
+    if (converged) then
+        call compute_velocity(x, is_hyp)
+        status_ok = all(v1==v1) .and. all(v2==v2)  ! not NaN
+        if (.not. status_ok) then
+            v1 = zero
+            v2 = zero
+        end if
+    end if
+    call finish()
+
+    contains
+!*****************************************************************************************
+
+        subroutine finish()
+        !! set the optional output
+        if (present(iterations)) iterations = numiter
+        end subroutine finish
+
+        pure function parabolic_time() result(t)
+        !! parabolic transfer time (eq. 49)
+        real(wp) :: t
+        real(wp) :: chi0
+        chi0 = sqrt(two*(rfn + r0n - two*m))
+        t = m*chi0 + chi0**3/six
+        end function parabolic_time
+
+        pure subroutine time_and_derivs(x,hyp,nder,t,dt,d2t,d3t)
+        !! Transfer time \( T = 2 m U_1^* + U_3 \) and its first `nder` (0-3)
+        !! derivatives with respect to `x` (or `xh` if `hyp`).
+        !!
+        !! Writing \( T = 2 m A w + B W \) where, for elliptic orbits,
+        !! \( A = \sin(x/2) \), \( B = x - \sin x \), \( w = \alpha^{-1/2} \),
+        !! \( W = \alpha^{-3/2} \), and \( \alpha = N/D \) with
+        !! \( N = 1 - \cos x \), \( D = r_0 + r_f - 2 m \cos(x/2) \)
+        !! (and the hyperbolic functions of `xh` and \( \beta = -\alpha \) for
+        !! hyperbolic orbits), the derivatives follow from the quotient and
+        !! Leibniz rules.
+        !!
+        !! Note: these are used instead of eqs. A1-A6 (as implemented in Lambert.jl),
+        !! since the third derivatives there do not agree with finite differences.
+        real(wp),intent(in)  :: x
+        logical,intent(in)   :: hyp
+        integer,intent(in)   :: nder
+        real(wp),intent(out) :: t,dt,d2t,d3t
+
+        real(wp) :: sh,ch,s1,c1,sx  ! sin/cos (sinh/cosh) of x/2 and x
+        real(wp) :: n0,n1,n2,n3,d0,d1,d2,d3,a0,a1,a2,a3
+        real(wp) :: aa0,aa1,aa2,aa3,b0,b1,b2,b3
+        real(wp) :: w0,w1,w2,w3,ww0,ww1,ww2,ww3,ia
+
+        dt = zero; d2t = zero; d3t = zero
+
+        if (hyp) then
+            sh = sinh(x/two); ch = cosh(x/two)
+            sx = sinh(x);     c1 = cosh(x)
+            ! beta = N/D:
+            n0 = two*sh**2;   n1 = sx;  n2 = c1;  n3 = sx
+            d0 = r0n + rfn - two*m*ch
+            d1 = -m*sh;  d2 = -m*ch/two;  d3 = -m*sh/four
+            aa0 = sh;  aa1 = ch/two;  aa2 = sh/four;  aa3 = ch/eight
+            b0 = sinh_minus_x(x);  b1 = n0;  b2 = sx;  b3 = c1
+        else
+            sh = sin(x/two); ch = cos(x/two)
+            sx = sin(x);     c1 = cos(x)
+            ! alpha = N/D:
+            n0 = two*sh**2;   n1 = sx;  n2 = c1;  n3 = -sx
+            d0 = r0n + rfn - two*m*ch
+            d1 = m*sh;  d2 = m*ch/two;  d3 = -m*sh/four
+            aa0 = sh;  aa1 = ch/two;  aa2 = -sh/four;  aa3 = -ch/eight
+            b0 = x_minus_sin(x);  b1 = n0;  b2 = sx;  b3 = c1
+        end if
+
+        a0 = n0/d0  ! alpha (or beta)
+        if (a0 == zero) then
+            t = parabolic_time()
+            return
+        end if
+
+        ia = one/a0
+        w0  = sqrt(ia)      ! a**(-1/2)
+        ww0 = w0*ia         ! a**(-3/2)
+        t = two*m*aa0*w0 + b0*ww0
+        if (nder < 1) return
+
+        a1 = (n1 - a0*d1)/d0
+        a2 = (n2 - two*a1*d1 - a0*d2)/d0
+        a3 = (n3 - three*a2*d1 - three*a1*d2 - a0*d3)/d0
+
+        w1  = -0.5_wp*ww0*a1
+        w2  = 0.75_wp*ww0*ia*a1**2 - 0.5_wp*ww0*a2
+        w3  = -1.875_wp*ww0*ia**2*a1**3 + 2.25_wp*ww0*ia*a1*a2 - 0.5_wp*ww0*a3
+        ww1 = -1.5_wp*ww0*ia*a1
+        ww2 = 3.75_wp*ww0*ia**2*a1**2 - 1.5_wp*ww0*ia*a2
+        ww3 = -13.125_wp*ww0*ia**3*a1**3 + 11.25_wp*ww0*ia**2*a1*a2 - 1.5_wp*ww0*ia*a3
+
+        dt  = two*m*(aa1*w0 + aa0*w1) + b1*ww0 + b0*ww1
+        d2t = two*m*(aa2*w0 + two*aa1*w1 + aa0*w2) + b2*ww0 + two*b1*ww1 + b0*ww2
+        d3t = two*m*(aa3*w0 + three*aa2*w1 + three*aa1*w2 + aa0*w3) + &
+              b3*ww0 + three*b2*ww1 + three*b1*ww2 + b0*ww3
+
+        end subroutine time_and_derivs
+
+        pure function x_minus_sin(x) result(f)
+        !! \( x - \sin x \), using a series for small `x` to avoid cancellation
+        real(wp),intent(in) :: x
+        real(wp) :: f
+        real(wp) :: term, x2
+        integer :: k
+        if (abs(x) > 0.5_wp) then
+            f = x - sin(x)
+        else
+            x2 = x*x
+            term = x*x2/six
+            f = term
+            do k = 1, 10
+                term = -term*x2/real((2*k+2)*(2*k+3),wp)
+                f = f + term
+                if (abs(term) <= epsilon(one)*abs(f)) exit
+            end do
+        end if
+        end function x_minus_sin
+
+        pure function sinh_minus_x(x) result(f)
+        !! \( \sinh x - x \), using a series for small `x` to avoid cancellation
+        real(wp),intent(in) :: x
+        real(wp) :: f
+        real(wp) :: term, x2
+        integer :: k
+        if (abs(x) > 0.5_wp) then
+            f = sinh(x) - x
+        else
+            x2 = x*x
+            term = x*x2/six
+            f = term
+            do k = 1, 10
+                term = term*x2/real((2*k+2)*(2*k+3),wp)
+                f = f + term
+                if (abs(term) <= epsilon(one)*abs(f)) exit
+            end do
+        end if
+        end function sinh_minus_x
+
+        pure function eval_t_elliptic(x) result(t)
+        !! transfer time at `x` (elliptic)
+        real(wp),intent(in) :: x
+        real(wp) :: t, d1, d2, d3
+        call time_and_derivs(x,.false.,0,t,d1,d2,d3)
+        end function eval_t_elliptic
+
+        pure function eval_t_hyperbolic(xh) result(t)
+        !! transfer time at `xh` (hyperbolic)
+        real(wp),intent(in) :: xh
+        real(wp) :: t, d1, d2, d3
+        call time_and_derivs(xh,.true.,0,t,d1,d2,d3)
+        end function eval_t_hyperbolic
+
+        pure subroutine tof_elliptic(x,t,dt,d2t,d3t)
+        !! transfer time and its first three derivatives with respect to `x`
+        real(wp),intent(in)  :: x
+        real(wp),intent(out) :: t,dt,d2t,d3t
+        call time_and_derivs(x,.false.,3,t,dt,d2t,d3t)
+        end subroutine tof_elliptic
+
+        pure subroutine tof_hyperbolic(xh,t,dt,d2t,d3t)
+        !! transfer time and its first three derivatives with respect to `xh`
+        real(wp),intent(in)  :: xh
+        real(wp),intent(out) :: t,dt,d2t,d3t
+        call time_and_derivs(xh,.true.,3,t,dt,d2t,d3t)
+        end subroutine tof_hyperbolic
+
+        function guess_elliptic_singlerev() result(x)
+        !! single-rev elliptic initial guess (eq. 58)
+        real(wp) :: x
+        real(wp) :: t_theta, b4
+        t_theta = eval_t_elliptic(theta)
+        if (abs(t_theta - t0) < eps15) then
+            x = theta
+        else
+            b4 = (theta/(twopi - theta)) * sqrt((t_star - t0)/(t_theta - t0))
+            x  = twopi*b4/(one + b4)
+        end if
+        end function guess_elliptic_singlerev
+
+        pure function compute_xh_max() result(xh_max)
+        !! maximum `xh`, where the denominator of alpha is zero (the rectilinear
+        !! limit, where alpha -> -infinity). If \( m \le 0 \) (long way) the
+        !! denominator is never zero, and `xh` is unbounded (`huge` is returned).
+        real(wp) :: xh_max
+        real(wp) :: ratio
+        if (m <= zero) then
+            xh_max = huge(one)
+            return
+        end if
+        ratio = (r0n + rfn)/(two*m)
+        if (ratio <= one) then
+            xh_max = zero
+        else
+            xh_max = two*acosh(ratio)
+        end if
+        end function compute_xh_max
+
+        function guess_hyperbolic_large_theta() result(xh0)
+        !! hyperbolic initial guess for \( \theta \ge \pi \) (eq. 52)
+        real(wp) :: xh0
+        real(wp) :: xjt, tjt, log_ratio_jt
+        xjt = min(theta, xh_max*0.8_wp)
+        tjt = eval_t_hyperbolic(xjt)
+        log_ratio_jt = log(tjt/t0)
+        if (abs(log_ratio_jt) < eps15) then
+            xh0 = xjt
+        else
+            xh0 = min(xjt*sqrt(log(t_star/t0)/log_ratio_jt), xh_max*0.99_wp)
+        end if
+        end function guess_hyperbolic_large_theta
+
+        function guess_hyperbolic_small_theta() result(xh0)
+        !! hyperbolic initial guess for \( \theta < \pi \) (eqs. 53-56)
+        real(wp) :: xh0
+        real(wp) :: tau, xtau, xtau_eval, t_eval, log_num, log_den, b2, ratio
+        tau = (r0n + rfn)/(two*abs(m))
+        if (tau <= one) then
+            xh0 = xh_max*0.5_wp
+            return
+        end if
+        xtau = log(tau + sqrt(tau**2 - one))
+        xtau_eval = min(xtau*exp(-2.5_wp), xh_max*0.8_wp)
+        t_eval = eval_t_hyperbolic(xtau_eval)
+        log_num = -t0**1.6_wp
+        log_den = t_eval**1.6_wp - t0**1.6_wp
+        if (abs(log_den) < eps15) then
+            xh0 = xtau*0.5_wp
+            return
+        end if
+        b2 = 0.4_wp*log(log_num/log_den)
+        if (abs(b2) < eps15) then
+            xh0 = xtau*0.5_wp
+            return
+        end if
+        ratio = t_star/t0
+        if (ratio >= one) then
+            xh0 = xtau*0.01_wp
+        else
+            xh0 = min(xtau*(one - ratio)**(one/b2), xh_max*0.99_wp)
+        end if
+        end function guess_hyperbolic_small_theta
+
+        function bracket_hyperbolic(x_hi) result(xh)
+        !! bisection for the hyperbolic root in \( (0, x_{hi}) \).
+        !! T is monotonically decreasing in this interval.
+        real(wp),intent(in) :: x_hi
+        real(wp) :: xh
+        integer,parameter :: maxbisect = 50
+        real(wp) :: xh_lo, xh_hi, xh_mid
+        integer :: i
+        xh_lo = 1.0e-10_wp
+        xh_hi = x_hi
+        do i = 1, maxbisect
+            xh_mid = (xh_lo + xh_hi)/two
+            if (eval_t_hyperbolic(xh_mid) > t_star) then
+                xh_lo = xh_mid
+            else
+                xh_hi = xh_mid
+            end if
+            if ((xh_hi - xh_lo)/max(xh_hi, one) < 1.0e-10_wp) exit
+        end do
+        xh = (xh_lo + xh_hi)/two
+        end function bracket_hyperbolic
+
+        pure function guess_xm() result(xm)
+        !! multi-rev initial guess for the minimum time `x` (eq. 59)
+        real(wp) :: xm
+        real(wp) :: sqn
+        sqn = sqrt(real(nrev,wp))
+        if (theta < pi) then
+            xm = two*(theta + (one/six)**((2.5_wp/sqn)**(one/2.5_wp)) - (one/three)**sqn) + twopi*nrev
+        else
+            xm = -two*(theta + twopi + (one/20.0_wp)**(sqn**(one/2.5_wp)) - (one/four)**sqn) + twopi*(nrev+1)
+        end if
+        end function guess_xm
+
+        function find_xm(xm0,tight) result(xm)
+        !! find the minimum time `x` (where dT/dx = 0) using Halley's method (eq. 66).
+        !!
+        !! Safeguarded with a bracket: dT/dx < 0 to the left of the minimum
+        !! and > 0 to the right of it, so a step that leaves the bracket
+        !! is replaced by bisection.
+        real(wp),intent(in) :: xm0
+        logical,intent(in)  :: tight  !! if true, always use a tight tolerance.
+                                      !! otherwise, use the adaptive tolerance of eq. 76.
+        real(wp) :: xm
+        integer :: iter
+        real(wp) :: t,g,dg,d2g,denom,dx,xm_new,eps,ref,lo,hi
+        lo = twopi*nrev
+        hi = twopi*(nrev+1)
+        xm = xm0
+        do iter = 1, maxiter + 50
+            call tof_elliptic(xm,t,g,dg,d2g)
+            if (g < zero) then
+                lo = xm
+            else
+                hi = xm
+            end if
+            denom = two*dg**2 - g*d2g
+            if (abs(denom) > small) then
+                xm_new = xm - two*g*dg/denom
+            else
+                xm_new = lo - one  ! force bisection
+            end if
+            if (.not. (xm_new > lo .and. xm_new < hi)) xm_new = (lo + hi)/two
+            dx = xm_new - xm
+            if (tight) then
+                eps = 1.0e-10_wp
+            else
+                ! adaptive tolerance (eq. 76):
+                eps = merge(1.0e-2_wp, 1.0e-8_wp, abs(one - t/t_star) > 1.0e-4_wp)
+            end if
+            ref = xm_new - twopi*max(0, nint(xm_new/twopi) - 1)
+            if (abs(ref) < small) ref = one
+            xm = xm_new
+            if (abs(dx/ref) < eps .or. (hi-lo)/abs(ref) < eps) exit
+        end do
+        end function find_xm
+
+        function guess_multirev() result(x)
+        !! multi-rev initial guess for the two solutions (eqs. 60-64)
+        real(wp) :: x
+        real(wp) :: x_theta, t_theta, b5_num, b5_den, b5, diff, gam, c1, c2, c3, disc
+        x_theta = twopi*nrev + theta
+        t_theta = eval_t_elliptic(x_theta)
+        b5_num = abs(t_theta - tm) * (twopi*nrev - x_theta)**2 * (twopi*(nrev+1) - x_theta)**2
+        b5_den = (xm - x_theta)**2
+        if (abs(b5_den) < small) then
+            b5 = 1.0e30_wp
+        else
+            b5 = b5_num/b5_den
+        end if
+        diff = t_star - tm
+        if (diff < zero) then
+            x = ieee_nan()
+            return
+        end if
+        gam = merge(one, -one, low_path) * sqrt(diff/b5)
+        c1 = gam
+        c2 = one - twopi*(2*nrev + 1)*gam
+        c3 = four*pi**2*nrev*(nrev + 1)*gam - xm
+        disc = c2**2 - four*c1*c3
+        if (disc < zero) then
+            x = xm
+        else
+            x = (-c2 + sqrt(disc))/(two*c1)
+        end if
+        end function guess_multirev
+
+        function ieee_nan() result(nan)
+        use, intrinsic :: ieee_arithmetic, only: ieee_value, ieee_quiet_nan
+        real(wp) :: nan
+        nan = ieee_value(one, ieee_quiet_nan)
+        end function ieee_nan
+
+        subroutine householder(x0,n,x_lo,x_hi,increasing,hyp,x,converged)
+        !! 3rd-order Householder iteration (eq. 70) for \( T(x) = T^* \) in `(x_lo, x_hi)`,
+        !! where T is monotonic.
+        !!
+        !! A bracket of the root is updated at each iteration. If a step leaves it,
+        !! Halley, then Newton, then bisection of the bracket are used.
+        !! Converged if the change in `x` (relative to `x - 2 pi n`), or the time
+        !! residual, is small. The latter is needed near parabolic, where
+        !! \( T - T_0 \propto x^2 \), so `x` is poorly determined
+        !! (but so is its effect on the velocities).
+        real(wp),intent(in)  :: x0
+        integer,intent(in)   :: n          !! number of revs
+        real(wp),intent(in)  :: x_lo, x_hi !! the root is in this interval
+        logical,intent(in)   :: increasing !! if T increases with x in the interval
+        logical,intent(in)   :: hyp        !! hyperbolic (`x` is `xh`)
+        real(wp),intent(out) :: x
+        logical,intent(out)  :: converged
+        integer :: iter
+        real(wp) :: t,h,dh,d2h,d3h,num,den,den2,x_new,ref,lo,hi
+        converged = .false.
+        lo = x_lo
+        hi = x_hi
+        x = x0
+        do iter = 1, maxiter
+            numiter = iter
+            if (hyp) then
+                call tof_hyperbolic(x,t,dh,d2h,d3h)
+            else
+                call tof_elliptic(x,t,dh,d2h,d3h)
+            end if
+            h = t - t_star
+            if (abs(h) <= four*epsilon(one)*t_star) then
+                converged = .true.
+                return
+            end if
+            if ((h > zero) .eqv. increasing) then
+                hi = x
+            else
+                lo = x
+            end if
+            x_new = lo - one ! out of bounds
+            if (abs(dh) > small) then
+                num = six*h*(dh**2 - h*d2h/two)
+                den = six*dh**3 - six*h*dh*d2h + h**2*d3h
+                if (abs(den) > small) x_new = x - num/den
+                if (.not. (x_new > lo .and. x_new < hi)) then
+                    den2 = two*dh**2 - h*d2h
+                    if (abs(den2) > small) x_new = x - two*h*dh/den2
+                end if
+                if (.not. (x_new > lo .and. x_new < hi)) x_new = x - h/dh
+            end if
+            if (.not. (x_new > lo .and. x_new < hi)) x_new = (lo + hi)/two
+            ref = x_new - twopi*n
+            if (abs(ref) < small) ref = one
+            if (abs(x_new - x) < rtol*abs(ref) .or. (hi - lo) < rtol*abs(ref)) then
+                x = x_new
+                converged = .true.
+                return
+            end if
+            x = x_new
+        end do
+        end subroutine householder
+
+        subroutine compute_velocity(x,is_hyp)
+        !! terminal velocities (eqs. 72-75)
+        real(wp),intent(in) :: x
+        logical,intent(in)  :: is_hyp
+        real(wp) :: u0s, p, c, vc, vrho, s, cth
+        real(wp),dimension(3) :: c_vec
+        u0s = merge(cosh(x/two), cos(x/two), is_hyp)
+        s   = sin(theta)
+        cth = cos(theta)
+        p   = lu * r0n*rfn*(one - cth)/(r0n + rfn - two*m*u0s)  ! semi-latus rectum [km]
+        c_vec = r2 - r1
+        c     = norm2(c_vec)
+        vc    = c*sqrt(mu*p)/(r0*rf*s)
+        vrho  = sqrt(mu/p)*(one - cth)/s
+        v1 = vc*c_vec/c + vrho*r1/r0
+        v2 = vc*c_vec/c - vrho*r2/rf
+        end subroutine compute_velocity
+
+    end subroutine solve_lambert_mcelreath
+!*****************************************************************************************
+
+!*****************************************************************************************
+!>
 !  Partial derivatives of a solution to Lambert's problem. These are the partials of the
 !  terminal velocities \( \mathbf{v}_1 \) and \( \mathbf{v}_2 \) with respect to the
 !  terminal positions \( \mathbf{r}_1 \) and \( \mathbf{r}_2 \), the time of flight
 !  \( \Delta t \), and the gravity parameter \( \mu \).
 !
 !  This can be used for any solution (short or long way, and any number of revs), from any
-!  of the methods: [[solve_lambert_izzo]], [[solve_lambert_gooding]], or
-!  [[solve_lambert_arorarussell]].
+!  of the methods: [[solve_lambert_izzo]], [[solve_lambert_gooding]],
+!  [[solve_lambert_arorarussell]], or [[solve_lambert_mcelreath]].
 !
 !### Method
 !
@@ -2409,6 +3046,7 @@
     character(len=100)      :: str
     real                    :: tstart, tend
     real(wp),dimension(3)   :: arora_v1,arora_v2
+    real(wp),dimension(3)   :: mcelreath_v1,mcelreath_v2
 
     real(wp),dimension(6),parameter :: rv1_base = &
                                         [1e6_wp,1e6_wp,1e6_wp,10.0_wp,10.0_wp,10.0_wp]
@@ -2454,7 +3092,7 @@
 
             long_way = (iway==1)
 
-            do imeth=1,3    ![izzo, gooding, auora]
+            do imeth=1,4    ![izzo, gooding, auora, mcelreath]
 
                 !if (icases==1 .and. imeth==1 .and. iway==1) &
                 !        write(*,'(*(A30,1X))') &
@@ -2476,6 +3114,9 @@
                     call solve_lambert_arorarussell(rv1(1:3),rv2(1:3),tof,mu,lu,multi_revs,long_way,&
                                                             shortperiod,auora_tol,&
                                                             max_iterations,arora_v1,arora_v2)
+                case(4)
+                    call solve_lambert_mcelreath(rv1(1:3),rv2(1:3),tof,mu,multi_revs,long_way,.true.,&
+                                                 mcelreath_v1,mcelreath_v2,status_ok)
                 end select
 
             end do
@@ -2527,6 +3168,25 @@
                      write(*,'(I5,1X,E25.16,1X,E25.16,1X,E25.16,1X,A)')&
                                   icases, e(1:2), err2, trim(str)
 
+                     err1 = norm2( mcelreath_v1 - gooding_v1(:,i) )
+                     err2 = norm2( mcelreath_v2 - gooding_v2(:,i) )
+
+                     if (err1>tol) then
+                         str = '*****MCELREATH-GOODING ERROR*****'
+                     else
+                         str = '     MCELREATH-GOODING v1'
+                     end if
+                     write(*,'(I5,1X,E25.16,1X,E25.16,1X,E25.16,1X,A)')&
+                                  icases, e(1:2), err1, trim(str)
+
+                     if (err2>tol) then
+                         str = '*****MCELREATH-GOODING ERROR*****'
+                     else
+                         str = '     MCELREATH-GOODING v2'
+                     end if
+                     write(*,'(I5,1X,E25.16,1X,E25.16,1X,E25.16,1X,A)')&
+                                  icases, e(1:2), err2, trim(str)
+
                 end do
 
             else
@@ -2544,7 +3204,7 @@
 
     n_cases = 1000000
 
-    do imeth=1,3    ![izzo, gooding, auora]
+    do imeth=1,4    ![izzo, gooding, auora, mcelreath]
 
         !reseed the random number generator:
         call random_seed()
@@ -2578,6 +3238,9 @@
                     call solve_lambert_arorarussell(rv1(1:3),rv2(1:3),tof,mu,lu,multi_revs,long_way,&
                                                             shortperiod,auora_tol,&
                                                             max_iterations,arora_v1,arora_v2)
+                case(4)
+                    call solve_lambert_mcelreath(rv1(1:3),rv2(1:3),tof,mu,multi_revs,long_way,.true.,&
+                                                 mcelreath_v1,mcelreath_v2,status_ok)
                 end select
 
             end do
@@ -2592,6 +3255,8 @@
             write(*,*) 'run time for Gooding: ', tend-tstart, ' sec.  ', dble(n_cases)/(tend-tstart),' cases/sec'
         case(3)
             write(*,*) 'run time for Arora  : ', tend-tstart, ' sec.  ', dble(n_cases)/(tend-tstart),' cases/sec'
+        case(4)
+            write(*,*) 'run time for McElreath: ', tend-tstart, ' sec.  ', dble(n_cases)/(tend-tstart),' cases/sec'
         end select
         write(*,*) ''
 

@@ -11,6 +11,7 @@ The **Fortran Astrodynamics Toolkit** is a comprehensive library, written in mod
    - [x] Gooding
    - [x] Izzo
    - [x] Arora
+   - [x] McElreath
  * Kepler propagators
    - [x] Gooding
    - [x] Shepperd

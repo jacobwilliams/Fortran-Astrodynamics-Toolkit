@@ -18,6 +18,8 @@
     call test_small_angles()
     call test_arorarussell_hyperbolic()
     call test_arorarussell_multirev()
+    call test_mcelreath()
+    call test_mcelreath_high_revs()
     call test_invalid_inputs()
 
     write(*,*) 'lambert_solver_tests: passed'
@@ -197,6 +199,99 @@
 
         end subroutine test_arorarussell_multirev
 
+        subroutine test_mcelreath()
+
+        !! [[solve_lambert_mcelreath]] compared with [[solve_lambert_gooding]]
+        !! for elliptic, hyperbolic, near-parabolic, and multi-rev transfers.
+        !! `low_path=.true.` is solution `2*j` of gooding, and `.false.` is `2*j+1`.
+
+        integer,parameter :: n = 4000 !! number of transfers for each case
+        integer,parameter :: max_revs = 3
+        integer :: i,j,k,icase,n_solutions
+        real(wp),dimension(3) :: r1,r2,v1,v2
+        real(wp),dimension(:,:),allocatable :: v1_g,v2_g
+        real(wp) :: tof,u,tol
+        logical :: long_way,status_ok
+        character(len=*),dimension(3),parameter :: names = ['elliptic      ','hyperbolic    ','near-parabolic']
+
+        do icase = 1, 3
+            do i = 1, n
+                call random_transfer(r1,r2)
+                call random_number(u)
+                long_way = mod(i,2)==0
+                tof = parabolic_tof(r1,r2,long_way)
+                select case (icase)
+                case(1); tof = tof*(1.01_wp + four*u)
+                         tol = 1.0e-11_wp
+                case(2); tof = tof*(0.05_wp + 0.94_wp*u)
+                         tol = 1.0e-8_wp  ! less accurate near the rectilinear limit
+                case(3); tof = tof*(one + merge(one,-one,mod(i,4)<2)*10.0_wp**(-1-mod(i,15)))
+                         tol = 1.0e-11_wp
+                end select
+                call solve_lambert_gooding(r1,r2,tof,mu,long_way,0,v1_g,v2_g,status_ok)
+                call solve_lambert_mcelreath(r1,r2,tof,mu,0,long_way,.true.,v1,v2,status_ok,tolerance=1.0e-12_wp)
+                call check(status_ok, 'mcelreath status_ok ('//trim(names(icase))//')')
+                call compare('mcelreath vs gooding ('//trim(names(icase))//')',[v1,v2],[v1_g(:,1),v2_g(:,1)],tol)
+            end do
+            write(*,*) 'mcelreath '//trim(names(icase))//' transfers: passed'
+        end do
+
+        n_solutions = 0
+        do i = 1, n
+            call random_transfer(r1,r2)
+            call random_number(u)
+            long_way = mod(i,2)==0
+            ! 0.5 to 6.5 times the period of the minimum energy transfer:
+            tof = (0.5_wp+six*u)*twopi*sqrt(((norm2(r1)+norm2(r2)+norm2(r2-r1))/four)**3/mu)
+            call solve_lambert_gooding(r1,r2,tof,mu,long_way,max_revs,v1_g,v2_g,status_ok)
+            do j = 1, max_revs
+                do k = 0, 1
+                    call solve_lambert_mcelreath(r1,r2,tof,mu,j,long_way,k==0,v1,v2,status_ok,tolerance=1.0e-12_wp)
+                    if (j <= (size(v1_g,2)-1)/2) then
+                        call check(status_ok, 'mcelreath status_ok (multi-rev)')
+                        call compare('mcelreath vs gooding (multi-rev)',[v1,v2],[v1_g(:,2*j+k),v2_g(:,2*j+k)],1.0e-10_wp)
+                        n_solutions = n_solutions + 1
+                    else
+                        call check(.not. status_ok, 'mcelreath status_ok (multi-rev, no solution)')
+                    end if
+                end do
+            end do
+        end do
+        call check(n_solutions>n, 'number of multi-rev solutions')
+
+        write(*,*) 'mcelreath multi-rev transfers: passed'
+
+        end subroutine test_mcelreath
+
+        subroutine test_mcelreath_high_revs()
+
+        !! [[solve_lambert_mcelreath]] with many revs. The solution is checked by
+        !! propagating it (gooding is less accurate here).
+
+        integer,dimension(*),parameter :: revs = [5, 20, 50, 100]
+        integer :: j,k
+        real(wp),dimension(3) :: r1,r2,v1,v2
+        real(wp),dimension(6) :: rvf
+        real(wp) :: tof
+        logical :: status_ok
+
+        r1 = [7000.0_wp, 0.0_wp, 0.0_wp]
+        r2 = [-3000.0_wp, 9000.0_wp, 500.0_wp]
+        do j = 1, size(revs)
+            tof = (revs(j)+0.6_wp)*twopi*sqrt(9000.0_wp**3/mu)
+            do k = 0, 1
+                call solve_lambert_mcelreath(r1,r2,tof,mu,revs(j),.false.,k==0,v1,v2,status_ok,tolerance=1.0e-12_wp)
+                call check(status_ok, 'mcelreath status_ok (high revs)')
+                call propagate(mu,[r1,v1],tof,rvf)
+                call compare('mcelreath propagated position (high revs)',rvf(1:3),r2,1.0e-8_wp)
+                call compare('mcelreath propagated velocity (high revs)',rvf(4:6),v2,1.0e-8_wp)
+            end do
+        end do
+
+        write(*,*) 'mcelreath high revs: passed'
+
+        end subroutine test_mcelreath_high_revs
+
         pure function relative_error(v,v_expected) result(err)
         real(wp),dimension(:),intent(in) :: v,v_expected
         real(wp) :: err
@@ -212,6 +307,7 @@
 
         real(wp),dimension(6) :: rv0,rvf
         real(wp),dimension(:,:),allocatable :: v1,v2
+        real(wp),dimension(3) :: v1m,v2m
         real(wp) :: nan
         integer :: i
         logical :: status_ok,halting
@@ -231,6 +327,8 @@
             call check(.not. status_ok, 'gooding with a NaN')
             call solve_lambert_izzo(rv0(1:3),1000.0_wp*rv0(4:6),1000.0_wp,mu,.false.,0,v1,v2,status_ok)
             call check(.not. status_ok, 'izzo with a NaN')
+            call solve_lambert_mcelreath(rv0(1:3),1000.0_wp*rv0(4:6),1000.0_wp,mu,0,.false.,.true.,v1m,v2m,status_ok)
+            call check(.not. status_ok, 'mcelreath with a NaN')
         end do
 
         ! no solution in the izzo formulation if the positions are the same:
