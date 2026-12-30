@@ -7,7 +7,8 @@
     module geometry_module
 
     use kind_module,      only: wp
-    use vector_module,    only: cross
+    use numbers_module,   only: zero, one
+    use vector_module,    only: cross, spherical_to_cartesian
 
     implicit none
 
@@ -18,6 +19,8 @@
     public :: distance_from_point_to_line
     public :: distance_from_point_to_line_segment
     public :: distance_from_point_to_path
+    public :: locpt_sphere
+    public :: distance_from_point_to_spherical_path
 
     !unit test routine:
     public :: geometry_unit_test
@@ -301,6 +304,183 @@
     end select
 
     end function distance_from_point_to_path
+!*****************************************************************************************
+
+!*****************************************************************************************
+!>
+!  Determine if a point on a sphere is inside a region bounded by a polygonal
+!  path. This is the spherical version of [[locpt]].
+!
+!  The path connects the vertices `(lon(i),lat(i))`, `i = 1,...,n`, in this order.
+!  The last vertex is connected to the first one (the first vertex may also be
+!  repeated at the end). The edges are arcs of great circles, and each must be
+!  shorter than 180 deg. The path must not cross itself.
+!
+!  A closed path divides a sphere into two regions. The *inside* is the one on the
+!  left when moving along the path, so the vertices are **counterclockwise** when
+!  seen from above the surface. If they are clockwise, the inside is the rest of
+!  the sphere. (Note that for [[locpt]], the direction doesn't matter.)
+!
+!  The region can be of any size, and can contain a pole or cross any meridian.
+!  The longitudes do not have to be in a specific range.
+!
+!  `l` is assigned the following values:
+!
+!   * `l = -1` if the point is outside the path
+!   * `l =  0` if the point is on the path (to within `tol`)
+!   * `l =  1` if the point is inside the path
+!
+!### Method
+!  If \( \mathbf{q} \) is the point, and \( \mathbf{d}_i = \mathbf{v}_i - \mathbf{q} \),
+!  where \( \mathbf{v}_i \) are the vertices (all unit vectors), then:
+!  $$ \sum_i \mathrm{atan2} \left( \mathbf{q} \cdot (\mathbf{d}_i \times \mathbf{d}_{i+1}),
+!     \mathbf{d}_i \cdot \mathbf{d}_{i+1} \right) = 2 \pi w - A/2 $$
+!  where \( w \) is 1 if the point is inside and 0 if it is outside, and \( A \) is the
+!  solid angle of the region \( (0 < A < 4 \pi) \). So, the sum is positive only if the
+!  point is inside. Each term is half of the signed solid angle of the spherical
+!  triangle formed by the edge and the point opposite \( \mathbf{q} \), with the sign changed.
+!  For a small region, this is the sum of the angles used in [[locpt]].
+!
+!### Notes
+!  * For a region on an ellipsoid, geodetic latitudes can be used if they are used for
+!    both the point and the vertices. In that case, the edges are only approximately
+!    the geodesics of the ellipsoid.
+!  * An edge between two vertices at the same latitude does not follow the
+!    parallel. To approximate a parallel, add more vertices.
+!  * If the solid angle outside the region is not larger than the round-off error, the
+!    path is assumed to have no inside. This includes a path that encloses no area. In double
+!    precision, it also includes a clockwise path around an area smaller than about
+!    1 m^2 on the Earth. There is no such limit for a counterclockwise path.
+
+    pure subroutine locpt_sphere(lon0, lat0, lon, lat, n, l, tol)
+
+    implicit none
+
+    integer,intent(in)               :: n     !! number of vertices
+    real(wp),intent(in)              :: lon0  !! longitude of the point [rad]
+    real(wp),intent(in)              :: lat0  !! latitude of the point [rad]
+    real(wp),dimension(n),intent(in) :: lon   !! longitudes of the vertices [rad]
+    real(wp),dimension(n),intent(in) :: lat   !! latitudes of the vertices [rad]
+    integer,intent(out)              :: l     !! location of the point (-1, 0, or 1)
+    real(wp),intent(in),optional     :: tol   !! the point is on the path if the central angle
+                                              !! between them is not greater than this [rad].
+                                              !! (default is `100*epsilon`)
+
+    logical  :: inside
+    real(wp) :: angle, angle_tol
+
+    angle_tol = 100.0_wp * epsilon(one)
+    if (present(tol)) angle_tol = tol
+
+    call locate_on_sphere(lon0, lat0, lon, lat, n, inside, angle)
+
+    if (angle <= angle_tol) then
+        l = 0
+    else if (inside) then
+        l = 1
+    else
+        l = -1
+    end if
+
+    end subroutine locpt_sphere
+!*****************************************************************************************
+
+!*****************************************************************************************
+!>
+!  Compute the great-circle distance between a point on a sphere and a polygonal path.
+!  This is the spherical version of [[distance_from_point_to_path]]. The distance is
+!  positive if the point is inside the path, and negative if it is outside.
+!
+!  See [[locpt_sphere]] for the definition of the path and the inside.
+!  Note that the vertices must be **counterclockwise**.
+
+    pure function distance_from_point_to_spherical_path(lon0, lat0, lon, lat, n, r) result(d)
+
+    implicit none
+
+    integer,intent(in)               :: n     !! number of vertices (at least 1)
+    real(wp),intent(in)              :: lon0  !! longitude of the point [rad]
+    real(wp),intent(in)              :: lat0  !! latitude of the point [rad]
+    real(wp),dimension(n),intent(in) :: lon   !! longitudes of the vertices [rad]
+    real(wp),dimension(n),intent(in) :: lat   !! latitudes of the vertices [rad]
+    real(wp),intent(in)              :: r     !! radius of the sphere
+    real(wp)                         :: d     !! distance (same units as `r`): `>0` if
+                                              !! inside, `<0` if outside
+
+    logical  :: inside
+    real(wp) :: angle
+
+    call locate_on_sphere(lon0, lat0, lon, lat, n, inside, angle)
+
+    d = r * angle
+    if (.not. inside) d = -d
+
+    end function distance_from_point_to_spherical_path
+!*****************************************************************************************
+
+!*****************************************************************************************
+!>
+!  The calculations for [[locpt_sphere]] and [[distance_from_point_to_spherical_path]].
+
+    pure subroutine locate_on_sphere(lon0, lat0, lon, lat, n, inside, angle)
+
+    implicit none
+
+    integer,intent(in)               :: n      !! number of vertices
+    real(wp),intent(in)              :: lon0   !! longitude of the point [rad]
+    real(wp),intent(in)              :: lat0   !! latitude of the point [rad]
+    real(wp),dimension(n),intent(in) :: lon    !! longitudes of the vertices [rad]
+    real(wp),dimension(n),intent(in) :: lat    !! latitudes of the vertices [rad]
+    logical,intent(out)              :: inside !! if the point is inside the path. (this has
+                                               !! no meaning if the point is on the path)
+    real(wp),intent(out)             :: angle  !! central angle from the point to the closest
+                                               !! point on the path [rad]
+
+    integer :: i
+    real(wp),dimension(3) :: q       !! the point
+    real(wp),dimension(3) :: v1,v2   !! the ends of an edge
+    real(wp),dimension(3) :: d1,d2   !! vectors from the point to `v1` and `v2`
+    real(wp),dimension(3) :: normal  !! normal to the plane of the edge
+    real(wp) :: s, c, total
+
+    q     = spherical_to_cartesian(one, lon0, lat0)
+    total = zero
+    angle = huge(one)
+
+    if (n>=1) then
+
+        v2 = spherical_to_cartesian(one, lon(n), lat(n))
+        d2 = v2 - q
+
+        do i = 1, n  ! edge from the previous vertex to vertex i
+
+            v1 = v2
+            d1 = d2
+            v2 = spherical_to_cartesian(one, lon(i), lat(i))
+            d2 = v2 - q
+
+            ! in terms of d1 and d2, these are accurate when the point is close to the edge:
+            s = dot_product(q, cross(d1,d2))  ! = q . (v1 x v2)
+            c = dot_product(d1, d2)
+            if (s/=zero .or. c/=zero) total = total + atan2(s, c)
+
+            ! distance to the vertex:
+            angle = min(angle, atan2(norm2(cross(q,d2)), dot_product(q,v2)))
+
+            ! distance to the edge, if the closest point of the great circle is on it:
+            normal = cross(v1, v2-v1)  ! = v1 x v2
+            if (dot_product(q, cross(normal,v1)) > zero .and. &
+                dot_product(q, cross(v2,normal)) > zero) then
+                angle = min(angle, atan2(abs(s), norm2(cross(q,normal))))
+            end if
+
+        end do
+
+    end if
+
+    inside = total > 10.0_wp * n * epsilon(one)
+
+    end subroutine locate_on_sphere
 !*****************************************************************************************
 
 !*****************************************************************************************

@@ -26,6 +26,8 @@ program math_tests
     call test_matrix()
     call test_math()
     call test_geometry()
+    call test_geometry_sphere()
+    call test_geometry_sphere_random()
     call test_newton()
     call test_string()
     call test_eispack()
@@ -397,6 +399,225 @@ program math_tests
     call compare('distance_from_point_to_path',[distance_from_point_to_path(x0,y0,x,y,size(x))],[d],1.0e-14_wp)
 
     end subroutine check_path
+!*****************************************************************************************
+
+!*****************************************************************************************
+!>
+!  Tests for [[locpt_sphere]] and [[distance_from_point_to_spherical_path]].
+
+    subroutine test_geometry_sphere()
+
+    real(wp),parameter :: r = 6378.0_wp !! radius of the sphere [km]
+
+    ! boxes (counterclockwise) [deg]:
+    real(wp),dimension(4),parameter :: lat = [-10.0_wp, -10.0_wp, 10.0_wp, 10.0_wp]
+    real(wp),dimension(4),parameter :: lon = [-20.0_wp,  20.0_wp, 20.0_wp,-20.0_wp]
+    real(wp),dimension(4),parameter :: lon_180 = [170.0_wp, -170.0_wp, -170.0_wp, 170.0_wp] !! crosses 180 deg
+
+    real(wp),dimension(8) :: cap_lon, cap_lat !! region around a pole
+    real(wp),dimension(4) :: x, y
+    real(wp) :: edge_lat, h, d
+    integer  :: i, l
+
+    ! simple box, either open or closed, and with different longitude conventions:
+    call check_sphere( 0.0_wp,  0.0_wp, lon,lat, 1)
+    call check_sphere(19.0_wp, -9.0_wp, lon,lat, 1)
+    call check_sphere(21.0_wp,  0.0_wp, lon,lat, -1, -1.0_wp)
+    call check_sphere( 0.0_wp, 80.0_wp, lon,lat, -1)
+    call check_sphere(180.0_wp, 0.0_wp, lon,lat, -1) ! the opposite point
+    call check_sphere( 0.0_wp,  0.0_wp, [lon,lon(1)],[lat,lat(1)], 1)
+    call check_sphere( 0.0_wp,  0.0_wp, [lon,lon(1)+360.0_wp],[lat,lat(1)], 1)
+    call check_sphere(360.0_wp, 0.0_wp, lon+720.0_wp,lat, 1)
+
+    ! the edges are great circles, not parallels:
+    edge_lat = atan(tan(10.0_wp*deg2rad)/cos(20.0_wp*deg2rad))*rad2deg
+    call check(edge_lat>10.6_wp,'latitude of the edge')
+    call check_sphere(0.0_wp, 10.3_wp, lon,lat, 1, edge_lat-10.3_wp)
+    call check_sphere(0.0_wp, 12.0_wp, lon,lat,-1, edge_lat-12.0_wp)
+
+    ! on the path:
+    call check_sphere(lon(1),  lat(1), lon,lat, 0, 0.0_wp)   ! vertices
+    call check_sphere(lon(3),  lat(3), lon,lat, 0, 0.0_wp)
+    call check_sphere(20.0_wp, 5.0_wp, lon,lat, 0, 0.0_wp)   ! edges
+    call check_sphere(0.0_wp,edge_lat, lon,lat, 0, 0.0_wp)
+    call check_sphere(-20.0_wp,0.0_wp, lon,lat, 0, 0.0_wp)   ! the edge that closes the path
+
+    ! tolerance:
+    call locpt_sphere(19.9_wp*deg2rad,0.0_wp,lon*deg2rad,lat*deg2rad,4,l,tol=0.2_wp*deg2rad)
+    call check(l==0,'locpt_sphere: inside tolerance')
+    call locpt_sphere(20.1_wp*deg2rad,0.0_wp,lon*deg2rad,lat*deg2rad,4,l,tol=0.2_wp*deg2rad)
+    call check(l==0,'locpt_sphere: outside tolerance')
+    call locpt_sphere(19.9_wp*deg2rad,0.0_wp,lon*deg2rad,lat*deg2rad,4,l,tol=0.05_wp*deg2rad)
+    call check(l==1,'locpt_sphere: not within tolerance')
+
+    ! clockwise: the inside is the rest of the sphere
+    call check_sphere( 0.0_wp,  0.0_wp, lon(4:1:-1),lat(4:1:-1), -1)
+    call check_sphere( 0.0_wp, 80.0_wp, lon(4:1:-1),lat(4:1:-1), 1)
+    call check_sphere(180.0_wp, 0.0_wp, lon(4:1:-1),lat(4:1:-1), 1)
+
+    ! crosses the 180 deg meridian:
+    call check_sphere( 180.0_wp, 0.0_wp, lon_180,lat, 1, 10.0_wp)
+    call check_sphere(-180.0_wp, 0.0_wp, lon_180,lat, 1, 10.0_wp)
+    call check_sphere( 175.0_wp, 0.0_wp, lon_180,lat, 1, 5.0_wp)
+    call check_sphere(-165.0_wp, 0.0_wp, lon_180,lat, -1, -5.0_wp)
+    call check_sphere(   0.0_wp, 0.0_wp, lon_180,lat, -1)
+
+    ! regions that contain a pole:
+    cap_lon  = [(45.0_wp*i, i=0,7)]
+    cap_lat  = 70.0_wp
+    edge_lat = atan(tan(70.0_wp*deg2rad)/cos(22.5_wp*deg2rad))*rad2deg
+    call check_sphere(  0.0_wp, 90.0_wp, cap_lon,cap_lat, 1, 90.0_wp-edge_lat)
+    call check_sphere( 33.0_wp, 80.0_wp, cap_lon,cap_lat, 1)
+    call check_sphere(200.0_wp, 60.0_wp, cap_lon,cap_lat, -1)
+    call check_sphere(  0.0_wp,-90.0_wp, cap_lon,cap_lat, -1, -160.0_wp)
+    call check_sphere(  0.0_wp,-90.0_wp, cap_lon(8:1:-1),-cap_lat, 1, 90.0_wp-edge_lat)
+    call check_sphere(  0.0_wp, 90.0_wp, cap_lon,-cap_lat, 1, 160.0_wp) ! almost all of the sphere
+    call check_sphere( 10.0_wp,-85.0_wp, cap_lon,-cap_lat, -1)
+    call check_sphere(100.0_wp,  0.0_wp, cap_lon,0.0_wp*cap_lat, 0, 0.0_wp) ! a hemisphere
+    call check_sphere(100.0_wp,  1.0_wp, cap_lon,0.0_wp*cap_lat, 1, 1.0_wp)
+    call check_sphere(100.0_wp, -1.0_wp, cap_lon,0.0_wp*cap_lat, -1, -1.0_wp)
+
+    ! a 100 m box, for points 1 m from the edge:
+    h = 0.05_wp/r ! half width [rad]
+    x = 1.0_wp + [-h,h,h,-h]
+    y = [-h,-h,h,h]
+    d = distance_from_point_to_spherical_path(1.0_wp+h-0.001_wp/r,0.0_wp,x,y,4,r)
+    call compare('small box: inside',[d],[0.001_wp],1.0e-11_wp)
+    d = distance_from_point_to_spherical_path(1.0_wp+h+0.001_wp/r,0.0_wp,x,y,4,r)
+    call compare('small box: outside',[d],[-0.001_wp],1.0e-11_wp)
+
+    ! a 2 cm box:
+    h = 1.0e-5_wp/r
+    x = 1.0_wp + [-h,h,h,-h]
+    y = [-h,-h,h,h]
+    call locpt_sphere(1.0_wp,0.0_wp,x,y,4,l)
+    call check(l==1,'very small box: inside')
+    call locpt_sphere(1.0_wp+2.0_wp*h,0.0_wp,x,y,4,l)
+    call check(l==-1,'very small box: outside')
+
+    ! paths that don't have an inside:
+    call check_sphere(3.0_wp, 0.0_wp, [0.0_wp],[0.0_wp], -1, -3.0_wp)
+    call check_sphere(0.0_wp, 0.0_wp, [0.0_wp],[0.0_wp], 0, 0.0_wp)
+    call check_sphere(5.0_wp, 2.0_wp, [0.0_wp,10.0_wp],[0.0_wp,0.0_wp], -1, -2.0_wp)
+    call check_sphere(5.0_wp, 0.0_wp, [0.0_wp,10.0_wp],[0.0_wp,0.0_wp], 0, 0.0_wp)
+    call locpt_sphere(0.0_wp,0.0_wp,x,y,0,l)
+    call check(l==-1,'locpt_sphere: no vertices')
+
+    end subroutine test_geometry_sphere
+!*****************************************************************************************
+
+!*****************************************************************************************
+!>
+!  Check the location of a point relative to a path on a sphere. The angles are in deg.
+
+    subroutine check_sphere(lon0,lat0,lon,lat,l,d)
+
+    real(wp),intent(in) :: lon0,lat0
+    real(wp),dimension(:),intent(in) :: lon,lat
+    integer,intent(in) :: l            !! expected output from [[locpt_sphere]]
+    real(wp),intent(in),optional :: d  !! expected distance (<0 if outside)
+
+    integer  :: l_actual
+    real(wp) :: d_actual
+
+    call locpt_sphere(lon0*deg2rad,lat0*deg2rad,lon*deg2rad,lat*deg2rad,size(lon),l_actual)
+    d_actual = distance_from_point_to_spherical_path(lon0*deg2rad,lat0*deg2rad,&
+                                                     lon*deg2rad,lat*deg2rad,size(lon),rad2deg)
+    write(*,'(A,2F8.2,I4,F9.3)') 'spherical path: ', lon0, lat0, l_actual, d_actual
+    call check(l_actual==l,'locpt_sphere')
+    if (l/=0) call check((d_actual>0.0_wp) .eqv. (l==1),'distance_from_point_to_spherical_path: sign')
+    if (present(d)) call compare('distance_from_point_to_spherical_path',[d_actual],[d],1.0e-12_wp)
+
+    end subroutine check_sphere
+!*****************************************************************************************
+
+!*****************************************************************************************
+!>
+!  Test [[locpt_sphere]] and [[distance_from_point_to_spherical_path]] with random regions
+!  of all sizes.
+!
+!  The vertices are at random angular distances from a center, at equally spaced azimuths.
+!  An arc from the center to the opposite point crosses the path once, so the correct result
+!  is known from the edge at the same azimuth as the point. The distance is compared to the
+!  minimum distance to many points on the path.
+
+    subroutine test_geometry_sphere_random()
+
+    integer,parameter :: n = 9           !! number of vertices
+    integer,parameter :: n_regions = 300
+    integer,parameter :: n_points = 50   !! points for each region
+    integer,parameter :: n_edge = 200    !! points on each edge, for the distance
+
+    real(wp),dimension(3,0:n) :: v
+    real(wp),dimension(3) :: c,e1,e2,q,p
+    real(wp),dimension(n) :: lon,lat
+    real(wp),dimension(4) :: u
+    real(wp) :: rho,az,d,dmin,r,lon0,lat0,s,step
+    integer  :: i,j,k,m,l,n_inside,seed_size
+    logical  :: inside
+
+    call random_seed(size=seed_size)
+    call random_seed(put=[(12345+i, i=1,seed_size)])
+
+    n_inside = 0
+    do i = 1, n_regions
+
+        ! center, and two axes perpendicular to it (e1 x e2 = c):
+        call random_number(u)
+        c  = spherical_to_cartesian(1.0_wp, twopi*u(1), asin(2.0_wp*u(2)-1.0_wp))
+        e1 = unit(cross(c, merge(x_unit,y_unit,abs(c(1))<0.5_wp)))
+        e2 = cross(c,e1)
+
+        do j = 0, n-1
+            call random_number(rho)
+            rho = (5.0_wp + 170.0_wp*rho)*deg2rad
+            if (mod(i,3)==1) rho = rho/20.0_wp ! smaller regions
+            az  = j*twopi/n
+            v(:,j) = cos(rho)*c + sin(rho)*(cos(az)*e1 + sin(az)*e2)
+            call cartesian_to_spherical(v(:,j),r,lon(j+1),lat(j+1))
+        end do
+        v(:,n) = v(:,0)
+
+        do k = 1, n_points
+
+            call random_number(u)
+            q = spherical_to_cartesian(1.0_wp, twopi*u(1), asin(2.0_wp*u(2)-1.0_wp))
+            if (mod(i,3)==1) q = unit(c + 0.15_wp*(2.0_wp*u(1:3)-1.0_wp))
+            call cartesian_to_spherical(q,r,lon0,lat0)
+
+            ! the edge at the azimuth of the point:
+            az = modulo(atan2(dot_product(q,e2),dot_product(q,e1)),twopi)
+            j  = min(n-1,int(az*n/twopi))
+            s  = dot_product(q,cross(v(:,j),v(:,j+1)))
+            inside = s > 0.0_wp
+            if (inside) n_inside = n_inside + 1
+
+            call locpt_sphere(lon0,lat0,lon,lat,n,l)
+            call check(l==merge(1,-1,inside),'locpt_sphere: random region')
+
+            ! distance (the samples are not farther apart than `step`):
+            d    = distance_from_point_to_spherical_path(lon0,lat0,lon,lat,n,1.0_wp)
+            dmin = huge(1.0_wp)
+            step = 0.0_wp
+            do j = 0, n-1
+                rho  = angle_between_vectors(v(:,j),v(:,j+1))
+                step = max(step,rho/n_edge)
+                do m = 0, n_edge
+                    p = (sin((1.0_wp-real(m,wp)/n_edge)*rho)*v(:,j) + &
+                         sin(real(m,wp)/n_edge*rho)*v(:,j+1))/sin(rho)
+                    dmin = min(dmin,2.0_wp*asin(min(1.0_wp,0.5_wp*norm2(p-q))))
+                end do
+            end do
+            call check((d>0.0_wp) .eqv. inside,'spherical distance: random region: sign')
+            call check(abs(d)<=dmin+1.0e-12_wp .and. abs(d)>=dmin-0.5_wp*step-1.0e-12_wp, &
+                       'spherical distance: random region')
+
+        end do
+    end do
+    write(*,'(A,I6,A,I6,A)') 'random spherical regions: ', n_regions*n_points, &
+                             ' points, ', n_inside, ' inside'
+
+    end subroutine test_geometry_sphere_random
 !*****************************************************************************************
 
 !*****************************************************************************************
