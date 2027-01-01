@@ -1,0 +1,900 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\setlength{\emergencystretch}{3em}
+\usepackage{amsmath,amssymb,bm}
+\usepackage{booktabs}
+\usepackage{siunitx}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc,patterns,decorations.pathreplacing}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepgfplotslibrary{groupplots}
+\usepackage{subcaption}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[hidelinks]{hyperref}
+\usepackage[capitalise,nameinlink]{cleveref}
+
+% notation
+\newcommand{\vect}[1]{\bm{#1}}
+\newcommand{\unitv}[1]{\hat{\bm{#1}}}
+\newcommand{\sun}{\odot}
+\newcommand{\body}{B}
+\newcommand{\dsun}{\vect{d}_{\sun}}
+\newcommand{\dbody}{\vect{d}_{\body}}
+\newcommand{\csun}{\unitv{c}_{\sun}}
+\newcommand{\cbody}{\unitv{c}_{\body}}
+\newcommand{\rhos}{\rho_{\sun}}
+\newcommand{\rhob}{\rho_{\body}}
+\newcommand{\atantwo}{\operatorname{atan2}}
+
+% colors
+\colorlet{suncolor}{orange!45!yellow}
+\colorlet{bodycolor}{black!60}
+\colorlet{umbracolor}{black!70}
+\colorlet{penumbracolor}{black!18}
+\colorlet{antumbracolor}{black!40}
+
+\title{Solar Eclipse Fraction for Spherical Bodies:\\
+The Wertz Model and Its Extension to Multiple Eclipsing Bodies}
+% \author{Fortran Astrodynamics Toolkit\\Technical Note}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+The solar radiation pressure on a spacecraft is proportional to the fraction of the
+solar disk that it sees. This note describes the spherical eclipse model of
+\citet{wertz1978}, in which the Sun and an eclipsing body are circular caps on the
+sphere of directions seen from the spacecraft, and the solar fraction is a ratio of
+solid angles. The eclipse regions (umbra, penumbra, antumbra) are related to the shadow
+cones, and the overlap formula of the reference is derived from the Gauss--Bonnet
+theorem. The model is then extended to any number of eclipsing bodies: the eclipsed
+area is the union of the bodies' caps on the Sun, computed by inclusion--exclusion
+from the areas of the intersections of caps. A general algorithm for the area of the
+intersection of any number of caps is given, following the boundary walk of
+\citet{hippke2026}, with the exact gradient of the area with respect to the centers and
+radii of the caps (a shape derivative), and the chain rule to the gradient of the solar
+fraction with respect to the spacecraft position. Numerical conditioning, verification,
+and the implementation in the Fortran Astrodynamics Toolkit \citep{fat} are discussed.
+\end{abstract}
+
+\tableofcontents
+
+%=========================================================================================
+\section{Introduction}
+
+The acceleration due to solar radiation pressure (SRP) is usually modeled as
+\begin{equation}
+  \vect{a} = \nu\,\vect{a}_0,
+  \qquad
+  \vect{a}_0 = -\frac{P_{\sun}\,C_r\,A}{m}\left(\frac{\mathrm{AU}}{d_{\sun}}\right)^2 \csun,
+  \label{eq:srp}
+\end{equation}
+where $\vect{a}_0$ is the acceleration in full sunlight, $P_{\sun}$ is the solar radiation
+pressure at \SI{1}{AU}, $C_r$ is the reflectivity coefficient, $A/m$ is the area-to-mass
+ratio, $d_{\sun}$ is the distance to the Sun and $\csun$ is the unit vector toward it. The
+\emph{solar fraction} (or shadow function) $\nu\in[0,1]$ is the fraction of the Sun that
+is visible: $\nu=1$ in full sunlight and $\nu=0$ in a total eclipse.
+
+Common models for $\nu$ are \citep{montenbruck2000,vallado2013}:
+\begin{itemize}
+  \item the \emph{cylindrical} model, which has a sharp shadow boundary and no penumbra;
+  \item the \emph{conical} model of \citet{montenbruck2000}, in which the Sun and the
+        eclipsing body are disks in a plane, with radii equal to their apparent angular
+        radii and centers separated by the angle between them; and
+  \item the \emph{spherical} model of \citet{wertz1978}, in which they are circular caps
+        on the unit sphere of directions, and $\nu$ is a ratio of solid angles.
+\end{itemize}
+The spherical model is exact for spherical bodies and a uniformly bright Sun. The planar
+model is an approximation to it, which is excellent far from the eclipsing body and
+differs by about $10^{-4}$ in low Earth orbit (\cref{sec:mg}).
+
+All three models are normally written for a single eclipsing body. When several bodies
+can eclipse the Sun (for example the Earth and the Moon, for a spacecraft in cislunar space),
+the per-body fractions are often multiplied. This is only exact when at most one body
+overlaps the Sun at a time. This note extends the spherical model to any number of
+bodies exactly, with its gradient for use in orbit determination and trajectory
+optimization.
+
+%=========================================================================================
+\section{Geometry and notation}
+\label{sec:geometry}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[scale=1.0,>=Stealth]
+  % spacecraft at the origin
+  \coordinate (O) at (0,0);
+  \coordinate (B) at (4,0.3);
+  \coordinate (S) at (9,2.2);
+  \fill[suncolor] (S) circle (1.6);
+  \fill[bodycolor] (B) circle (0.9);
+  \node at (S) [above=2pt] {Sun};
+  \node at (4,-0.85) [below] {body};
+  % tangent lines
+  \draw[gray,dashed] (O) -- (-8.677:3.909);
+  \draw[gray,dashed] (O) -- (23.680:9.1258);
+  % center lines (vectors)
+  \draw[->,thick] (O) -- (B) node[pos=0.62,below] {$\dbody$};
+  \draw[->,thick] (O) -- (S) node[pos=0.6,above left] {$\dsun$};
+  \draw[->,thick,blue!70!black] (B) -- (S) node[midway,below right] {$\vect{s}$};
+  % angles
+  \draw[red!70!black] (4.289:2.2) arc[start angle=4.289,end angle=13.736,radius=2.2];
+  \node[red!70!black] at (9.0:2.5) {$\theta$};
+  \draw[green!40!black] (-8.677:1.2) arc[start angle=-8.677,end angle=4.289,radius=1.2];
+  \node[green!40!black] at (-2.2:1.55) {$\rho_{\body}$};
+  \draw[orange!70!black] (13.736:6.0) arc[start angle=13.736,end angle=23.680,radius=6.0];
+  \node[orange!70!black] at (18.7:6.45) {$\rho_{\sun}$};
+  \fill (O) circle (1.8pt) node[below left] {spacecraft};
+\end{tikzpicture}
+\caption{Geometry seen from the spacecraft (not to scale). The apparent angular radii
+$\rho_{\sun}$ and $\rho_{\body}$ are the half-angles of the cones tangent to the Sun and
+the body, and $\theta$ is the angle between their centers.}
+\label{fig:geometry}
+\end{figure}
+
+Let $\vect{r}$ be the position of the spacecraft and $\vect{r}_{\sun}$, $\vect{r}_{\body}$
+those of the Sun and of an eclipsing body, with radii $R_{\sun}$ and $R_{\body}$ (\cref{fig:geometry}).
+The vectors from the spacecraft to the Sun and to the body are
+\begin{equation}
+  \dsun = \vect{r}_{\sun} - \vect{r}, \qquad \dbody = \vect{r}_{\body} - \vect{r},
+\end{equation}
+with lengths $d_{\sun}$, $d_{\body}$ and unit vectors $\csun=\dsun/d_{\sun}$,
+$\cbody=\dbody/d_{\body}$. The distance from the body to the Sun is $s=|\vect{r}_{\sun}-\vect{r}_{\body}|$.
+The apparent angular radii, and the angle between the centers, are
+\begin{equation}
+  \rhos = \arcsin\frac{R_{\sun}}{d_{\sun}}, \qquad
+  \rhob = \arcsin\frac{R_{\body}}{d_{\body}}, \qquad
+  \theta = \atantwo\left(|\dsun\times\dbody|,\ \dsun\cdot\dbody\right).
+  \label{eq:angles}
+\end{equation}
+The $\atantwo$ form of $\theta$ is accurate for all angles, unlike
+$\arccos(\csun\cdot\cbody)$, whose error is about $\epsilon/\theta$ for small $\theta$
+($\epsilon$ is the machine precision). The solid angle of a cap of angular radius $\rho$ is
+\begin{equation}
+  \Omega(\rho) = 2\pi(1-\cos\rho) = 4\pi\sin^2(\rho/2),
+  \label{eq:cap}
+\end{equation}
+where the second form avoids the cancellation in $1-\cos\rho$ for small caps like the Sun
+($\rhos\approx\SI{4.65e-3}{rad}$ at \SI{1}{AU}).
+
+%=========================================================================================
+\section{Eclipse regions}
+\label{sec:regions}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[scale=0.95,>=Stealth]
+  % regions behind the body
+  \fill[penumbracolor] (5.79,0.5621) -- (13,3.2559) -- (13,0.4551) -- (10,0) -- (6.09,0.5932) -- cycle;
+  \fill[penumbracolor] (5.79,-0.5621) -- (13,-3.2559) -- (13,-0.4551) -- (10,0) -- (6.09,-0.5932) -- cycle;
+  \fill[umbracolor] (6.09,0.5932) -- (10,0) -- (6.09,-0.5932) -- cycle;
+  \fill[antumbracolor] (10,0) -- (13,0.4551) -- (13,-0.4551) -- cycle;
+  % the tangent lines
+  \draw[gray] (0.225,1.4830) -- (13,-0.4551);
+  \draw[gray] (0.225,-1.4830) -- (13,0.4551);
+  \draw[gray] (0.525,-1.4051) -- (13,3.2559);
+  \draw[gray] (0.525,1.4051) -- (13,-3.2559);
+  \draw[gray,dashed] (0,0) -- (13.3,0);
+  % bodies
+  \fill[suncolor] (0,0) circle (1.5);
+  \node at (0,0) {Sun};
+  \fill[bodycolor] (6,0) circle (0.6);
+  \node[white] at (6,0) {\small body};
+  % labels
+  \node[white] at (8.3,0.0) {\small umbra};
+  \node (ant) at (11.9,-1.15) {\small antumbra};
+  \draw[->] (ant) -- (11.5,-0.12);
+  \node at (10.6,1.75) {penumbra};
+  \node at (10.6,-1.75) {penumbra};
+  \node at (5.0,2.6) {full sunlight};
+  \fill (10,0) circle (1.5pt);
+  \node[above] at (10,0.1) {\small apex};
+  % sample positions for the next figure
+  \foreach \p/\l in {(9.2,2.75)/a,(9.0,1.15)/b}
+    {\fill[red!70!black] \p circle (1.6pt) node[right,red!70!black] {\small(\l)};}
+  \fill[red!30] (7.0,0) circle (1.6pt) node[below=1pt,red!30] {\small(c)};
+  \fill[red!70!black] (12.4,0) circle (1.6pt) node[above right,red!70!black] {\small(d)};
+  % umbra length
+  \draw[<->] (6,-3.0) -- (10,-3.0) node[midway,fill=white] {$L_u$};
+  \draw[gray,thin] (6,-0.7) -- (6,-3.15);
+  \draw[gray,thin] (10,-0.1) -- (10,-3.15);
+  \draw[<->] (0,-3.6) -- (6,-3.6) node[midway,fill=white] {$s$};
+  \draw[gray,thin] (0,-1.6) -- (0,-3.75);
+\end{tikzpicture}
+\caption{Shadow cones of a spherical body (not to scale). The umbral cone is bounded by
+the external tangents to the Sun and the body, and ends at the apex; beyond it is the
+antumbra. The penumbral cone is bounded by the internal tangents. The points (a)--(d) are
+the views in \cref{fig:views}.}
+\label{fig:cones}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\newcommand{\view}[3]{%
+  \begin{tikzpicture}[scale=0.85]
+    \fill[suncolor] (0,0) circle (1);
+    \fill[bodycolor,opacity=0.85] #1 circle (#2);
+    \draw[gray,very thin] (-1.5,-1.5) rectangle (2.6,1.5);
+    \node[below] at (0.55,-1.5) {#3};
+  \end{tikzpicture}}
+\begin{subfigure}[t]{0.24\textwidth}\centering
+  \view{(2.0,0.15)}{0.75}{\small(a) full sunlight}
+\end{subfigure}%
+\begin{subfigure}[t]{0.24\textwidth}\centering
+  \view{(1.1,0.25)}{0.75}{\small(b) penumbra}
+\end{subfigure}%
+\begin{subfigure}[t]{0.24\textwidth}\centering
+  \view{(0.15,0.0)}{1.3}{\small(c) umbra}
+\end{subfigure}%
+\begin{subfigure}[t]{0.24\textwidth}\centering
+  \view{(0.2,0.1)}{0.6}{\small(d) antumbra}
+\end{subfigure}
+\caption{The Sun (yellow) and the body (gray) seen from the points in \cref{fig:cones}.}
+\label{fig:views}
+\end{figure}
+
+Seen from the spacecraft, the Sun and the body are disks of angular radii $\rhos$ and
+$\rhob$, with centers $\theta$ apart (\cref{fig:views}). Their relation defines the eclipse
+regions (\cref{tab:regions}). The boundaries correspond to the shadow cones of
+\cref{fig:cones}: the spacecraft is on the penumbral cone (the internal tangents) when the
+disks are externally tangent, $\theta=\rhos+\rhob$, and on the umbral cone (the
+external tangents) when they are internally tangent, $\theta=|\rhos-\rhob|$. Before the
+apex of the umbral cone the body looks bigger than the Sun ($\rhob>\rhos$), and beyond it
+smaller. On the axis, $\rhos=\rhob$ where $R_{\sun}/(s+x)=R_{\body}/x$, so the apex is at a
+distance
+\begin{equation}
+  L_u = \frac{s\,R_{\body}}{R_{\sun}-R_{\body}}
+\end{equation}
+behind the body. At \SI{1}{AU}, this is about \SI{1.38e6}{km} for the Earth and
+\SI{3.74e5}{km} for the Moon, which is close to the Earth--Moon distance; so solar eclipses
+on the Earth can be total (the Earth is in the Moon's umbra) or annular (in its antumbra).
+
+\begin{table}[t]
+\centering
+\caption{Eclipse regions and the solar fraction in the spherical model. The body can only
+eclipse the Sun if it is between the spacecraft and the Sun: $d_{\sun} > s$.}
+\label{tab:regions}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Region & Condition & Solar fraction $\nu$ \\
+\midrule
+full sunlight & $\theta \ge \rhos+\rhob$ & $1$ \\
+penumbra (partial) & $|\rhos-\rhob| < \theta < \rhos+\rhob$ & $1 - A_{\sun\body}/\Omega(\rhos)$ \\
+umbra (total) & $\theta \le \rhob-\rhos$ & $0$ \\
+antumbra (annular) & $\theta \le \rhos-\rhob$ & $1 - \Omega(\rhob)/\Omega(\rhos) = 1-\sin^2(\rhob/2)/\sin^2(\rhos/2)$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+%=========================================================================================
+\section{The Wertz model}
+\label{sec:wertz}
+
+\subsection{Solid angles on the sphere of directions}
+
+\begin{figure}[t]
+\centering
+\begin{subfigure}[b]{0.42\textwidth}\centering
+\begin{tikzpicture}[scale=1.0,>=Stealth]
+  \fill[suncolor] (125:2) arc[start angle=125,end angle=55,radius=2]
+        arc[x radius=1.147,y radius=0.25,start angle=0,end angle=-180];
+  \draw (0,0) circle (2);
+  \draw[dashed,gray] (2,0) arc[x radius=2,y radius=0.45,start angle=0,end angle=180];
+  \draw (-2,0) arc[x radius=2,y radius=0.45,start angle=180,end angle=360];
+  \draw (0,1.638) ellipse[x radius=1.147,y radius=0.25];
+  \draw[->,thick] (0,0) -- (0,2) node[above] {$\unitv{c}$};
+  \draw (0,0) -- (55:2);
+  \draw (0,0.9) arc[start angle=90,end angle=55,radius=0.9];
+  \node at (73:1.2) {$\rho$};
+  \fill (0,0) circle (1.5pt) node[below] {spacecraft};
+  \node at (0,-2.45) [below] {$\Omega = 2\pi(1-\cos\rho)$};
+\end{tikzpicture}
+\caption{A cap on the unit sphere of directions.}
+\end{subfigure}%
+\begin{subfigure}[b]{0.56\textwidth}\centering
+\begin{tikzpicture}[scale=1.35,>=Stealth]
+  \begin{scope}
+    \clip (0,0) circle (1.5);
+    \fill[black!25] (2.4,0) circle (1.3);
+  \end{scope}
+  \draw (0,0) circle (1.5);
+  \draw (2.4,0) circle (1.3);
+  \coordinate (cs) at (0,0);
+  \coordinate (cp) at (2.4,0);
+  \coordinate (X) at (1.3167,0.7186);
+  \coordinate (Xp) at (1.3167,-0.7186);
+  \draw[thick,blue!70!black] (cs) -- (cp) node[pos=0.25,below] {$\theta$};
+  \draw[thick,blue!70!black] (cs) -- (X) node[pos=0.5,above left] {$\rho_{\sun}$};
+  \draw[thick,blue!70!black] (cp) -- (X) node[pos=0.5,above right] {$\rho_{\body}$};
+  \draw (0.5,0) arc[start angle=0,end angle=28.62,radius=0.5];
+  \node at (14:0.78) {\small$\alpha_{\sun}$};
+  \draw ($(cp)+(-0.45,0)$) arc[start angle=180,end angle=146.44,radius=0.45];
+  \node at ($(cp)+(163:0.75)$) {\small$\alpha_{\body}$};
+  \draw ($(X)+(208.62:0.22)$) arc[start angle=208.62,end angle=326.44,radius=0.22];
+  \node at ($(X)+(267:0.4)$) {\small$\gamma$};
+  \foreach \p in {cs,cp,X,Xp} \fill (\p) circle (1.3pt);
+  \node[left] at (cs) {$\csun$};
+  \node[right] at (cp) {$\cbody$};
+  \node[above] at (X) {$X$};
+  \node[below] at (Xp) {$X'$};
+  \node at (-1.0,1.35) {Sun};
+  \node at (3.35,1.2) {body};
+\end{tikzpicture}
+\caption{The overlap (shaded) of the caps of the Sun and the body, and the spherical
+triangle $\csun\cbody X$ (drawn in the plane).}
+\end{subfigure}
+\caption{The spherical model.}
+\label{fig:caps}
+\end{figure}
+
+In the model of \citet[Chapter 3 and Appendix A]{wertz1978}, the Sun and the body are the
+circular caps of the unit sphere of directions centered on the spacecraft, with centers
+$\csun$, $\cbody$ and angular radii $\rhos$, $\rhob$ (\cref{fig:caps}). The light received
+from a uniformly bright Sun is proportional to the solid angle of the visible part of its
+cap, so
+\begin{equation}
+  \nu = 1 - \frac{A_{\sun\body}}{\Omega(\rhos)},
+  \label{eq:nu}
+\end{equation}
+where $A_{\sun\body}$ is the solid angle of the overlap of the two caps. This gives the
+fractions in \cref{tab:regions}: the overlap is empty in full sunlight, it is the whole Sun
+in the umbra, and the whole body in the antumbra. The model only applies if the body is
+between the spacecraft and the Sun, which is taken as $d_{\sun}>s$ (the spacecraft is
+farther from the Sun than the body is).
+
+\subsection{The overlap of two caps}
+
+In the penumbra, the boundaries of the caps cross at two points $X$ and $X'$. The
+spherical triangle $\csun\cbody X$ has sides $\rhos$ (from $\csun$ to $X$), $\rhob$ and
+$\theta$, and its angles $\alpha_{\sun}$ at $\csun$, $\alpha_{\body}$ at $\cbody$ and $\gamma$
+at $X$ follow from the spherical law of cosines \citep{todhunter1901}:
+\begin{equation}
+  \cos\alpha_{\sun} = \frac{\cos\rhob-\cos\rhos\cos\theta}{\sin\rhos\sin\theta},\quad
+  \cos\alpha_{\body} = \frac{\cos\rhos-\cos\rhob\cos\theta}{\sin\rhob\sin\theta},\quad
+  \cos\gamma = \frac{\cos\theta-\cos\rhos\cos\rhob}{\sin\rhos\sin\rhob}.
+  \label{eq:triangle}
+\end{equation}
+The overlap given by \citet{wertz1978} is
+\begin{equation}
+  A_{\sun\body} = 2\left(\pi - \alpha_{\sun}\cos\rhos - \alpha_{\body}\cos\rhob - \gamma\right).
+  \label{eq:wertz}
+\end{equation}
+
+This is the Gauss--Bonnet theorem \citep{docarmo1976} for the lens-shaped overlap. For a
+region $R$ of the unit sphere (where the Gaussian curvature is 1) whose boundary is made
+of smooth arcs with geodesic curvature $\kappa_g$, with turning angles $\epsilon_v$ at the
+corners,
+\begin{equation}
+  \operatorname{area}(R) + \oint_{\partial R}\kappa_g\,\mathrm{d}\ell + \sum_v \epsilon_v = 2\pi.
+  \label{eq:gaussbonnet}
+\end{equation}
+A circle of angular radius $\rho$ has geodesic curvature $\cot\rho$ (toward its center) and
+the arc that subtends the angle $\Delta\phi$ at its center has length $\sin\rho\,\Delta\phi$,
+so the arc contributes $\cos\rho\,\Delta\phi$. The boundary of the lens is the arc of the
+Sun's circle that subtends $2\alpha_{\sun}$ and the arc of the body's circle that subtends
+$2\alpha_{\body}$, and at each corner the boundary turns by $\pi-\gamma$ (the tangents of the
+circles at $X$ are perpendicular to the sides $X\csun$ and $X\cbody$). So
+$A_{\sun\body} = 2\pi - 2\alpha_{\sun}\cos\rhos - 2\alpha_{\body}\cos\rhob - 2(\pi-\gamma)$,
+which is \cref{eq:wertz}. In the limit of small caps, it becomes the planar lens area
+used by \citet{montenbruck2000}.
+
+\subsection{Numerical conditioning}
+\label{sec:conditioning}
+
+Evaluated as written, \cref{eq:wertz} is a small difference of terms of order $\pi$,
+divided by the small $\Omega(\rhos)\approx\pi\rhos^2\approx\SI{6.8e-5}{sr}$, so the rounding
+error of the terms is amplified by about $10^{5}$. It is made worse by the arc cosines: in a
+typical penumbra the angle $\alpha_{\body}$ is small, its cosine is close to one, and the
+error of $\arccos x$ near $x=1$ is about $\epsilon/\sqrt{2(1-x)}$. Compared to an independent
+quadrature (\cref{sec:verification}), the direct evaluation is in error by up to
+\num{3e-7} in the penumbra of the Earth far from it, and by about \num{1e-9} in low Earth orbit.
+Similarly, the antumbra fraction $1-(1-\cos\rhob)/(1-\cos\rhos)$ is in error by about
+\num{1e-11}, which the form in \cref{tab:regions} avoids.
+
+The angles of the triangle are better computed with the half-angle formulas
+\citep{todhunter1901}. With $\sigma=(\rhos+\rhob+\theta)/2$,
+\begin{equation}
+  \tan\frac{\alpha_{\sun}}{2} = \sqrt{\frac{\sin(\sigma-\rhos)\,\sin(\sigma-\theta)}{\sin\sigma\,\sin(\sigma-\rhob)}},
+  \label{eq:halfangle}
+\end{equation}
+where $\sigma-\rhos=(\theta+\rhob-\rhos)/2$, and so on, are computed from the differences
+of the angles (which are accurate). The area itself is computed as described in
+\cref{sec:area}, whose error is relative to the area rather than to $2\pi$. The
+Fortran Astrodynamics Toolkit does this in \texttt{solar\_fraction} (which implements the
+reference, with a correction of a typographical error in its antumbra condition and
+protection for a division by zero).
+
+\subsection{Comparison with the planar model}
+\label{sec:mg}
+
+The model of \citet{montenbruck2000} computes the overlap of two disks in a plane, with
+radii $\rhos$ and $\rhob$ and centers $\theta$ apart:
+\begin{equation}
+  A_{\sun\body}^{\text{planar}} = \rhos^2\arccos\frac{x}{\rhos} + \rhob^2\arccos\frac{\theta-x}{\rhob} - \theta y,
+  \qquad
+  x = \frac{\theta^2+\rhos^2-\rhob^2}{2\theta}, \quad y=\sqrt{\rhos^2-x^2},
+\end{equation}
+and $\nu = 1-A_{\sun\body}^{\text{planar}}/(\pi\rhos^2)$. It uses the same region conditions
+as \cref{tab:regions}. (The same conditioning applies: the angles are better computed as
+$\atantwo(y,x)$ and $\atantwo(y,\theta-x)$, and $\rhos^2-\rhob^2$ as
+$(\theta-\rhob)(\theta+\rhob)$ in $x$.)
+
+The difference between the two models is in the curvature of the body's limb across the
+Sun: on the sphere its geodesic curvature is $\cot\rhob$, and in the plane $1/\rhob$. So it
+is largest close to the body (\cref{fig:mg}): about \num{2.5e-4} at \SI{200}{km} altitude
+above the Earth, \num{2.5e-5} at geostationary distance, and \num{3e-6} at the distance of
+the Moon. For most applications the planar model is accurate enough, but the spherical
+one costs little more.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=3 by 1,horizontal sep=1.5cm},
+    width=0.335\textwidth,height=0.32\textwidth,
+    tick label style={font=\scriptsize},label style={font=\small},title style={font=\small}]
+\nextgroupplot[xlabel={$(\theta-\rhob)/\rhos$},ylabel={$\nu$},title={(a) solar fraction},
+    xmin=-1.2,xmax=1.2,ymin=-0.05,ymax=1.05,
+    legend style={font=\scriptsize,at={(0.03,0.97)},anchor=north west}]
+  \addplot[thick,blue] table[x index=0,y index=1] {data/penumbra_leo.dat};
+  \addplot[thick,red,dashed] table[x index=0,y index=1] {data/penumbra_geo.dat};
+  \legend{LEO,GEO}
+\nextgroupplot[xlabel={$(\theta-\rhob)/\rhos$},ylabel={$10^4(\nu_{\text{W}}-\nu_{\text{MG}})$},
+    title={(b) spherical $-$ planar},xmin=-1.2,xmax=1.2,
+    legend style={font=\scriptsize,at={(0.03,0.97)},anchor=north west}]
+  \addplot[thick,blue] table[x index=0,y expr=1e4*\thisrowno{3}] {data/penumbra_leo.dat};
+  \addplot[thick,red,dashed] table[x index=0,y expr=1e4*\thisrowno{3}] {data/penumbra_geo.dat};
+  \legend{LEO,GEO}
+\nextgroupplot[xmode=log,ymode=log,xlabel={distance from the Earth (km)},
+    ylabel={$\max|\nu_{\text{W}}-\nu_{\text{MG}}|$},title={(c) largest difference}]
+  \addplot[thick,black] table[x index=0,y index=2] {data/max_difference.dat};
+  \draw[gray,dashed] (axis cs:42164,1e-8) -- (axis cs:42164,1e-3);
+  \draw[gray,dashed] (axis cs:384400,1e-8) -- (axis cs:384400,1e-3);
+  \node[gray,font=\scriptsize,rotate=90,anchor=south west] at (axis cs:42164,1e-8) {GEO};
+  \node[gray,font=\scriptsize,rotate=90,anchor=south west] at (axis cs:384400,1e-8) {Moon};
+\end{groupplot}
+\end{tikzpicture}
+\caption{The spherical (Wertz, W) and planar (Montenbruck \& Gill, MG) models in the
+penumbra of the Earth, at the Earth's distance from the Sun: (a) the solar fraction at
+\SI{700}{km} altitude (LEO) and at geostationary distance (GEO), where $x=\pm1$ are the
+edges of the penumbra; (b) their difference; (c) the largest difference across the
+penumbra, as a function of the distance from the Earth's center.}
+\label{fig:mg}
+\end{figure}
+
+%=========================================================================================
+\section{Multiple eclipsing bodies}
+\label{sec:multi}
+
+\subsection{The product approximation}
+
+With bodies $\body_1,\ldots,\body_n$ that have fractions $\nu_i$, a common approximation is
+$\nu\approx\prod_i\nu_i$. Writing $S$ for the Sun's cap, $P_i$ for the caps of the bodies,
+and $a_i = |S\cap P_i|/|S| = 1-\nu_i$ for the eclipsed fractions, for two bodies
+\begin{equation}
+  \nu_1\nu_2 = 1 - a_1 - a_2 + a_1a_2,
+  \qquad\text{while}\qquad
+  \nu = 1 - \frac{|S\cap(P_1\cup P_2)|}{|S|} = 1 - a_1 - a_2 + \frac{|S\cap P_1\cap P_2|}{|S|}.
+\end{equation}
+The product assumes that the fraction of the Sun covered by both bodies is $a_1a_2$,
+as if the bodies were placed at random. It is exact only if at most one body overlaps
+the Sun. Otherwise, it overestimates the eclipse when the bodies overlap each other on
+the Sun, and underestimates it when they cover different parts of it: if each covers a
+different half, the product is $1/4$, but the Sun is totally eclipsed. \Cref{fig:twobodies}
+shows an example, where the error of the product is up to \num{0.2}.
+
+\begin{figure}[t]
+\centering
+\begin{minipage}[c]{0.58\textwidth}
+\begin{tikzpicture}
+\begin{axis}[width=\textwidth,height=0.7\textwidth,xlabel={azimuth $\psi$ of body 2 (deg)},
+    ylabel={$\nu$},xmin=0,xmax=180,xtick={0,45,90,135,180},
+    tick label style={font=\scriptsize},label style={font=\small},
+    legend style={font=\scriptsize,at={(0.97,0.97)},anchor=north east}]
+  \addplot[thick,black] table[x index=0,y index=1] {data/two_bodies.dat};
+  \addplot[thick,red,dashed] table[x index=0,y index=2] {data/two_bodies.dat};
+  \addplot[thick,blue,dotted] table[x index=0,y index=3] {data/two_bodies.dat};
+  \legend{exact (union),product $\nu_1\nu_2$,$\nu_1+\nu_2-1$}
+\end{axis}
+\end{tikzpicture}
+\end{minipage}%
+\begin{minipage}[c]{0.4\textwidth}\centering
+\newcommand{\twoview}[2]{%
+  \begin{tikzpicture}[scale=0.62]
+    \fill[suncolor] (0,0) circle (1);
+    \fill[bodycolor,opacity=0.6] (0.860,0) circle (0.753);
+    \fill[blue!60!black,opacity=0.5] (#1) circle (0.645);
+    \node[below] at (0,-1.2) {\scriptsize #2};
+  \end{tikzpicture}}
+\twoview{0.753,0}{$\psi=0^\circ$}\,%
+\twoview{0,0.753}{$\psi=90^\circ$}\,%
+\twoview{-0.753,0}{$\psi=180^\circ$}
+\end{minipage}
+\caption{Two bodies on the Sun: body 1 (gray) is fixed, and body 2 (blue) moves around
+the Sun's center, at the azimuth $\psi$ from body 1. The angular radii are
+$0.75\rhos$ and $0.65\rhos$, and their centers are $0.86\rhos$ and $0.75\rhos$ from the
+Sun's center. When the bodies overlap each other ($\psi$ near $0$), the product
+overestimates the eclipse; when they don't ($\psi$ near $180^\circ$), the exact fraction is
+$\nu_1+\nu_2-1$ and the product underestimates it.}
+\label{fig:twobodies}
+\end{figure}
+
+\subsection{The union, by inclusion--exclusion}
+
+The eclipsed part of the Sun is $S\cap(P_1\cup\dots\cup P_n)$, and by the
+inclusion--exclusion principle its area is
+\begin{equation}
+  U = \sum_{\emptyset\ne T\subseteq\{1..n\}} (-1)^{|T|+1}\,
+      \Bigl|S\cap\bigcap_{i\in T}P_i\Bigr|,
+  \qquad
+  \nu = 1-\frac{U}{\Omega(\rhos)}.
+  \label{eq:union}
+\end{equation}
+For two bodies,
+$U=|S\cap P_1|+|S\cap P_2|-|S\cap P_1\cap P_2|$. The triple overlap is the new quantity
+compared to the single-body model; \citet{fewell2006} gave a closed form for it in the
+plane (with an error for reflex arcs that was corrected by \citet{gordon2022}), and
+\citet{hippke2026} an exact and simpler method, which is generalized to the sphere and to
+any number of caps in \cref{sec:area}. The same problem arises in the light curves of
+mutual transits of a planet and its moon across a star \citep{mandel2002,gordon2022,hippke2026}.
+
+\subsection{Which bodies are included}
+
+Each body is treated as in the single-body model: it is ignored unless it is between the
+spacecraft and the Sun ($d_{\sun}>s_i$), and unless it overlaps the Sun
+($\theta_i<\rhos+\rho_i$). If the spacecraft is inside the Sun, $\nu=1$; if it is inside a
+body, or if a body covers the Sun ($\theta_i\le\rho_i-\rhos$), $\nu=0$. With $m$ bodies
+left, \cref{eq:union} has $2^m-1$ terms, each the intersection of up to $m+1$ caps. In
+practice $m\le2$ (for example the Earth and the Moon).
+
+%=========================================================================================
+\section{Area of the intersection of caps}
+\label{sec:area}
+
+This section gives the area of the intersection of $k$ caps with unit centers
+$\unitv{c}_1,\dots,\unitv{c}_k$ and angular radii $\rho_1,\dots,\rho_k\in[0,\pi/2]$, for
+any $k$. The method follows the boundary walk of \citet{hippke2026} for three disks in
+the plane. Let $\delta_{ij}=\atantwo(|\unitv{c}_i\times\unitv{c}_j|,\unitv{c}_i\cdot\unitv{c}_j)$
+be the angle between the centers.
+
+\subsection{Reduction}
+
+If any two caps are disjoint ($\delta_{ij}\ge\rho_i+\rho_j$), the intersection is empty.
+A cap that contains another one ($\delta_{ij}\le\rho_i-\rho_j$) doesn't change the
+intersection, so it is removed (of two identical caps, one is kept). If one cap is left,
+the area is $\Omega(\rho)$. Otherwise, every pair of the remaining circles crosses at
+two points, since they are neither disjoint nor nested (and, with $\rho\le\pi/2$,
+$\rho_i+\rho_j\le\pi$, so they can't overlap around the back of the sphere).
+
+\subsection{Crossings}
+
+For each remaining circle $k$, with an orthonormal basis $\unitv{e}_{1},\unitv{e}_{2}$
+perpendicular to $\unitv{c}_k$, the point at the angle $\phi$ around it is
+\begin{equation}
+  \vect{p}_k(\phi) = \cos\rho_k\,\unitv{c}_k + \sin\rho_k(\cos\phi\,\unitv{e}_1+\sin\phi\,\unitv{e}_2).
+  \label{eq:point}
+\end{equation}
+It crosses circle $j$ at $\phi=\beta\pm\alpha$, where
+$\beta=\atantwo(\unitv{c}_j\cdot\unitv{e}_2,\unitv{c}_j\cdot\unitv{e}_1)$ is the direction of
+$\unitv{c}_j$, and $\alpha$ is the angle at $\unitv{c}_k$ of the triangle with sides $\rho_k$,
+$\rho_j$ and $\delta_{kj}$, from the half-angle formula \cref{eq:halfangle} (with $\rho_j$
+opposite to $\alpha$). In the plane, the same role is played by the stable formula of
+\citet{kahan2014} for the height of a needle-like triangle, as in \citet{hippke2026}.
+
+\subsection{Boundary arcs}
+
+\begin{figure}[t]
+\centering
+\begin{subfigure}[b]{0.48\textwidth}\centering
+\begin{tikzpicture}[scale=1.35]
+  \def\ca{(0,0) circle (1.4)}
+  \def\cb{(1.5,0.15) circle (1.15)}
+  \def\cc{(0.6,1.05) circle (0.95)}
+  \begin{scope}\clip \ca; \clip \cb; \fill[black!20] \cc; \end{scope}
+  \draw[gray] \ca; \draw[gray] \cb; \draw[gray] \cc;
+  \begin{scope}\clip \cb; \clip \cc; \draw[very thick] \ca; \end{scope}
+  \begin{scope}\clip \ca; \clip \cc; \draw[very thick] \cb; \end{scope}
+  \begin{scope}\clip \ca; \clip \cb; \draw[very thick] \cc; \end{scope}
+  \foreach \p in {(0.8595,1.1051),(1.3288,0.4407),(0.3501,0.1335)} \fill \p circle (1.4pt);
+  \foreach \p in {(1.0613,-0.9130),(-0.2950,1.3686),(1.5165,1.2999)} \draw[fill=white] \p circle (1.4pt);
+  \node at (-0.7,-0.6) {$1$};
+  \node at (2.2,-0.4) {$2$};
+  \node at (0.35,1.75) {$3$};
+\end{tikzpicture}
+\caption{The boundary arcs (thick). The filled points are corners; the open ones are
+crossings outside the third cap.}
+\end{subfigure}\hfill
+\begin{subfigure}[b]{0.48\textwidth}\centering
+\begin{tikzpicture}[scale=1.35]
+  \def\ca{(0,0) circle (1.4)}
+  \def\cb{(1.5,0.15) circle (1.15)}
+  \def\cc{(0.6,1.05) circle (0.95)}
+  \draw[gray!50] \ca; \draw[gray!50] \cb; \draw[gray!50] \cc;
+  \begin{scope}\clip \ca; \clip \cb; \fill[black!12] \cc; \end{scope}
+  \fill[black!35] (0.8595,1.1051) -- (1.3288,0.4407) -- (0.3501,0.1335) -- cycle;
+  \begin{scope}\clip \cb; \clip \cc; \draw[very thick] \ca; \end{scope}
+  \begin{scope}\clip \ca; \clip \cc; \draw[very thick] \cb; \end{scope}
+  \begin{scope}\clip \ca; \clip \cb; \draw[very thick] \cc; \end{scope}
+  \draw[dashed] (0.8595,1.1051) -- (1.3288,0.4407) -- (0.3501,0.1335) -- cycle;
+  \foreach \p in {(0.8595,1.1051),(1.3288,0.4407),(0.3501,0.1335)} \fill \p circle (1.4pt);
+  \node[above] at (0.8595,1.1051) {$\vect{p}_0$};
+  \draw[->] (-0.9,-0.55) node[below] {\small polygon} -- (0.8,0.55);
+  \draw[->] (2.35,-0.55) node[below] {\small segments} -- (1.2,0.82);
+  \draw[->] (2.35,-0.55) -- (0.62,0.2);
+\end{tikzpicture}
+\caption{The area is the polygon of the corners plus the segments cut off by the arcs.}
+\end{subfigure}
+\caption{The intersection of three caps (drawn in the plane).}
+\label{fig:region}
+\end{figure}
+
+On each circle, sort the angles of all its crossings with the other circles. The boundary
+of the intersection is made of the arcs between consecutive crossings whose midpoints
+are inside all the other caps (\cref{fig:region}a). This test is exact: no other circle
+crosses such an arc, so it is either entirely inside or entirely outside each of the other
+caps. It handles every topology (a lens, a circular triangle or quadrilateral, arcs
+larger than $\pi$, or an empty intersection when the caps overlap in pairs but not all
+together) without treating them separately. Each corner of the boundary is the start of
+one boundary arc and the end of another. The test uses
+$\angle(\vect{p},\unitv{c}_j)\le\rho_j$, with the angle computed by $\atantwo$; the
+equivalent $\vect{p}\cdot\unitv{c}_j\ge\cos\rho_j$ can't resolve angles smaller than about
+$\sqrt{\epsilon}$.
+
+\subsection{Area}
+
+With the arcs known, the Gauss--Bonnet theorem \cref{eq:gaussbonnet} gives
+\begin{equation}
+  A = 2\pi - \sum_{\text{arcs}}\cos\rho_k\,\Delta\phi - \sum_{\text{corners}}\epsilon_v,
+  \qquad
+  \epsilon_v = \atantwo\bigl(\vect{p}\cdot(\vect{t}_k\times\vect{t}_j),\ \vect{t}_k\cdot\vect{t}_j\bigr),
+  \label{eq:gb}
+\end{equation}
+where, at the corner $\vect{p}$ at the end of an arc of circle $k$, where the boundary
+continues on circle $j$, $\vect{t}_k=\unitv{c}_k\times\vect{p}$ and
+$\vect{t}_j=\unitv{c}_j\times\vect{p}$ are the directions of the circles (counterclockwise
+around their centers, seen from outside the sphere).
+
+This is exact, but as in \cref{sec:conditioning} its error is a few times $\epsilon$ in
+absolute terms, which is too large relative to the Sun's cap. A better conditioned form
+follows the decomposition of \citet{hippke2026} in the plane (\cref{fig:region}b): the area
+is the polygon of the corners (with geodesic sides), plus the segment that each arc cuts
+off its cap. The segment is the sector, $(1-\cos\rho_k)\Delta\phi$, minus the isosceles
+triangle with the center of the cap, whose area $E$ is given by
+\citep{todhunter1901}
+\begin{equation}
+  \tan\frac{E}{2} = \frac{\tau\sin\Delta\phi}{1+\tau\cos\Delta\phi}, \qquad \tau=\tan^2\frac{\rho_k}{2}
+  \label{eq:isosceles}
+\end{equation}
+(this is negative for an arc larger than $\pi$, as it should be). The polygon is the sum of
+the signed triangles from its first corner $\vect{p}_0$ to each arc, from $\vect{p}_a$ to
+$\vect{p}_b$, using the formula of \citet{vanoosterom1983}:
+\begin{equation}
+  \tan\frac{E}{2} = \frac{\vect{p}_0\cdot\bigl((\vect{p}_a-\vect{p}_0)\times(\vect{p}_b-\vect{p}_0)\bigr)}
+                         {1+\vect{p}_0\cdot\vect{p}_a+\vect{p}_a\cdot\vect{p}_b+\vect{p}_b\cdot\vect{p}_0}.
+  \label{eq:vanoosterom}
+\end{equation}
+(The numerator is $\vect{p}_0\cdot(\vect{p}_a\times\vect{p}_b)$, written with differences so
+that its error is relative to the size of the triangle.) So
+\begin{equation}
+  A = \sum_{\text{arcs}} \left[ 2\sin^2\frac{\rho_k}{2}\,\Delta\phi - E_{\text{segment}} + E_{\text{polygon}} \right].
+  \label{eq:decomposition}
+\end{equation}
+Its error is relative to the area. But the polygon is not well defined when corners are
+nearly antipodal, which happens for caps near a hemisphere (two great circles cross at
+antipodal points). So \cref{eq:decomposition} is used when all the corners are within
+\ang{60} of $\vect{p}_0$ (the denominators of \cref{eq:vanoosterom} are then at least $3/2$),
+and \cref{eq:gb} otherwise, where the region is large and its absolute error is
+acceptable. \Cref{alg:area} summarizes the method.
+
+\begin{algorithm}[t]
+\caption{Area of the intersection of caps, and its derivatives}
+\label{alg:area}
+\begin{algorithmic}[1]
+\Require centers $\unitv{c}_i$ and angular radii $\rho_i\in[0,\pi/2]$, $i=1..k$
+\If{any two caps are disjoint} \Return $A=0$ \EndIf
+\State remove each cap that contains another one (keep one of identical caps)
+\If{one cap is left} \Return $A=\Omega(\rho)$, $\partial A/\partial\rho=2\pi\sin\rho$ \EndIf
+\For{each remaining circle $k$}
+  \State compute the angles $\beta_{kj}\pm\alpha_{kj}$ of its crossings with the other circles, and sort them
+  \For{each pair of consecutive crossings $\phi_a<\phi_b$}
+    \If{$\vect{p}_k\bigl((\phi_a+\phi_b)/2\bigr)$ is inside all the other caps}
+      \State add the arc $(k,\phi_a,\Delta\phi=\phi_b-\phi_a)$ to the boundary
+    \EndIf
+  \EndFor
+\EndFor
+\If{there are no arcs} \Return $A=0$ \EndIf
+\State $A \gets$ \cref{eq:decomposition} if all corners are within \ang{60} of the first one, else \cref{eq:gb}
+\State $\partial A/\partial\rho_k \gets \sum_{\text{arcs of }k}\sin\rho_k\,\Delta\phi$,\quad
+       $\partial A/\partial\unitv{c}_k \gets \bigl(\sum_{\text{arcs of }k}(\vect{p}_b-\vect{p}_a)\bigr)\times\unitv{c}_k$
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{The planar version}
+
+For the planar model of \citet{montenbruck2000}, the same algorithm applies to disks in a
+plane \citep{hippke2026}. The Sun is at the origin with radius $\rhos$, and each body at
+$\vect{q}_i=(\theta_i/\sin\theta_i)(\unitv{c}_{\body_i}-\cos\theta_i\,\csun)$, expressed in a basis
+perpendicular to $\csun$. This is the azimuthal equidistant projection centered on the Sun,
+so the distance from the Sun to each body is exactly $\theta_i$, and with one body the
+result is the same as the single-body planar model. The area of the intersection is
+$\sum_{\text{arcs}}\frac{1}{2}r_k^2(\Delta\phi-\sin\Delta\phi)$ plus the polygon of the
+corners, where $\Delta\phi-\sin\Delta\phi$ is evaluated with its series for small
+$\Delta\phi$.
+
+%=========================================================================================
+\section{Partial derivatives}
+\label{sec:partials}
+
+\subsection{Derivatives of the area of an intersection}
+
+When the boundary of a region moves with normal velocity $V_n$ (positive outward), its
+area changes at the rate $\oint_{\partial R}V_n\,\mathrm{d}\ell$ (the Hadamard formula;
+\citealp{delfour2011}). Only the arcs of circle $k$ move when cap $k$ changes, and
+the corners contribute nothing, so the derivatives are integrals over the arcs of each
+cap. This holds for every topology, and the derivatives are zero for a removed cap.
+
+From \cref{eq:point}, a point of circle $k$ moves outward along
+$\vect{n}=\partial\vect{p}/\partial\rho=-\sin\rho\,\unitv{c}_k+\cos\rho\,\vect{u}$, with
+$\vect{u}=\cos\phi\,\unitv{e}_1+\sin\phi\,\unitv{e}_2$, and
+$\mathrm{d}\ell=\sin\rho\,\mathrm{d}\phi$. So a change of the radius gives
+\begin{equation}
+  \frac{\partial A}{\partial\rho_k} = \sum_{\text{arcs of }k}\sin\rho_k\,\Delta\phi
+\end{equation}
+(the length of the arcs). A rotation $\vect{\omega}$ of cap $k$ moves its boundary by
+$\delta\vect{p}=\vect{\omega}\times\vect{p}$, so
+$V_n=(\vect{\omega}\times\vect{p})\cdot\vect{n}=\vect{\omega}\cdot(\vect{p}\times\vect{n})$.
+Since $\vect{p}\times\vect{n}=\unitv{c}_k\times\vect{u}=(\partial\vect{p}/\partial\phi)/\sin\rho$,
+\begin{equation}
+  \delta A = \vect{\omega}\cdot\sum_{\text{arcs of }k}\int\frac{\partial\vect{p}}{\partial\phi}\,\mathrm{d}\phi
+           = \vect{\omega}\cdot\vect{g}_k, \qquad
+  \vect{g}_k = \sum_{\text{arcs of }k}(\vect{p}_b-\vect{p}_a).
+\end{equation}
+The center moves by $\delta\unitv{c}_k=\vect{\omega}\times\unitv{c}_k$, so (for
+$\vect{\omega}\perp\unitv{c}_k$) $\vect{\omega}=\unitv{c}_k\times\delta\unitv{c}_k$ and
+$\delta A=\delta\unitv{c}_k\cdot(\vect{g}_k\times\unitv{c}_k)$. The derivative with respect to
+the center, for changes that keep it a unit vector, is then
+\begin{equation}
+  \frac{\partial A}{\partial\unitv{c}_k} = \vect{g}_k\times\unitv{c}_k,
+  \label{eq:dadc}
+\end{equation}
+which is perpendicular to $\unitv{c}_k$. In the plane, the same argument gives
+$\partial A/\partial r_k=\sum r_k\Delta\phi$ and
+$\partial A/\partial\vect{c}_k=\sum(\Delta y,-\Delta x)$ over the chords of the arcs. The
+derivatives of $U$ in \cref{eq:union} are the same signed sums of those of its terms.
+
+\subsection{Gradient of the solar fraction}
+
+For fixed positions of the Sun and the bodies, the gradient with respect to the
+spacecraft position follows from, for each cap (the Sun's and the bodies'),
+\begin{equation}
+  \frac{\partial\rho}{\partial\vect{r}} = \frac{\tan\rho}{d}\,\unitv{c}^{\mathsf T},
+  \qquad
+  \frac{\partial\unitv{c}}{\partial\vect{r}} = -\frac{1}{d}\bigl(\mathbf{I}-\unitv{c}\unitv{c}^{\mathsf T}\bigr),
+\end{equation}
+since $\vect{d}=\vect{r}_{\text{cap}}-\vect{r}$ and $\rho=\arcsin(R/d)$. Because
+$\partial U/\partial\unitv{c}$ is perpendicular to $\unitv{c}$,
+\begin{equation}
+  \nabla U = \sum_{\text{caps}}\left(\frac{\partial U}{\partial\rho}\frac{\tan\rho}{d}\,\unitv{c}
+             - \frac{1}{d}\frac{\partial U}{\partial\unitv{c}}\right),
+  \qquad
+  \nabla\nu = -\frac{\nabla U}{\Omega(\rhos)} + \frac{U}{\Omega(\rhos)^2}\,2\pi\sin\rhos\,\nabla\rhos .
+\end{equation}
+For the planar version, the chain rule goes through the projection $\vect{q}_i$, whose
+derivatives involve $\theta/\sin\theta$ and
+$(\sin\theta-\theta\cos\theta)/\sin^3\theta$ (evaluated with their series,
+$1+\theta^2/6+7\theta^4/360$ and $1/3+2\theta^2/15+2\theta^4/63$, for small $\theta$).
+Rotating the basis of the plane about $\csun$ doesn't change the areas, so it doesn't
+contribute.
+
+The Jacobian of the SRP acceleration \cref{eq:srp} is then
+\begin{equation}
+  \frac{\partial\vect{a}}{\partial\vect{r}} = \nu\frac{\partial\vect{a}_0}{\partial\vect{r}} + \vect{a}_0\,\nabla\nu^{\mathsf T},
+\end{equation}
+where $\vect{a}_0$ has the form of a (repulsive) point-mass acceleration, so its gradient
+is the point-mass gravity gradient.
+
+\subsection{Smoothness}
+
+In full sunlight and in the umbra, $\nabla\nu=0$. At the boundaries of the regions, the
+area of the overlap changes as the $3/2$ power of the distance past the tangency (the
+area of a thin lens), so $\nu$ is continuously differentiable but its second derivatives
+are unbounded there. The same is true where three circles meet at a point. This matters
+for integrators with error control (which should not step across the boundaries blindly)
+and for the convergence of Newton-type methods near them.
+
+%=========================================================================================
+\section{Verification}
+\label{sec:verification}
+
+The implementation is tested against independent computations in the test program
+\texttt{eclipse\_overlap\_test}:
+
+\begin{itemize}
+  \item \textbf{Closed forms.} A single cap, a hemisphere, the lune of two hemispheres
+        whose centers are $d$ apart ($2(\pi-d)$), and the octant of three orthogonal
+        hemispheres ($\pi/2$), to about \num{3e-13}; disjoint, nested and identical caps.
+  \item \textbf{Quadrature.} The area of an intersection is integrated in rings of
+        colatitude $\vartheta$ about the first center:
+        $A=\int_0^{\rho_1}\sin\vartheta\,L(\vartheta)\,\mathrm{d}\vartheta$, where $L$ is the
+        azimuthal length of the ring inside all the other caps. Cap $j$, at the angle
+        $\vartheta_j$ from the first center, covers the azimuths within $w$ of its own, where
+        $\sin^2\frac{w}{2}=\sin\frac{\rho_j+\vartheta-\vartheta_j}{2}\sin\frac{\rho_j-\vartheta+\vartheta_j}{2}/(\sin\vartheta\sin\vartheta_j)$.
+        The integration is split at the tangencies and crossings, with the substitution
+        $\vartheta=a+(b-a)(1-\cos t)/2$ to remove the square-root singularities at the ends,
+        and Simpson's rule in $t$. Every topology (lens, circular triangle and
+        quadrilateral, reflex arcs, nested caps, four and five caps, near tangencies) and
+        300 random configurations agree to \num{2e-12} (the accuracy of the quadrature).
+        For the union on the Sun, $L$ is the length of the union of the arcs.
+  \item \textbf{Solar fraction.} With one body, the multi-body routine equals
+        \texttt{solar\_fraction} in the penumbra, umbra and antumbra, near and far from the
+        body, and both agree with the quadrature to \num{4e-14}. With two and three bodies
+        they agree to about \num{1e-14}; with two separated bodies, $\nu=\nu_1+\nu_2-1$.
+  \item \textbf{Derivatives.} The derivatives of the area w.r.t. the radii and
+        centers (rotated about two axes perpendicular to them), and the gradient of $\nu$,
+        agree with sixth-order central differences to \num{2e-11} and to a relative
+        \num{1e-8}, respectively.
+  \item \textbf{Consistency.} Small caps give the planar areas (to a relative
+        \num{6e-8} for caps of \SI{1e-3}{rad}), and the spherical and planar solar fractions
+        agree to within the differences of \cref{fig:mg}.
+\end{itemize}
+The same tests are applied to the planar version against a quadrature in the plane, and to
+the partials of the SRP force model (\texttt{test/force\_model\_tests.f90}).
+
+%=========================================================================================
+\section{Implementation}
+\label{sec:implementation}
+
+\Cref{tab:routines} lists the routines in the Fortran Astrodynamics Toolkit \citep{fat}. In
+the force model (\texttt{solar\_radiation\_force}), the spherical and planar shadow models
+(\texttt{shadow\_wertz} and \texttt{shadow\_montenbruck\_gill}) use the union, with exact
+partials. For the model of \citet{nyx} (\texttt{shadow\_nyx}), the fractions are multiplied,
+and the planar gradient is used as an approximation.
+
+\begin{table}[ht]
+\centering
+\caption{Routines in \texttt{lighting\_module}.}
+\label{tab:routines}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Routine & Description \\
+\midrule
+\texttt{solar\_fraction} & spherical model \citep{wertz1978}, one body \\
+\texttt{solar\_fraction\_multi\_wertz} & spherical model, any number of bodies, with gradient \\
+\texttt{cap\_intersection\_area} & area of the intersection of caps, with derivatives \\
+\texttt{solar\_fraction\_alt} & planar model \citep{montenbruck2000}, one body, with gradient \\
+\texttt{solar\_fraction\_multi} & planar model, any number of bodies, with gradient \\
+\texttt{disk\_intersection\_area} & area of the intersection of disks, with derivatives \\
+\texttt{solar\_fraction\_alt2} & planar model \citep{nyx}, one body \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+%=========================================================================================
+\section{Limitations}
+
+\begin{itemize}
+  \item The Sun and the bodies are spheres: the oblateness of the Earth (about
+        \num{3.4e-3}) changes its shadow by a comparable fraction of its radius.
+  \item The Sun is uniformly bright. Limb darkening makes the center of the disk brighter
+        \citep{mandel2002}, so a body near the center of the Sun blocks more light than its
+        area fraction.
+  \item There is no atmosphere. The Earth's atmosphere refracts and absorbs sunlight near
+        the limb, which softens and extends the shadow.
+  \item In the force model, the geometric positions of the Sun and the bodies are used
+        (there is no light-time or aberration correction, which
+        \texttt{get\_sun\_fraction} can apply).
+  \item The cost grows as $2^m$ with the number $m$ of bodies that overlap the Sun at
+        the same time (at most 30 are allowed).
+\end{itemize}
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\end{document}
