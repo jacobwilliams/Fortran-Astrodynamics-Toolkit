@@ -24,7 +24,7 @@
 !  | [[third_body_force]]         | third-body point mass          | [[third_body_gravity_alt]] or [[third_body_gravity]] | [[third_body_gravity_gradient]] |
 !  | [[relativistic_force]]       | relativistic corrections       | [[relativistic_acceleration]], [[lense_thirring_acceleration]], [[de_sitter_acceleration]] | (the same routines) |
 !  | [[drag_force]]               | atmospheric drag               | [[drag_acceleration]], with any [[atmosphere_class]] | [[drag_acceleration]] |
-!  | [[solar_radiation_force]]    | solar radiation pressure, with eclipses | [[solar_radiation_pressure]] | [[pointmass_gravity_gradient]], [[solar_fraction_alt]] |
+!  | [[solar_radiation_force]]    | solar radiation pressure, with eclipses | [[solar_radiation_pressure]] | [[pointmass_gravity_gradient]], [[solar_fraction_multi]], [[solar_fraction_multi_wertz]] |
 !  | [[maneuver_force]]           | finite burn (see [[maneuver_module]]) | any [[engine_class]] and [[control_law_class]] | [[maneuver_force]] |
 !
 !  New forces can be created by extending [[force_class]], and new
@@ -126,8 +126,9 @@
                                      de_sitter_acceleration
     use geopotential_module,   only: geopotential_model,geopotential_model_matrix_coeff
     use drag_module,           only: drag_acceleration,exponential_atmosphere
-    use lighting_module,       only: solar_radiation_pressure,solar_fraction,&
-                                     solar_fraction_alt,solar_fraction_alt2
+    use lighting_module,       only: solar_radiation_pressure,&
+                                     solar_fraction_alt,solar_fraction_alt2,&
+                                     solar_fraction_multi,solar_fraction_multi_wertz
     use astro_partials_module, only: pines_gravity,pointmass_gravity_gradient,&
                                      third_body_gravity_gradient
 
@@ -137,7 +138,9 @@
 
     integer,parameter,public :: shadow_none  = 0 !! no eclipses (always in full sunlight)
     integer,parameter,public :: shadow_wertz = 2 !! use [[solar_fraction]]
+                                                 !! (or [[solar_fraction_multi_wertz]] for more than one body)
     integer,parameter,public :: shadow_montenbruck_gill = 3 !! use [[solar_fraction_alt]]
+                                                            !! (or [[solar_fraction_multi]] for more than one body)
     integer,parameter,public :: shadow_nyx   = 4 !! use [[solar_fraction_alt2]]
         !! (these are the same codes as used in [[get_sun_fraction]])
 
@@ -284,8 +287,9 @@
         logical  :: shadow_partials = .true. !! include the change of the solar fraction
                                              !! in the partials. This is only nonzero in a
                                              !! penumbra or antumbra. It is exact for
-                                             !! `shadow_montenbruck_gill`. The same equation is used
-                                             !! for the other models, where it is an approximation.
+                                             !! `shadow_montenbruck_gill` and `shadow_wertz`. For `shadow_nyx`,
+                                             !! the equation for `shadow_montenbruck_gill` is used
+                                             !! as an approximation.
         type(celestial_body),dimension(:),allocatable :: eclipse_bodies !! the eclipsing bodies
         real(wp),dimension(:),allocatable :: eclipse_radii !! radii of the eclipsing bodies [km]
     contains
@@ -1569,8 +1573,11 @@
     real(wp),intent(in)          :: area !! cross-section area [m^2]
     type(celestial_body),dimension(:),intent(in),optional :: eclipse_bodies
         !! bodies that can eclipse the Sun [default is none]. This can include the central body.
-        !! If more than one eclipses the Sun at the same time, the solar
-        !! fractions are multiplied (so any overlap of the bodies is ignored).
+        !! If more than one eclipses the Sun at the same time: for `shadow_montenbruck_gill`
+        !! and `shadow_wertz`, the eclipsed area is the union of the bodies' disks on the Sun
+        !! (see [[solar_fraction_multi]] and [[solar_fraction_multi_wertz]]).
+        !! For `shadow_nyx`, the solar fractions are multiplied (which is only exact
+        !! if at most one of them overlaps the Sun).
     real(wp),dimension(:),intent(in),optional :: eclipse_radii
         !! radii of the `eclipse_bodies` (the same size) [km]
     integer,intent(in),optional  :: shadow_model
@@ -1661,11 +1668,12 @@
         subroutine get_solar_fraction()
             !! compute `phi` and, if necessary, `dphi_dr`
 
-            real(wp),dimension(3) :: r_body !! vector from the spacecraft to the eclipsing body
+            real(wp),dimension(:,:),allocatable :: r_body !! vectors from the spacecraft to the eclipsing bodies
             real(wp),dimension(3) :: grad   !! gradient of `f`
             real(wp) :: f   !! solar fraction for one of the bodies
             real(wp) :: tmp
             integer  :: i   !! counter
+            logical  :: partials !! if the partials of the solar fraction are needed
 
             phi = one
             dphi_dr = zero
@@ -1675,34 +1683,47 @@
             if (status_ok) status_ok = size(me%eclipse_bodies)==size(me%eclipse_radii)
             if (.not. status_ok) return
 
+            allocate(r_body(3,size(me%eclipse_bodies)))
             do i = 1, size(me%eclipse_bodies)
-
-                call position_wrt_spacecraft(me%eclipse_bodies(i),r_body)
+                call position_wrt_spacecraft(me%eclipse_bodies(i),r_body(:,i))
                 if (.not. status_ok) return
-
-                associate (rp => me%eclipse_radii(i))
-
-                    select case (me%shadow_model)
-                    case(shadow_wertz)
-                        call solar_fraction(r_sun,me%rad_sun,r_body,rp,f)
-                    case(shadow_montenbruck_gill)
-                        call solar_fraction_alt(r_sun,me%rad_sun,r_body,rp,f)
-                    case(shadow_nyx)
-                        call solar_fraction_alt2(r_sun,me%rad_sun,r_body,rp,f)
-                    case default
-                        status_ok = .false.
-                        return
-                    end select
-
-                    if (present(dadr) .and. me%shadow_partials) then
-                        call solar_fraction_alt(r_sun,me%rad_sun,r_body,rp,tmp,grad=grad)
-                        dphi_dr = f*dphi_dr + phi*grad
-                    end if
-                    phi = phi * f
-
-                end associate
-
             end do
+            partials = present(dadr) .and. me%shadow_partials
+
+            select case (me%shadow_model)
+
+            case(shadow_montenbruck_gill)
+                ! the union of the bodies' disks on the Sun
+                if (partials) then
+                    call solar_fraction_multi(r_sun,me%rad_sun,r_body,me%eclipse_radii,phi,grad=dphi_dr)
+                else
+                    call solar_fraction_multi(r_sun,me%rad_sun,r_body,me%eclipse_radii,phi)
+                end if
+
+            case(shadow_wertz)
+                ! the union of the bodies' caps on the Sun
+                if (partials) then
+                    call solar_fraction_multi_wertz(r_sun,me%rad_sun,r_body,me%eclipse_radii,phi,grad=dphi_dr)
+                else
+                    call solar_fraction_multi_wertz(r_sun,me%rad_sun,r_body,me%eclipse_radii,phi)
+                end if
+
+            case(shadow_nyx)
+                ! the product of the solar fractions of the bodies
+                do i = 1, size(me%eclipse_bodies)
+                    associate (rp => me%eclipse_radii(i))
+                        call solar_fraction_alt2(r_sun,me%rad_sun,r_body(:,i),rp,f)
+                        if (partials) then
+                            call solar_fraction_alt(r_sun,me%rad_sun,r_body(:,i),rp,tmp,grad=grad)
+                            dphi_dr = f*dphi_dr + phi*grad
+                        end if
+                        phi = phi * f
+                    end associate
+                end do
+
+            case default
+                status_ok = .false.
+            end select
 
         end subroutine get_solar_fraction
 
