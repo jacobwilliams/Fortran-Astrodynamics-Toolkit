@@ -805,9 +805,20 @@ is the point-mass gravity gradient.
 In full sunlight and in the umbra, $\nabla\nu=0$. At the boundaries of the regions, the
 area of the overlap changes as the $3/2$ power of the distance past the tangency (the
 area of a thin lens), so $\nu$ is continuously differentiable but its second derivatives
-are unbounded there. The same is true where three circles meet at a point. This matters
-for integrators with error control (which should not step across the boundaries blindly)
-and for the convergence of Newton-type methods near them.
+are unbounded there. The same is true where three circles meet at a point.
+
+The exception is where two circles coincide. For one body, this is the apex of the
+umbral cone, where the umbra, penumbra and antumbra meet ($\rhos=\rhob$ and $\theta=0$).
+There $\nu=0$ but its gradient is discontinuous: $\nu$ has a cone-shaped kink. For
+example, with respect to $(\theta,\rhos,\rhob)$ the gradient tends to zero from the umbra,
+to $(0,\,2/\rhos,\,-2/\rhos)$ from the antumbra, and to $(2/(\pi\rho),\,1/\rho,\,-1/\rho)$
+from the penumbra (with $\rhos=\rhob=\rho$ and $\theta\to0$). The overlap of two disks
+of radius $\rho$ whose centers are $\theta$ apart is $\pi\rho^2-2\rho\theta+O(\theta^3)$,
+which is linear in $\theta$, not quadratic. With several bodies, the same happens where
+the circles of two bodies coincide.
+
+This matters for integrators with error control (which should not step across the
+boundaries blindly) and for the convergence of Newton-type methods near them.
 
 %=========================================================================================
 \section{Verification}

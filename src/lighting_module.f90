@@ -402,7 +402,8 @@
 !  * The GMAT routine `ShadowState::FindShadowState`.
 !
 !@note `grad` is only nonzero in the penumbra and the antumbra. It is continuous
-!      at the edges of the penumbra, except at the boundary with the antumbra.
+!      everywhere (including the edges of the penumbra), except at the apex of the
+!      umbral cone, where the umbra, penumbra, and antumbra meet.
 
     subroutine solar_fraction_alt(d_s, rs, d_p, rp, percentsun, info, grad)
 

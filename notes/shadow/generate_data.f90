@@ -6,8 +6,8 @@
 !  Build the library first (`fpm build --profile release`), then, from this folder:
 !
 !```
-!  gfortran -O2 -I ../build/gfortran_XXXX generate_data.f90 \
-!           ../build/gfortran_XXXX/fortran-astrodynamics-toolkit/libfortran-astrodynamics-toolkit.a \
+!  gfortran -O2 -I ../../build/gfortran_XXXX generate_data.f90 \
+!           ../../build/gfortran_XXXX/fortran-astrodynamics-toolkit/libfortran-astrodynamics-toolkit.a \
 !           -o generate_data && ./generate_data
 !```
 !
