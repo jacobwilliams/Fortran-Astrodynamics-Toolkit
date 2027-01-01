@@ -873,7 +873,14 @@ program force_model_tests
         call solar_fraction_alt(r_sun-x(1:3),f%rad_sun,-x(1:3),frac,u(1))
         call solar_fraction_alt(r_sun-x(1:3),f%rad_sun,w-x(1:3),1737.4_wp,u(2))
         call check_true('two eclipsing bodies: fractions',all(u(1:2)>0.1_wp .and. u(1:2)<0.9_wp))
-        call check('srp, two eclipsing bodies',acc,u(1)*u(2)*a,1.0e-10_wp)
+        ! the union of the two disks on the Sun. the bodies overlap each other there,
+        ! so it's less than either fraction, and neither their product nor 1 minus the
+        ! sum of the eclipsed fractions.
+        call solar_fraction_multi(r_sun-x(1:3),f%rad_sun,reshape([-x(1:3),w-x(1:3)],[3,2]),&
+                                  [frac,1737.4_wp],u(3))
+        call check_true('two eclipsing bodies: overlap',u(3)<minval(u(1:2)) .and. &
+                        u(3)>u(1)+u(2)-1.0_wp+1.0e-3_wp .and. abs(u(3)-u(1)*u(2))>1.0e-3_wp)
+        call check('srp, two eclipsing bodies',acc,u(3)*a,1.0e-10_wp)
         call check_partials('srp, two eclipsing bodies',fm,et2,x,0.1_wp,0.1_wp,1.0e-6_wp,0.0_wp)
     end subroutine srp_tests
 

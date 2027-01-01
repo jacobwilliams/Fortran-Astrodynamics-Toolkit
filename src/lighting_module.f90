@@ -6,7 +6,7 @@
     module lighting_module
 
     use kind_module,           only: wp
-    use numbers_module,        only: pi, zero, one, two, c_light, fourpi, solar_luminosity
+    use numbers_module,        only: pi, twopi, zero, one, two, c_light, fourpi, solar_luminosity
     use vector_module,         only: unit, cross, axis_angle_rotation
     use ephemeris_module,      only: ephemeris_class
     use transformation_module, only: icrf_frame
@@ -24,6 +24,8 @@
     public :: solar_fraction      ! low-level routine
     public :: solar_fraction_alt  ! low-level routine
     public :: solar_fraction_alt2 ! low-level routine
+    public :: solar_fraction_multi ! low-level routine
+    public :: disk_intersection_area
     public :: cubic_shadow_model  ! low-level routine
     public :: solar_radiation_pressure
 
@@ -412,6 +414,7 @@
     real(wp),dimension(3) :: unitsun, d_s_hat, d_p_hat
     real(wp),dimension(3) :: drho_s, drho_p, dc !! gradients of `rho_s`, `rho_p`, and `c`
     real(wp) :: rho_s, rho_p, theta, rdotsun, d_s_mag, d_p_mag, c, a2, b2, x, y, area
+    real(wp) :: alpha_s, alpha_p !! half angles of the arcs of the Sun and the body in the overlap
 
     !              [sc]
     !            /     \
@@ -444,7 +447,7 @@
             rho_p   = asin(rp/d_p_mag)
             d_p_hat = unit(d_p)
             d_s_hat = unit(d_s)
-            theta   = safe_acos(dot_product(d_p_hat,d_s_hat)) ! apparant distance from sun to body
+            theta   = atan2(norm2(cross(d_p_hat,d_s_hat)), dot_product(d_p_hat,d_s_hat)) ! apparent distance from sun to body
 
             if (rho_s + rho_p <= theta) then ! full sunlight
                 if (present(info)) info = 'full sunlight'
@@ -455,21 +458,25 @@
             else if ( (abs(rho_s-rho_p)<theta) .and. (theta < rho_s + rho_p) ) then ! penumbra
                 if (present(info)) info = 'penumbra'
                 ! see montenbruck and gill, eq. 3.87-3.94
+                ! [the angles are computed with atan2 rather than acos, which
+                !  is inaccurate when the body is much bigger than the Sun]
                 c          = theta
                 a2         = rho_s*rho_s
                 b2         = rho_p*rho_p
-                x          = (c*c + a2 - b2) / (two * c)
-                y          = sqrt(max(zero, a2 - x*x))
-                area       = a2*safe_acos(x/rho_s) + b2*safe_acos((c-x)/rho_p) - c*y
+                x          = ((c-rho_p)*(c+rho_p) + a2) / (two * c)
+                y          = sqrt(max(zero, (rho_s-x)*(rho_s+x)))
+                alpha_s    = atan2(y, x)   ! acos(x/rho_s)
+                alpha_p    = atan2(y, c-x) ! acos((c-x)/rho_p)
+                area       = a2*alpha_s + b2*alpha_p - c*y
                 percentsun = one - area / (pi * a2)
                 if (present(grad)) then
                     call angular_radius_gradients()
                     dc = ( (d_s_hat - cos(c)*d_p_hat)/d_p_mag + &
                            (d_p_hat - cos(c)*d_s_hat)/d_s_mag ) / sin(c)
-                    grad = - ( two*rho_s*safe_acos(x/rho_s)     * drho_s + &
-                               two*rho_p*safe_acos((c-x)/rho_p) * drho_p - &
-                               two*y                            * dc ) / (pi * a2) &
-                           + two * area / (pi * a2 * rho_s)     * drho_s
+                    grad = - ( two*rho_s*alpha_s * drho_s + &
+                               two*rho_p*alpha_p * drho_p - &
+                               two*y             * dc ) / (pi * a2) &
+                           + two * area / (pi * a2 * rho_s) * drho_s
                 end if
             else ! antumbra
                 if (present(info)) info = 'antumbra'
@@ -491,6 +498,418 @@
         end subroutine angular_radius_gradients
 
     end subroutine solar_fraction_alt
+!*****************************************************************************************
+
+!*****************************************************************************************
+!>
+!  Fraction of the Sun that is visible when any number of spherical bodies
+!  can eclipse it at the same time.
+!
+!  This is the [[solar_fraction_alt]] model (the Sun and the bodies are disks with
+!  their apparent angular radii, and the overlaps are computed as if the disks were
+!  in a plane), extended to more than one body. The eclipsed part of the Sun is the
+!  union of the bodies' disks on the Sun's disk, and its area is computed by
+!  inclusion-exclusion. For two bodies:
+!  \( |S \cap (P_1 \cup P_2)| = |S \cap P_1| + |S \cap P_2| - |S \cap P_1 \cap P_2| \).
+!  The areas of the intersections are computed by [[disk_intersection_area]].
+!
+!  The disks are placed in the plane with an azimuthal equidistant projection centered on
+!  the Sun, so the distance from the center of the Sun to the center of each body is the
+!  angle between them, as in [[solar_fraction_alt]]. With one body, the result is the
+!  same as [[solar_fraction_alt]].
+!
+!  A body is ignored if the spacecraft is on its sunny side, and the Sun is
+!  totally eclipsed if the spacecraft is inside a body (the same tests as
+!  [[solar_fraction_alt]]).
+!
+!### References
+!  * Montenbruck and Gill, "Satellite Orbits".
+!  * M. Hippke, R. Heller, "An exact and fast solution for the common overlap of three
+!    disks in mutual transits and eclipses", arXiv:2611.31456, 2026.
+!
+!@note Multiplying the solar fractions of the bodies is only exact when at most one
+!      of them overlaps the Sun. For example, if two bodies each cover a different
+!      half of the Sun, the product is 1/4 but the Sun is totally eclipsed.
+!
+!@note The cost grows as \( 2^m \), where \( m \) is the number of bodies that overlap
+!      the Sun at the same time (at most 30 are allowed).
+
+    subroutine solar_fraction_multi(d_s, rs, d_p, rp, percentsun, info, grad)
+
+    real(wp),dimension(3),intent(in)   :: d_s !! vector from the spacecraft to the Sun
+    real(wp),intent(in)                :: rs  !! radius of the Sun
+    real(wp),dimension(:,:),intent(in) :: d_p !! vectors from the spacecraft to the bodies `(3,n)`
+    real(wp),dimension(:),intent(in)   :: rp  !! radii of the bodies `(n)`
+    real(wp),intent(out)               :: percentsun !! fraction of the Sun visible [0=total eclipse, 1=no eclipse]
+    character(len=:),allocatable,intent(out),optional :: info !! info string
+    real(wp),dimension(3),intent(out),optional :: grad !! gradient of `percentsun` w.r.t. the position of the spacecraft
+                                                       !! (for fixed positions of the Sun and bodies)
+                                                       !! [1/(units of the position vectors)]
+
+    integer,parameter :: max_overlapping = 30 !! max number of bodies that can overlap the Sun
+
+    ! for each body that overlaps the Sun:
+    real(wp),dimension(size(rp))   :: rho      !! angular radius
+    real(wp),dimension(size(rp))   :: dp_mag   !! distance from the spacecraft
+    real(wp),dimension(size(rp))   :: cos_th   !! cosine of the angle from the Sun
+    real(wp),dimension(size(rp))   :: f        !! \( \theta / \sin \theta \)
+    real(wp),dimension(size(rp))   :: h        !! \( -(df/d\theta)/\sin \theta \)
+    real(wp),dimension(3,size(rp)) :: p_hat    !! unit vector from the spacecraft
+    real(wp),dimension(3,size(rp)) :: q        !! center of the disk in the plane (3d vector)
+
+    ! the disks (the Sun is the first one):
+    real(wp),dimension(2,size(rp)+1) :: c      !! centers
+    real(wp),dimension(size(rp)+1)   :: r      !! radii
+    real(wp),dimension(2,size(rp)+1) :: dudc   !! derivatives of the eclipsed area w.r.t. `c`
+    real(wp),dimension(size(rp)+1)   :: dudr   !! derivatives of the eclipsed area w.r.t. `r`
+    real(wp),dimension(2,size(rp)+1) :: dadc   !! derivatives of one intersection area w.r.t. `c`
+    real(wp),dimension(size(rp)+1)   :: dadr   !! derivatives of one intersection area w.r.t. `r`
+    integer,dimension(size(rp)+1)    :: idx    !! indices of the disks in one intersection
+
+    real(wp),dimension(3) :: s_hat, x_hat, y_hat, w, g, dcos_th, drho_s, du
+    real(wp) :: d_s_mag, rho_s, rho_p, cth, theta, u, a, sgn
+    integer :: i, j, k, m, mask
+
+    percentsun = one
+    if (present(grad)) grad = zero
+    if (present(info)) info = 'full sunlight'
+
+    d_s_mag = norm2(d_s)
+    if (rs >= d_s_mag) then ! inside the Sun
+        if (present(info)) info = 'inside Sun'
+        return
+    end if
+    s_hat = d_s / d_s_mag
+    rho_s = asin(rs/d_s_mag)
+
+    ! the bodies that overlap the Sun:
+    m = 0
+    do i = 1, size(rp)
+        if (dot_product(-d_p(:,i),unit(d_s - d_p(:,i))) > zero) cycle ! sunny side of the body
+        a = norm2(d_p(:,i))
+        if (rp(i) >= a) then ! inside the body
+            if (present(info)) info = 'inside Planet'
+            percentsun = zero
+            return
+        end if
+        rho_p  = asin(rp(i)/a)
+        w      = d_p(:,i) / a
+        cth    = dot_product(w,s_hat)
+        w      = w - cth*s_hat        ! component perpendicular to the Sun
+        theta  = atan2(norm2(w),cth)  ! angle between the Sun and the body
+        if (theta >= rho_s + rho_p) cycle ! doesn't overlap the Sun
+        if (theta <= rho_p - rho_s) then  ! covers the Sun
+            if (present(info)) info = 'umbra'
+            percentsun = zero
+            return
+        end if
+        m = m + 1
+        if (m > max_overlapping) error stop 'solar_fraction_multi: too many bodies overlap the Sun'
+        rho(m)      = rho_p
+        dp_mag(m)   = a
+        p_hat(:,m)  = d_p(:,i) / a
+        cos_th(m)   = cth
+        call theta_functions(theta, f(m), h(m))
+        q(:,m)      = f(m) * w  ! the azimuthal equidistant projection
+    end do
+    if (m==0) return
+
+    ! coordinates in the plane perpendicular to the Sun
+    i = minloc(abs(s_hat),1)
+    x_hat = zero
+    x_hat(i) = one
+    x_hat = unit(x_hat - dot_product(x_hat,s_hat)*s_hat)
+    y_hat = cross(s_hat,x_hat)
+    c(:,1) = zero
+    r(1)   = rho_s
+    do j = 1, m
+        c(:,j+1) = [dot_product(q(:,j),x_hat), dot_product(q(:,j),y_hat)]
+        r(j+1)   = rho(j)
+    end do
+
+    ! the eclipsed area, by inclusion-exclusion over the sets of bodies
+    u    = zero
+    dudc = zero
+    dudr = zero
+    do mask = 1, 2**m - 1
+        k = 1
+        idx(1) = 1 ! the Sun
+        do j = 1, m
+            if (btest(mask,j-1)) then
+                k = k + 1
+                idx(k) = j + 1
+            end if
+        end do
+        sgn = merge(one, -one, mod(k,2)==0) ! + for an odd number of bodies
+        if (present(grad)) then
+            call disk_intersection_area(c(:,idx(1:k)), r(idx(1:k)), a, dadc(:,1:k), dadr(1:k))
+            dudc(:,idx(1:k)) = dudc(:,idx(1:k)) + sgn*dadc(:,1:k)
+            dudr(idx(1:k))   = dudr(idx(1:k))   + sgn*dadr(1:k)
+        else
+            call disk_intersection_area(c(:,idx(1:k)), r(idx(1:k)), a)
+        end if
+        u = u + sgn*a
+    end do
+
+    percentsun = max(zero, min(one, one - u / (pi*rho_s**2)))
+    if (present(info)) then
+        if (u <= zero) then
+            info = 'full sunlight'
+        else if (percentsun <= zero) then
+            info = 'umbra'
+        else
+            info = 'partial eclipse'
+        end if
+    end if
+
+    if (present(grad)) then
+        ! chain rule from the disks to the spacecraft position.
+        drho_s = (tan(rho_s)/d_s_mag) * s_hat
+        du = dudr(1) * drho_s
+        do j = 1, m
+            ! radius:
+            du = du + dudr(j+1) * (tan(rho(j))/dp_mag(j)) * p_hat(:,j)
+            ! center: q = f(theta) * (p_hat - cos(theta)*s_hat), and
+            ! the gradient of the area w.r.t. q is g (perpendicular to s_hat).
+            ! [the rotation of x_hat and y_hat doesn't change the area]
+            g = dudc(1,j+1)*x_hat + dudc(2,j+1)*y_hat
+            dcos_th = - (s_hat - cos_th(j)*p_hat(:,j)) / dp_mag(j) &
+                      - (p_hat(:,j) - cos_th(j)*s_hat) / d_s_mag
+            du = du - h(j) * dot_product(g,p_hat(:,j)) * dcos_th &
+                    - f(j) * (g - dot_product(g,p_hat(:,j))*p_hat(:,j)) / dp_mag(j) &
+                    + f(j) * cos_th(j) * g / d_s_mag
+        end do
+        grad = - du / (pi*rho_s**2) + two * u / (pi*rho_s**3) * drho_s
+    end if
+
+    contains
+
+        pure subroutine theta_functions(theta, f, h)
+            !! \( f = \theta / \sin \theta \) and
+            !! \( h = (\sin \theta - \theta \cos \theta) / \sin^3 \theta \),
+            !! with series for small angles.
+            real(wp),intent(in)  :: theta
+            real(wp),intent(out) :: f
+            real(wp),intent(out) :: h
+            real(wp) :: t2
+            if (theta < 0.01_wp) then
+                t2 = theta*theta
+                f = one + t2*(one/6.0_wp + t2*7.0_wp/360.0_wp)
+                h = one/3.0_wp + t2*(two/15.0_wp + t2*two/63.0_wp)
+            else
+                f = theta / sin(theta)
+                h = (sin(theta) - theta*cos(theta)) / sin(theta)**3
+            end if
+        end subroutine theta_functions
+
+    end subroutine solar_fraction_multi
+!*****************************************************************************************
+
+!*****************************************************************************************
+!>
+!  Area of the intersection of any number of disks in a plane, and its
+!  derivatives with respect to the centers and radii of the disks.
+!
+!  This is the method of Hippke & Heller (2026) for three disks, generalized to any
+!  number of them:
+!
+!  * The intersection is empty if any two disks are disjoint.
+!  * A disk that contains another one is removed, since it doesn't change the intersection.
+!  * The remaining circles each cross all the others at two points. The boundary of
+!    the intersection is made of the arcs between consecutive crossings on each circle
+!    whose midpoints are inside all the other disks.
+!  * The area follows from Green's theorem: the sum of the circular segments cut off by
+!    the boundary arcs, plus the area of the polygon of their end points.
+!
+!  The derivatives are the shape derivative of the area: moving the boundary by
+!  \( \delta \mathbf{x} \) changes the area by \( \oint \hat{\mathbf{n}} \cdot \delta \mathbf{x} \, ds \).
+!  So, for the arcs of circle \( k \) from angle \( \phi_a \) to \( \phi_b \),
+!  \( \partial A / \partial r_k = \sum r_k (\phi_b - \phi_a) \) and
+!  \( \partial A / \partial \mathbf{c}_k = \sum r_k [\sin \phi_b - \sin \phi_a, \cos \phi_a - \cos \phi_b] \).
+!  They are zero for a removed disk.
+!
+!### References
+!  * M. Hippke, R. Heller, "An exact and fast solution for the common overlap of three
+!    disks in mutual transits and eclipses", arXiv:2611.31456, 2026.
+!  * M. P. Fewell, "Area of Common Overlap of Three Circles", DSTO-TN-0722,
+!    Defence Science and Technology Organisation, Australia, 2006.
+!  * W. Kahan, "Miscalculating Area and Angles of a Needle-like Triangle",
+!    Lecture notes, University of California, Berkeley, 2014.
+
+    pure subroutine disk_intersection_area(c, r, area, dadc, dadr)
+
+    real(wp),dimension(:,:),intent(in) :: c    !! centers of the disks `(2,n)`
+    real(wp),dimension(:),intent(in)   :: r    !! radii of the disks `(n)`
+    real(wp),intent(out)               :: area !! area of the intersection of the disks
+    real(wp),dimension(:,:),intent(out),optional :: dadc !! derivatives of `area` w.r.t. `c` `(2,n)`
+    real(wp),dimension(:),intent(out),optional   :: dadr !! derivatives of `area` w.r.t. `r` `(n)`
+
+    logical,dimension(size(r)) :: keep   !! the disks that aren't removed
+    real(wp),dimension(2*size(r)) :: phi !! angles of the crossings on one circle
+    ! the boundary arcs:
+    integer,dimension(2*size(r)**2)  :: arc_k    !! circle
+    real(wp),dimension(2*size(r)**2) :: arc_phi  !! start angle
+    real(wp),dimension(2*size(r)**2) :: arc_dphi !! angle swept
+
+    real(wp),dimension(2) :: pm, u, v, p0
+    real(wp) :: d, a, hc, beta, alpha, dphi
+    integer :: n, i, j, k, l, narc
+
+    n = size(r)
+    area = zero
+    if (present(dadc)) dadc = zero
+    if (present(dadr)) dadr = zero
+    if (n==0) return
+
+    ! the intersection is empty if any two disks are disjoint
+    do i = 1, n-1
+        do j = i+1, n
+            if (norm2(c(:,j)-c(:,i)) >= r(i)+r(j)) return
+        end do
+    end do
+
+    ! remove each disk that contains another one
+    ! (of two identical disks, the first one is kept)
+    keep = .true.
+    do i = 1, n
+        do j = 1, n
+            if (j==i) cycle
+            d = norm2(c(:,j)-c(:,i))
+            if (d <= r(i)-r(j)) then ! i contains j
+                if (d <= r(j)-r(i) .and. i<j) cycle ! identical
+                keep(i) = .false.
+                exit
+            end if
+        end do
+    end do
+
+    if (count(keep)==1) then
+        k = findloc(keep,.true.,1)
+        area = pi*r(k)**2
+        if (present(dadr)) dadr(k) = two*pi*r(k)
+        return
+    end if
+
+    ! the boundary arcs
+    narc = 0
+    do k = 1, n
+        if (.not. keep(k)) cycle
+        l = 0
+        do j = 1, n
+            if (j==k .or. .not. keep(j)) cycle
+            ! the two crossings of circles k and j
+            d     = norm2(c(:,j)-c(:,k))
+            a     = ((d-r(j))*(d+r(j)) + r(k)**2) / (two*d) ! distance from center k to the chord
+            hc    = half_chord(d, r(k), r(j))
+            beta  = atan2(c(2,j)-c(2,k), c(1,j)-c(1,k))
+            alpha = atan2(hc, a)
+            phi(l+1) = modulo(beta-alpha, twopi)
+            phi(l+2) = modulo(beta+alpha, twopi)
+            l = l + 2
+        end do
+        call sort(phi(1:l))
+        do i = 1, l
+            if (i<l) then
+                dphi = phi(i+1) - phi(i)
+            else
+                dphi = phi(1) + twopi - phi(l)
+            end if
+            if (dphi <= zero) cycle
+            pm = c(:,k) + r(k)*[cos(phi(i)+dphi/two), sin(phi(i)+dphi/two)]
+            if (inside_others(pm,k)) then
+                narc = narc + 1
+                arc_k(narc)    = k
+                arc_phi(narc)  = phi(i)
+                arc_dphi(narc) = dphi
+            end if
+        end do
+    end do
+    if (narc==0) return ! the disks overlap in pairs, but not all together
+
+    ! Green's theorem: the segments, plus the polygon (with the vertices
+    ! relative to the first one, to reduce roundoff)
+    k = arc_k(1)
+    p0 = c(:,k) + r(k)*[cos(arc_phi(1)), sin(arc_phi(1))]
+    do i = 1, narc
+        k = arc_k(i)
+        u = r(k)*[cos(arc_phi(i)), sin(arc_phi(i))]
+        v = r(k)*[cos(arc_phi(i)+arc_dphi(i)), sin(arc_phi(i)+arc_dphi(i))]
+        area = area + r(k)**2 * x_minus_sin_x(arc_dphi(i)) / two + &
+                      cross2(c(:,k)+u-p0, c(:,k)+v-p0) / two
+        if (present(dadr)) dadr(k) = dadr(k) + r(k)*arc_dphi(i)
+        if (present(dadc)) dadc(:,k) = dadc(:,k) + [v(2)-u(2), u(1)-v(1)]
+    end do
+    area = max(zero, area)
+
+    contains
+
+        pure logical function inside_others(p,k)
+            !! true if the point `p` is inside all the disks except `k`
+            real(wp),dimension(2),intent(in) :: p
+            integer,intent(in) :: k
+            integer :: j
+            inside_others = .true.
+            do j = 1, n
+                if (j==k .or. .not. keep(j)) cycle
+                if (norm2(p-c(:,j)) > r(j)) then
+                    inside_others = .false.
+                    return
+                end if
+            end do
+        end function inside_others
+
+        pure real(wp) function half_chord(d, r1, r2)
+            !! Half the length of the common chord of two circles with radii
+            !! `r1` and `r2` and centers `d` apart. This is the height of the triangle
+            !! with sides `d`, `r1`, `r2`, computed with the stable formula of Kahan (2014).
+            real(wp),intent(in) :: d, r1, r2
+            real(wp) :: x, y, z, t
+            x = d; y = r1; z = r2   ! sort: x >= y >= z
+            if (x<y) then; t = x; x = y; y = t; end if
+            if (y<z) then; t = y; y = z; z = t; end if
+            if (x<y) then; t = x; x = y; y = t; end if
+            t = (x+(y+z)) * (z-(x-y)) * (z+(x-y)) * (x+(y-z))
+            half_chord = sqrt(max(zero,t)) / (two*d)
+        end function half_chord
+
+        pure real(wp) function x_minus_sin_x(x)
+            !! \( x - \sin x \), with a series for small `x`.
+            real(wp),intent(in) :: x
+            real(wp) :: x2
+            if (x < 0.5_wp) then
+                x2 = x*x
+                x_minus_sin_x = x*x2*(one/6.0_wp - x2*(one/120.0_wp - x2*(one/5040.0_wp - &
+                                x2*(one/362880.0_wp - x2*(one/39916800.0_wp - &
+                                x2*(one/6227020800.0_wp - x2/1307674368000.0_wp))))))
+            else
+                x_minus_sin_x = x - sin(x)
+            end if
+        end function x_minus_sin_x
+
+        pure real(wp) function cross2(a,b)
+            !! 2d cross product
+            real(wp),dimension(2),intent(in) :: a, b
+            cross2 = a(1)*b(2) - a(2)*b(1)
+        end function cross2
+
+        pure subroutine sort(x)
+            !! insertion sort (the arrays are small)
+            real(wp),dimension(:),intent(inout) :: x
+            integer :: i, j
+            real(wp) :: t
+            do i = 2, size(x)
+                t = x(i)
+                j = i - 1
+                do while (j >= 1)
+                    if (x(j) <= t) exit
+                    x(j+1) = x(j)
+                    j = j - 1
+                end do
+                x(j+1) = t
+            end do
+        end subroutine sort
+
+    end subroutine disk_intersection_area
 !*****************************************************************************************
 
 !*****************************************************************************************
