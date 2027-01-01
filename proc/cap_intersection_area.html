@@ -1,0 +1,909 @@
+<!-- -*- mode: jinja2 -*- -->
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+      <meta name="description" content="A modern Fortran library for Astrodynamics">
+    <meta name="author" content="Jacob Williams" >
+    <link rel="icon" href="../favicon.png">
+
+    <title>cap_intersection_area &ndash; fortran-astrodynamics-toolkit</title>
+
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
+          integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+            integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+    <!-- Font Awesome -->
+    <link href="../css/fontawesome.min.css" rel="stylesheet">
+    <link href="../css/brands.min.css" rel="stylesheet">
+    <link href="../css/regular.min.css" rel="stylesheet">
+    <link href="../css/solid.min.css" rel="stylesheet">
+    <link href="../css/v4-font-face.min.css" rel="stylesheet">
+    <link href="../css/v4-shims.min.css" rel="stylesheet">
+    <!-- MathJax -->
+    <script type="text/x-mathjax-config">
+      MathJax.Hub.Config({
+        TeX: { equationNumbers: { autoNumber: "AMS" } }
+      });
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js?config=TeX-AMS-MML_HTMLorMML" async
+            integrity="sha256-DViIOMYdwlM/axqoGDPeUyf0urLoHMN4QACBKyB58Uw=" crossorigin="anonymous"></script>
+    <!-- Other scripts and stylesheets -->
+    <link href="../css/local.css" rel="stylesheet">
+    <link href="../css/pygments.css" rel="stylesheet">
+    <script src="../js/svg-pan-zoom.min.js"></script>
+  </head>
+
+  <body>
+
+    <!-- Fixed navbar -->
+    <div class="container-fluid mb-sm-4 mb-xl-2">
+      <nav class="navbar navbar-expand-lg navbar-dark bg-dark fixed-top">
+        <div class="container">
+          <a class="navbar-brand" href="../index.html">fortran-astrodynamics-toolkit </a>
+          <button type="button" class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#navbar"
+                  aria-expanded="false" aria-controls="navbar" aria-label="Toggle navigation">
+                  <span class="navbar-toggler-icon">
+          </button>
+
+          <div id="navbar" class="navbar-collapse collapse">
+            <ul class="navbar-nav">
+                  <li class="nav-item">
+                    <a class="nav-link" href="../lists/files.html">Source Files</a>
+                  </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="../lists/modules.html">Modules</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="../lists/procedures.html">Procedures</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="../lists/absint.html">Abstract Interfaces</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="../lists/types.html">Derived Types</a>
+                </li>
+            </ul>
+              <div class="d-flex align-items-end flex-grow-1">
+                <form action="../search.html" role="search" class="ms-auto">
+                  <input type="text" class="form-control" aria-label="Search" placeholder="Search" name="q" id="tipue_search_input" autocomplete="off" required>
+                </form>
+              </div>
+          </div><!--/.nav-collapse -->
+        </div>
+      </nav>
+    </div>
+
+    <div class="container">
+  <div class="row">
+    <h1>cap_intersection_area
+      <small>Subroutine</small>
+      
+    </h1>
+      <div class="container p-2 mb-4 bg-light border rounded-3">
+    <div class="row align-items-center justify-content-between" id="info-bar">
+      <div class="col">
+        <ul class="list-inline" style="margin-bottom:0px;display:inline">
+
+            <li class="list-inline-item" id="statements"><i class="fa fa-list-ol"></i>
+              <a data-bs-toggle="tooltip" data-bs-placement="bottom" data-bs-html="true"
+                 title=" 1.0% of total for procedures.">175 statements</a>
+            </li>
+
+            <li class="list-inline-item" id="source-file">
+              <i class="fa fa-code"></i>
+              <a href="../src/lighting_module.f90"> Source File</a>
+            </li>
+        </ul>
+      </div>
+      <div class="col">
+        <nav aria-label="breadcrumb">
+          <ol class="breadcrumb justify-content-end mb-0">
+                <li class="breadcrumb-item"><a href='../sourcefile/lighting_module.f90.html'>lighting_module.f90</a></li>
+                <li class="breadcrumb-item"><a href='../module/lighting_module.html'>lighting_module</a></li>
+            <li class="breadcrumb-item active" aria-current="page">cap_intersection_area</li>
+          </ol>
+        </nav>
+      </div>
+    </div>
+  </div>
+  <script>
+    // Enable Bootstrap tooltips
+    (function () {
+      const tooltipTriggerList = document.querySelectorAll('[data-bs-toggle="tooltip"]')
+      const tooltipList = [...tooltipTriggerList].map(tooltipTriggerEl => new bootstrap.Tooltip(tooltipTriggerEl))
+    })();
+  </script>
+
+  </div>
+  
+  <div class="row">
+    <div class="col-md-3 hidden-xs hidden-sm visible-md visible-lg">
+      <div id="sidebar">
+      <h3>Contents</h3>
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+    <div class="card card-primary">
+      <div class="card-header text-left"><h3 class="card-title">Source Code</h3></div>
+      <div class="list-group">
+        <a class="list-group-item" href="../proc/cap_intersection_area.html#src">cap_intersection_area</a>
+      </div>
+    </div>
+
+
+  </div>
+
+    </div>
+    
+    <div class="col-md-9" id='text'>
+    <h2>public pure subroutine cap_intersection_area(c, rho, area, dadc, dadrho)  
+</h2>
+    
+
+    <p>Area (solid angle) of the intersection of any number of circular caps on the unit
+  sphere, and its derivatives with respect to the centers and angular radii of the caps.</p>
+<p>This is the spherical version of <a href="../proc/disk_intersection_area.html">disk_intersection_area</a>. The boundary of the
+  intersection is found the same way (the arcs between consecutive crossings on each
+  circle whose midpoints are inside all the other caps), and the area is also the sum of
+  the segments cut off by the arcs, plus the polygon (with geodesic sides) of their end points:</p>
+<ul>
+<li>The segment of cap <script type="math/tex"> k </script> cut off by an arc that spans the angle <script type="math/tex"> \Delta \phi </script>
+    around its center is the sector, <script type="math/tex"> (1 - \cos \rho_k) \Delta \phi </script>, minus the
+    isosceles triangle with the center, whose area <script type="math/tex"> E </script> is given by
+    <script type="math/tex"> \tan (E/2) = \tau \sin \Delta \phi / (1 + \tau \cos \Delta \phi) </script>,
+    where <script type="math/tex"> \tau = \tan^2 (\rho_k/2) </script>.</li>
+<li>The polygon is the sum of the (signed) triangles from its first vertex
+    <script type="math/tex"> \mathbf{p}_0 </script> to each arc, from <script type="math/tex"> \mathbf{p}_a </script> to <script type="math/tex"> \mathbf{p}_b </script>, using
+    <script type="math/tex"> \tan (E/2) = \mathbf{p}_0 \cdot (\mathbf{p}_a \times \mathbf{p}_b) /
+    (1 + \mathbf{p}_0 \cdot \mathbf{p}_a + \mathbf{p}_a \cdot \mathbf{p}_b + \mathbf{p}_b \cdot \mathbf{p}_0) </script>
+    (Van Oosterom &amp; Strackee, 1983).</li>
+</ul>
+<p>This is used when all the corners are within 60 degrees of the first one. Otherwise
+  (where the polygon could have nearly antipodal corners), the area is computed with
+  the Gauss-Bonnet theorem:
+  <script type="math/tex"> A = 2 \pi - \sum \cos \rho_k \Delta \phi_k - \sum \epsilon_v </script>,
+  where the first sum is over the arcs (<script type="math/tex"> \cot \rho_k </script> is the geodesic curvature of
+  circle <script type="math/tex"> k </script>, and <script type="math/tex"> \sin \rho_k \Delta \phi_k </script> is the length of the arc), and
+  the second is over the corners, where the boundary turns by the angle <script type="math/tex"> \epsilon_v </script>.
+  Both are exact, but the error of the first is relative to the area (rather than to
+  <script type="math/tex"> 2 \pi </script>), which matters for small caps like the Sun.</p>
+<p>The derivatives are the shape derivative of the area. For the arcs of circle <script type="math/tex"> k </script>,
+  from point <script type="math/tex"> \mathbf{p}_a </script> to <script type="math/tex"> \mathbf{p}_b </script>:
+  <script type="math/tex"> \partial A / \partial \rho_k = \sum \sin \rho_k \Delta \phi_k </script> (the length of the arcs),
+  and for a rotation <script type="math/tex"> \boldsymbol{\omega} </script> of the cap,
+  <script type="math/tex"> \delta A = \boldsymbol{\omega} \cdot \sum (\mathbf{p}_b - \mathbf{p}_a) </script>.
+  So the derivative w.r.t. the center <script type="math/tex"> \mathbf{c}_k </script> (for changes that keep it a unit vector) is
+  <script type="math/tex"> \sum (\mathbf{p}_b - \mathbf{p}_a) \times \mathbf{c}_k </script>, which is perpendicular to <script type="math/tex"> \mathbf{c}_k </script>.</p>
+<div class="alert alert-info">
+<p class="alert-title h4">Note</p>
+<p>The angular radii must be in <script type="math/tex"> [0, \pi/2] </script> (at most a hemisphere).</p>
+</div>
+<h3>References</h3>
+<ul>
+<li>M. Hippke, R. Heller, "An exact and fast solution for the common overlap of three
+    disks in mutual transits and eclipses", arXiv:2611.31456, 2026.</li>
+<li>A. Van Oosterom, J. Strackee, "The Solid Angle of a Plane Triangle",
+    IEEE Transactions on Biomedical Engineering, BME-30(2), 1983.</li>
+</ul>
+
+
+    <h3>Arguments</h3>
+        <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-c~34"></span>
+              real(kind=wp),
+            </td>
+<td>intent(in),</td>
+              <td></td>            <td>
+              dimension(:,:)
+            </td>
+            <td>::</td>
+            <td><strong>c</strong></td>
+            <td>
+                <p>unit vectors to the centers of the caps <code>(3,n)</code></p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-rho~9"></span>
+              real(kind=wp),
+            </td>
+<td>intent(in),</td>
+              <td></td>            <td>
+              dimension(:)
+            </td>
+            <td>::</td>
+            <td><strong>rho</strong></td>
+            <td>
+                <p>angular radii of the caps <code>(n)</code> [rad]</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-area~5"></span>
+              real(kind=wp),
+            </td>
+<td>intent(out)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>area</strong></td>
+            <td>
+                <p>area of the intersection of the caps [sr]</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-dadc~3"></span>
+              real(kind=wp),
+            </td>
+<td>intent(out),</td>
+              <td>optional,</td>            <td>
+              dimension(:,:)
+            </td>
+            <td>::</td>
+            <td><strong>dadc</strong></td>
+            <td>
+                <p>derivatives of <code>area</code> w.r.t. <code>c</code> <code>(3,n)</code></p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-dadrho"></span>
+              real(kind=wp),
+            </td>
+<td>intent(out),</td>
+              <td>optional,</td>            <td>
+              dimension(:)
+            </td>
+            <td>::</td>
+            <td><strong>dadrho</strong></td>
+            <td>
+                <p>derivatives of <code>area</code> w.r.t. <code>rho</code> <code>(n)</code></p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+    <br>
+    <div class="card">
+      <div class="card-header">
+  <h3 class="card-title">Calls</h3>
+      </div>
+      <div class="card-body">
+  <div class="depgraph"><?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+ "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<!-- Generated by graphviz version 14.1.2 (20260126.1125)
+ -->
+<!-- Title: proc~~cap_intersection_area~~CallsGraph Pages: 1 -->
+<svg id="proccap_intersection_areaCallsGraph" width="227pt" height="74pt"
+ viewBox="0.00 0.00 227.00 74.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="proc~~cap_intersection_area~~CallsGraph" class="graph" transform="scale(1 1) rotate(0) translate(4 70.27)">
+<title>proc~~cap_intersection_area~~CallsGraph</title>
+<polygon fill="white" stroke="none" points="-4,4 -4,-70.27 222.52,-70.27 222.52,4 -4,4"/>
+<!-- proc~cap_intersection_area -->
+<g id="proc~~cap_intersection_area~~CallsGraph_node1" class="node">
+<title>proc~cap_intersection_area</title>
+<polygon fill="none" stroke="black" points="128.52,-45.27 0,-45.27 0,-21 128.52,-21 128.52,-45.27"/>
+<text xml:space="preserve" text-anchor="middle" x="64.26" y="-29.53" font-family="Helvetica,sans-Serif" font-size="10.50">cap_intersection_area</text>
+</g>
+<!-- proc~cross -->
+<g id="proc~~cap_intersection_area~~CallsGraph_node2" class="node">
+<title>proc~cross</title>
+<g id="a_proc~~cap_intersection_area~~CallsGraph_node2"><a xlink:href="../proc/cross.html" xlink:title="cross">
+<polygon fill="#d94e8f" stroke="#d94e8f" points="218.52,-66.27 164.52,-66.27 164.52,-42 218.52,-42 218.52,-66.27"/>
+<text xml:space="preserve" text-anchor="middle" x="191.52" y="-50.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">cross</text>
+</a>
+</g>
+</g>
+<!-- proc~cap_intersection_area&#45;&gt;proc~cross -->
+<g id="proc~~cap_intersection_area~~CallsGraph_edge1" class="edge">
+<title>proc~cap_intersection_area&#45;&gt;proc~cross</title>
+<path fill="none" stroke="#000000" d="M128.99,-43.82C137.16,-45.19 145.31,-46.55 152.87,-47.82"/>
+<polygon fill="#000000" stroke="#000000" points="152.26,-51.27 162.71,-49.47 153.42,-44.37 152.26,-51.27"/>
+</g>
+<!-- proc~unit -->
+<g id="proc~~cap_intersection_area~~CallsGraph_node3" class="node">
+<title>proc~unit</title>
+<g id="a_proc~~cap_intersection_area~~CallsGraph_node3"><a xlink:href="../proc/unit.html" xlink:title="unit">
+<polygon fill="#d94e8f" stroke="#d94e8f" points="218.52,-24.27 164.52,-24.27 164.52,0 218.52,0 218.52,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="191.52" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">unit</text>
+</a>
+</g>
+</g>
+<!-- proc~cap_intersection_area&#45;&gt;proc~unit -->
+<g id="proc~~cap_intersection_area~~CallsGraph_edge2" class="edge">
+<title>proc~cap_intersection_area&#45;&gt;proc~unit</title>
+<path fill="none" stroke="#000000" d="M128.99,-22.45C137.16,-21.08 145.31,-19.72 152.87,-18.45"/>
+<polygon fill="#000000" stroke="#000000" points="153.42,-21.9 162.71,-16.8 152.26,-15 153.42,-21.9"/>
+</g>
+</g>
+</svg>
+</div>          <div>
+            <a type="button" class="graph-help" data-bs-toggle="modal" href="#CallsGraph-help-text">Help</a>
+          </div>
+          <div class="modal fade" id="CallsGraph-help-text" tabindex="-1" role="dialog">
+            <div class="modal-dialog modal-lg" role="document">
+              <div class="modal-content">
+                <div class="modal-header">
+                  <h4 class="modal-title" id="-graph-help-label">Graph Key</h4>
+                  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+<p>Nodes of different colours represent the following: </p>
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+ "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<!-- Generated by graphviz version 14.1.2 (20260126.1125)
+ -->
+<!-- Title: Graph Key Pages: 1 -->
+<svg width="641pt" height="28pt"
+ viewBox="0.00 0.00 641.00 28.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(0.873868 0.873868) rotate(0) translate(4 28.27)">
+<title>Graph Key</title>
+<polygon fill="white" stroke="none" points="-4,4 -4,-28.27 729.52,-28.27 729.52,4 -4,4"/>
+<!-- Subroutine -->
+<g id="node1" class="node">
+<title>Subroutine</title>
+<polygon fill="#d9534f" stroke="#d9534f" points="69.27,-24.27 0,-24.27 0,0 69.27,0 69.27,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="34.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Subroutine</text>
+</g>
+<!-- Function -->
+<g id="node2" class="node">
+<title>Function</title>
+<polygon fill="#d94e8f" stroke="#d94e8f" points="143.89,-24.27 87.38,-24.27 87.38,0 143.89,0 143.89,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="115.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Function</text>
+</g>
+<!-- Interface -->
+<g id="node3" class="node">
+<title>Interface</title>
+<polygon fill="#a7506f" stroke="#a7506f" points="221.39,-24.27 161.88,-24.27 161.88,0 221.39,0 221.39,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="191.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Interface</text>
+</g>
+<!-- Type Bound Procedure -->
+<g id="node4" class="node">
+<title>Type Bound Procedure</title>
+<polygon fill="#a7506f" stroke="#a7506f" points="368.27,-24.27 239,-24.27 239,0 368.27,0 368.27,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="303.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Type Bound Procedure</text>
+</g>
+<!-- Unknown Procedure Type -->
+<g id="node5" class="node">
+<title>Unknown Procedure Type</title>
+<polygon fill="#777777" stroke="#777777" points="529.39,-24.27 385.88,-24.27 385.88,0 529.39,0 529.39,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="457.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Unknown Procedure Type</text>
+</g>
+<!-- Program -->
+<g id="node6" class="node">
+<title>Program</title>
+<polygon fill="#f0ad4e" stroke="#f0ad4e" points="603.89,-24.27 547.38,-24.27 547.38,0 603.89,0 603.89,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="575.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Program</text>
+</g>
+<!-- This Page&#39;s Entity -->
+<g id="node7" class="node">
+<title>This Page&#39;s Entity</title>
+<polygon fill="none" stroke="black" points="725.52,-24.27 621.75,-24.27 621.75,0 725.52,0 725.52,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="673.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50">This Page&#39;s Entity</text>
+</g>
+</g>
+</svg>
+
+<p>Solid arrows point from a procedure to one which it calls. Dashed 
+arrows point from an interface to procedures which implement that interface.
+This could include the module procedures in a generic interface or the
+implementation in a submodule of an interface in a parent module.
+</p>
+ </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header">
+  <h3 class="card-title">Called by</h3>
+      </div>
+      <div class="card-body">
+  <div class="depgraph"><?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+ "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<!-- Generated by graphviz version 14.1.2 (20260126.1125)
+ -->
+<!-- Title: proc~~cap_intersection_area~~CalledByGraph Pages: 1 -->
+<svg id="proccap_intersection_areaCalledByGraph" width="641pt" height="155pt"
+ viewBox="0.00 0.00 641.00 155.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="proc~~cap_intersection_area~~CalledByGraph" class="graph" transform="scale(0.981127 0.981127) rotate(0) translate(4 154.27)">
+<title>proc~~cap_intersection_area~~CalledByGraph</title>
+<polygon fill="white" stroke="none" points="-4,4 -4,-154.27 649.33,-154.27 649.33,4 -4,4"/>
+<!-- proc~cap_intersection_area -->
+<g id="proc~~cap_intersection_area~~CalledByGraph_node1" class="node">
+<title>proc~cap_intersection_area</title>
+<polygon fill="none" stroke="black" points="645.33,-87.27 516.81,-87.27 516.81,-63 645.33,-63 645.33,-87.27"/>
+<text xml:space="preserve" text-anchor="middle" x="581.07" y="-71.54" font-family="Helvetica,sans-Serif" font-size="10.50">cap_intersection_area</text>
+</g>
+<!-- proc~eclipsed_area -->
+<g id="proc~~cap_intersection_area~~CalledByGraph_node2" class="node">
+<title>proc~eclipsed_area</title>
+<g id="a_proc~~cap_intersection_area~~CalledByGraph_node2"><a xlink:href="../proc/eclipsed_area.html" xlink:title="eclipsed_area">
+<polygon fill="#d9534f" stroke="#d9534f" points="480.81,-108.27 395.79,-108.27 395.79,-84 480.81,-84 480.81,-108.27"/>
+<text xml:space="preserve" text-anchor="middle" x="438.3" y="-92.54" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">eclipsed_area</text>
+</a>
+</g>
+</g>
+<!-- proc~eclipsed_area&#45;&gt;proc~cap_intersection_area -->
+<g id="proc~~cap_intersection_area~~CalledByGraph_edge1" class="edge">
+<title>proc~eclipsed_area&#45;&gt;proc~cap_intersection_area</title>
+<path fill="none" stroke="#000000" d="M481.15,-89.89C488.79,-88.75 496.96,-87.53 505.22,-86.3"/>
+<polygon fill="#000000" stroke="#000000" points="505.61,-89.78 514.98,-84.84 504.58,-82.86 505.61,-89.78"/>
+</g>
+<!-- proc~solar_fraction -->
+<g id="proc~~cap_intersection_area~~CalledByGraph_node3" class="node">
+<title>proc~solar_fraction</title>
+<g id="a_proc~~cap_intersection_area~~CalledByGraph_node3"><a xlink:href="../proc/solar_fraction.html" xlink:title="solar_fraction">
+<polygon fill="#d9534f" stroke="#d9534f" points="480.43,-66.27 396.16,-66.27 396.16,-42 480.43,-42 480.43,-66.27"/>
+<text xml:space="preserve" text-anchor="middle" x="438.3" y="-50.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">solar_fraction</text>
+</a>
+</g>
+</g>
+<!-- proc~solar_fraction&#45;&gt;proc~cap_intersection_area -->
+<g id="proc~~cap_intersection_area~~CalledByGraph_edge2" class="edge">
+<title>proc~solar_fraction&#45;&gt;proc~cap_intersection_area</title>
+<path fill="none" stroke="#000000" d="M480.77,-60.32C488.47,-61.47 496.72,-62.7 505.06,-63.95"/>
+<polygon fill="#000000" stroke="#000000" points="504.54,-67.41 514.94,-65.42 505.57,-60.48 504.54,-67.41"/>
+</g>
+<!-- proc~get_sun_fraction -->
+<g id="proc~~cap_intersection_area~~CalledByGraph_node4" class="node">
+<title>proc~get_sun_fraction</title>
+<g id="a_proc~~cap_intersection_area~~CalledByGraph_node4"><a xlink:href="../proc/get_sun_fraction.html" xlink:title="get_sun_fraction">
+<polygon fill="#d94e8f" stroke="#d94e8f" points="334.29,-66.27 235.02,-66.27 235.02,-42 334.29,-42 334.29,-66.27"/>
+<text xml:space="preserve" text-anchor="middle" x="284.65" y="-50.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">get_sun_fraction</text>
+</a>
+</g>
+</g>
+<!-- proc~get_sun_fraction&#45;&gt;proc~solar_fraction -->
+<g id="proc~~cap_intersection_area~~CalledByGraph_edge5" class="edge">
+<title>proc~get_sun_fraction&#45;&gt;proc~solar_fraction</title>
+<path fill="none" stroke="#000000" d="M334.47,-54.13C350.36,-54.13 368.06,-54.13 384.24,-54.13"/>
+<polygon fill="#000000" stroke="#000000" points="384.19,-57.64 394.19,-54.14 384.19,-50.64 384.19,-57.64"/>
+</g>
+<!-- proc~lighting_module_test -->
+<g id="proc~~cap_intersection_area~~CalledByGraph_node5" class="node">
+<title>proc~lighting_module_test</title>
+<g id="a_proc~~cap_intersection_area~~CalledByGraph_node5"><a xlink:href="../proc/lighting_module_test.html" xlink:title="lighting_module_test">
+<polygon fill="#d9534f" stroke="#d9534f" points="345.54,-24.27 223.77,-24.27 223.77,0 345.54,0 345.54,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="284.65" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">lighting_module_test</text>
+</a>
+</g>
+</g>
+<!-- proc~lighting_module_test&#45;&gt;proc~solar_fraction -->
+<g id="proc~~cap_intersection_area~~CalledByGraph_edge6" class="edge">
+<title>proc~lighting_module_test&#45;&gt;proc~solar_fraction</title>
+<path fill="none" stroke="#000000" d="M331.15,-24.74C348.13,-29.44 367.54,-34.81 385.07,-39.67"/>
+<polygon fill="#000000" stroke="#000000" points="383.68,-42.92 394.25,-42.21 385.55,-36.17 383.68,-42.92"/>
+</g>
+<!-- proc~solar_fraction_multi -->
+<g id="proc~~cap_intersection_area~~CalledByGraph_node6" class="node">
+<title>proc~solar_fraction_multi</title>
+<g id="a_proc~~cap_intersection_area~~CalledByGraph_node6"><a xlink:href="../proc/solar_fraction_multi.html" xlink:title="solar_fraction_multi">
+<polygon fill="#d9534f" stroke="#d9534f" points="342.91,-150.27 226.39,-150.27 226.39,-126 342.91,-126 342.91,-150.27"/>
+<text xml:space="preserve" text-anchor="middle" x="284.65" y="-134.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">solar_fraction_multi</text>
+</a>
+</g>
+</g>
+<!-- proc~solar_fraction_multi&#45;&gt;proc~eclipsed_area -->
+<g id="proc~~cap_intersection_area~~CalledByGraph_edge3" class="edge">
+<title>proc~solar_fraction_multi&#45;&gt;proc~eclipsed_area</title>
+<path fill="none" stroke="#000000" d="M331.15,-125.53C348.06,-120.85 367.37,-115.5 384.85,-110.66"/>
+<polygon fill="#000000" stroke="#000000" points="385.3,-114.17 394,-108.13 383.43,-107.42 385.3,-114.17"/>
+</g>
+<!-- proc~solar_fraction_multi_wertz -->
+<g id="proc~~cap_intersection_area~~CalledByGraph_node7" class="node">
+<title>proc~solar_fraction_multi_wertz</title>
+<g id="a_proc~~cap_intersection_area~~CalledByGraph_node7"><a xlink:href="../proc/solar_fraction_multi_wertz.html" xlink:title="solar_fraction_multi_wertz">
+<polygon fill="#d9534f" stroke="#d9534f" points="359.79,-108.27 209.52,-108.27 209.52,-84 359.79,-84 359.79,-108.27"/>
+<text xml:space="preserve" text-anchor="middle" x="284.65" y="-92.54" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">solar_fraction_multi_wertz</text>
+</a>
+</g>
+</g>
+<!-- proc~solar_fraction_multi_wertz&#45;&gt;proc~eclipsed_area -->
+<g id="proc~~cap_intersection_area~~CalledByGraph_edge4" class="edge">
+<title>proc~solar_fraction_multi_wertz&#45;&gt;proc~eclipsed_area</title>
+<path fill="none" stroke="#000000" d="M360.14,-96.14C368.2,-96.14 376.28,-96.14 384.01,-96.14"/>
+<polygon fill="#000000" stroke="#000000" points="383.93,-99.64 393.93,-96.14 383.93,-92.64 383.93,-99.64"/>
+</g>
+<!-- proc~srp_acc -->
+<g id="proc~~cap_intersection_area~~CalledByGraph_node8" class="node">
+<title>proc~srp_acc</title>
+<g id="a_proc~~cap_intersection_area~~CalledByGraph_node8"><a xlink:href="../proc/srp_acc.html" xlink:title="solar_radiation_force%srp_acc">
+<polygon fill="#d9534f" stroke="#d9534f" points="173.52,-129.27 0,-129.27 0,-105 173.52,-105 173.52,-129.27"/>
+<text xml:space="preserve" text-anchor="middle" x="86.76" y="-113.54" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">solar_radiation_force%srp_acc</text>
+</a>
+</g>
+</g>
+<!-- proc~srp_acc&#45;&gt;proc~solar_fraction_multi -->
+<g id="proc~~cap_intersection_area~~CalledByGraph_edge7" class="edge">
+<title>proc~srp_acc&#45;&gt;proc~solar_fraction_multi</title>
+<path fill="none" stroke="#000000" d="M173.97,-126.38C187.62,-127.84 201.59,-129.34 214.78,-130.75"/>
+<polygon fill="#000000" stroke="#000000" points="214.32,-134.22 224.64,-131.81 215.07,-127.26 214.32,-134.22"/>
+</g>
+<!-- proc~srp_acc&#45;&gt;proc~solar_fraction_multi_wertz -->
+<g id="proc~~cap_intersection_area~~CalledByGraph_edge8" class="edge">
+<title>proc~srp_acc&#45;&gt;proc~solar_fraction_multi_wertz</title>
+<path fill="none" stroke="#000000" d="M173.97,-107.89C181.83,-107.05 189.79,-106.2 197.65,-105.35"/>
+<polygon fill="#000000" stroke="#000000" points="198,-108.84 207.57,-104.29 197.25,-101.88 198,-108.84"/>
+</g>
+</g>
+</svg>
+</div>                <script>
+                  var panproccap_intersection_areaCalledByGraph = svgPanZoom('#proccap_intersection_areaCalledByGraph',
+                    {zoomEnabled: true, controlIconsEnabled: true, fit: true, center: true,}
+                  );
+                </script>          <div>
+            <a type="button" class="graph-help" data-bs-toggle="modal" href="#CalledByGraph-help-text">Help</a>
+          </div>
+          <div class="modal fade" id="CalledByGraph-help-text" tabindex="-1" role="dialog">
+            <div class="modal-dialog modal-lg" role="document">
+              <div class="modal-content">
+                <div class="modal-header">
+                  <h4 class="modal-title" id="-graph-help-label">Graph Key</h4>
+                  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+<p>Nodes of different colours represent the following: </p>
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+ "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<!-- Generated by graphviz version 14.1.2 (20260126.1125)
+ -->
+<!-- Title: Graph Key Pages: 1 -->
+<svg width="641pt" height="28pt"
+ viewBox="0.00 0.00 641.00 28.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(0.873868 0.873868) rotate(0) translate(4 28.27)">
+<title>Graph Key</title>
+<polygon fill="white" stroke="none" points="-4,4 -4,-28.27 729.52,-28.27 729.52,4 -4,4"/>
+<!-- Subroutine -->
+<g id="node1" class="node">
+<title>Subroutine</title>
+<polygon fill="#d9534f" stroke="#d9534f" points="69.27,-24.27 0,-24.27 0,0 69.27,0 69.27,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="34.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Subroutine</text>
+</g>
+<!-- Function -->
+<g id="node2" class="node">
+<title>Function</title>
+<polygon fill="#d94e8f" stroke="#d94e8f" points="143.89,-24.27 87.38,-24.27 87.38,0 143.89,0 143.89,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="115.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Function</text>
+</g>
+<!-- Interface -->
+<g id="node3" class="node">
+<title>Interface</title>
+<polygon fill="#a7506f" stroke="#a7506f" points="221.39,-24.27 161.88,-24.27 161.88,0 221.39,0 221.39,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="191.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Interface</text>
+</g>
+<!-- Type Bound Procedure -->
+<g id="node4" class="node">
+<title>Type Bound Procedure</title>
+<polygon fill="#a7506f" stroke="#a7506f" points="368.27,-24.27 239,-24.27 239,0 368.27,0 368.27,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="303.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Type Bound Procedure</text>
+</g>
+<!-- Unknown Procedure Type -->
+<g id="node5" class="node">
+<title>Unknown Procedure Type</title>
+<polygon fill="#777777" stroke="#777777" points="529.39,-24.27 385.88,-24.27 385.88,0 529.39,0 529.39,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="457.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Unknown Procedure Type</text>
+</g>
+<!-- Program -->
+<g id="node6" class="node">
+<title>Program</title>
+<polygon fill="#f0ad4e" stroke="#f0ad4e" points="603.89,-24.27 547.38,-24.27 547.38,0 603.89,0 603.89,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="575.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Program</text>
+</g>
+<!-- This Page&#39;s Entity -->
+<g id="node7" class="node">
+<title>This Page&#39;s Entity</title>
+<polygon fill="none" stroke="black" points="725.52,-24.27 621.75,-24.27 621.75,0 725.52,0 725.52,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="673.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50">This Page&#39;s Entity</text>
+</g>
+</g>
+</svg>
+
+<p>Solid arrows point from a procedure to one which it calls. Dashed 
+arrows point from an interface to procedures which implement that interface.
+This could include the module procedures in a generic interface or the
+implementation in a submodule of an interface in a parent module.
+</p>
+ </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <br>
+
+
+    
+    
+
+    
+    
+
+
+
+    
+    <section>
+    <h2><span class="anchor" id="src"></span>Source Code</h2>
+    <div class="hl codehilite"><pre><span></span><span class="w">    </span><span class="k">pure subroutine </span><span class="n">cap_intersection_area</span><span class="p">(</span><span class="n">c</span><span class="p">,</span><span class="w"> </span><span class="n">rho</span><span class="p">,</span><span class="w"> </span><span class="n">area</span><span class="p">,</span><span class="w"> </span><span class="n">dadc</span><span class="p">,</span><span class="w"> </span><span class="n">dadrho</span><span class="p">)</span><span class="w"></span>
+
+<span class="w">    </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">),</span><span class="k">dimension</span><span class="p">(:,:),</span><span class="k">intent</span><span class="p">(</span><span class="n">in</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">c</span><span class="w">    </span><span class="c">!! unit vectors to the centers of the caps `(3,n)`</span>
+<span class="w">    </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">),</span><span class="k">dimension</span><span class="p">(:),</span><span class="k">intent</span><span class="p">(</span><span class="n">in</span><span class="p">)</span><span class="w">   </span><span class="kd">::</span><span class="w"> </span><span class="n">rho</span><span class="w">  </span><span class="c">!! angular radii of the caps `(n)` [rad]</span>
+<span class="w">    </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">),</span><span class="k">intent</span><span class="p">(</span><span class="n">out</span><span class="p">)</span><span class="w">               </span><span class="kd">::</span><span class="w"> </span><span class="n">area</span><span class="w"> </span><span class="c">!! area of the intersection of the caps [sr]</span>
+<span class="w">    </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">),</span><span class="k">dimension</span><span class="p">(:,:),</span><span class="k">intent</span><span class="p">(</span><span class="n">out</span><span class="p">),</span><span class="k">optional</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">dadc</span><span class="w">   </span><span class="c">!! derivatives of `area` w.r.t. `c` `(3,n)`</span>
+<span class="w">    </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">),</span><span class="k">dimension</span><span class="p">(:),</span><span class="k">intent</span><span class="p">(</span><span class="n">out</span><span class="p">),</span><span class="k">optional</span><span class="w">   </span><span class="kd">::</span><span class="w"> </span><span class="n">dadrho</span><span class="w"> </span><span class="c">!! derivatives of `area` w.r.t. `rho` `(n)`</span>
+
+<span class="w">    </span><span class="kt">logical</span><span class="p">,</span><span class="k">dimension</span><span class="p">(</span><span class="n">size</span><span class="p">(</span><span class="n">rho</span><span class="p">))</span><span class="w">      </span><span class="kd">::</span><span class="w"> </span><span class="n">keep</span><span class="w">    </span><span class="c">!! the caps that aren&#39;t removed</span>
+<span class="w">    </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">),</span><span class="k">dimension</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span><span class="n">size</span><span class="p">(</span><span class="n">rho</span><span class="p">))</span><span class="w">   </span><span class="kd">::</span><span class="w"> </span><span class="n">e1</span><span class="p">,</span><span class="w"> </span><span class="n">e2</span><span class="w">  </span><span class="c">!! bases perpendicular to the centers</span>
+<span class="w">    </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">),</span><span class="k">dimension</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span><span class="n">size</span><span class="p">(</span><span class="n">rho</span><span class="p">))</span><span class="w">   </span><span class="kd">::</span><span class="w"> </span><span class="n">g</span><span class="w">       </span><span class="c">!! sums of the chords of the arcs of each cap</span>
+<span class="w">    </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">),</span><span class="k">dimension</span><span class="p">(</span><span class="mi">2</span><span class="o">*</span><span class="n">size</span><span class="p">(</span><span class="n">rho</span><span class="p">))</span><span class="w">   </span><span class="kd">::</span><span class="w"> </span><span class="n">phi</span><span class="w">     </span><span class="c">!! angles of the crossings on one circle</span>
+<span class="w">    </span><span class="kt">integer</span><span class="p">,</span><span class="k">dimension</span><span class="p">(</span><span class="mi">2</span><span class="o">*</span><span class="n">size</span><span class="p">(</span><span class="n">rho</span><span class="p">))</span><span class="w">    </span><span class="kd">::</span><span class="w"> </span><span class="n">partner</span><span class="w"> </span><span class="c">!! the other circle at each crossing</span>
+<span class="w">    </span><span class="c">! the boundary arcs:</span>
+<span class="w">    </span><span class="kt">integer</span><span class="p">,</span><span class="k">dimension</span><span class="p">(</span><span class="mi">2</span><span class="o">*</span><span class="n">size</span><span class="p">(</span><span class="n">rho</span><span class="p">)</span><span class="o">**</span><span class="mi">2</span><span class="p">)</span><span class="w">  </span><span class="kd">::</span><span class="w"> </span><span class="n">arc_k</span><span class="w">    </span><span class="c">!! circle</span>
+<span class="w">    </span><span class="kt">integer</span><span class="p">,</span><span class="k">dimension</span><span class="p">(</span><span class="mi">2</span><span class="o">*</span><span class="n">size</span><span class="p">(</span><span class="n">rho</span><span class="p">)</span><span class="o">**</span><span class="mi">2</span><span class="p">)</span><span class="w">  </span><span class="kd">::</span><span class="w"> </span><span class="n">arc_j</span><span class="w">    </span><span class="c">!! the other circle at the end of the arc</span>
+<span class="w">    </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">),</span><span class="k">dimension</span><span class="p">(</span><span class="mi">2</span><span class="o">*</span><span class="n">size</span><span class="p">(</span><span class="n">rho</span><span class="p">)</span><span class="o">**</span><span class="mi">2</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">arc_phi</span><span class="w">  </span><span class="c">!! start angle</span>
+<span class="w">    </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">),</span><span class="k">dimension</span><span class="p">(</span><span class="mi">2</span><span class="o">*</span><span class="n">size</span><span class="p">(</span><span class="n">rho</span><span class="p">)</span><span class="o">**</span><span class="mi">2</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">arc_dphi</span><span class="w"> </span><span class="c">!! angle swept</span>
+
+<span class="w">    </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">),</span><span class="k">dimension</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">pa</span><span class="p">,</span><span class="w"> </span><span class="n">pb</span><span class="p">,</span><span class="w"> </span><span class="n">p0</span><span class="w"></span>
+<span class="w">    </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">d</span><span class="p">,</span><span class="w"> </span><span class="n">s</span><span class="p">,</span><span class="w"> </span><span class="n">alpha</span><span class="p">,</span><span class="w"> </span><span class="n">beta</span><span class="p">,</span><span class="w"> </span><span class="n">dphi</span><span class="p">,</span><span class="w"> </span><span class="n">tau</span><span class="p">,</span><span class="w"> </span><span class="n">turning</span><span class="w"></span>
+<span class="w">    </span><span class="kt">logical</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">small</span><span class="w"> </span><span class="c">!! if all the corners are within 60 degrees of the first one</span>
+<span class="w">    </span><span class="kt">integer</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">n</span><span class="p">,</span><span class="w"> </span><span class="n">i</span><span class="p">,</span><span class="w"> </span><span class="n">j</span><span class="p">,</span><span class="w"> </span><span class="n">k</span><span class="p">,</span><span class="w"> </span><span class="n">l</span><span class="p">,</span><span class="w"> </span><span class="n">narc</span><span class="w"></span>
+
+<span class="w">    </span><span class="n">n</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">size</span><span class="p">(</span><span class="n">rho</span><span class="p">)</span><span class="w"></span>
+<span class="w">    </span><span class="n">area</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">zero</span><span class="w"></span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nb">present</span><span class="p">(</span><span class="n">dadc</span><span class="p">))</span><span class="w">   </span><span class="n">dadc</span><span class="w">   </span><span class="o">=</span><span class="w"> </span><span class="n">zero</span><span class="w"></span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nb">present</span><span class="p">(</span><span class="n">dadrho</span><span class="p">))</span><span class="w"> </span><span class="n">dadrho</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">zero</span><span class="w"></span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">n</span><span class="o">==</span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="k">return</span><span class="w"></span>
+
+<span class="w">    </span><span class="c">! the intersection is empty if any two caps are disjoint</span>
+<span class="w">    </span><span class="k">do </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="n">n</span><span class="o">-</span><span class="mi">1</span><span class="w"></span>
+<span class="w">        </span><span class="k">do </span><span class="n">j</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">i</span><span class="o">+</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="n">n</span><span class="w"></span>
+<span class="w">            </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">angle</span><span class="p">(</span><span class="n">c</span><span class="p">(:,</span><span class="n">i</span><span class="p">),</span><span class="n">c</span><span class="p">(:,</span><span class="n">j</span><span class="p">))</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="n">rho</span><span class="p">(</span><span class="n">i</span><span class="p">)</span><span class="o">+</span><span class="n">rho</span><span class="p">(</span><span class="n">j</span><span class="p">))</span><span class="w"> </span><span class="k">return</span>
+<span class="k">        end do</span>
+<span class="k">    end do</span><span class="w"></span>
+
+<span class="w">    </span><span class="c">! remove each cap that contains another one</span>
+<span class="w">    </span><span class="c">! (of two identical caps, the first one is kept)</span>
+<span class="w">    </span><span class="n">keep</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">.</span><span class="n">true</span><span class="p">.</span><span class="w"></span>
+<span class="w">    </span><span class="k">do </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="n">n</span><span class="w"></span>
+<span class="w">        </span><span class="k">do </span><span class="n">j</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="n">n</span><span class="w"></span>
+<span class="w">            </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">j</span><span class="o">==</span><span class="n">i</span><span class="p">)</span><span class="w"> </span><span class="k">cycle</span>
+<span class="k">            </span><span class="n">d</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">angle</span><span class="p">(</span><span class="n">c</span><span class="p">(:,</span><span class="n">i</span><span class="p">),</span><span class="n">c</span><span class="p">(:,</span><span class="n">j</span><span class="p">))</span><span class="w"></span>
+<span class="w">            </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">d</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="n">rho</span><span class="p">(</span><span class="n">i</span><span class="p">)</span><span class="o">-</span><span class="n">rho</span><span class="p">(</span><span class="n">j</span><span class="p">))</span><span class="w"> </span><span class="k">then</span><span class="w"> </span><span class="c">! i contains j</span>
+<span class="w">                </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">d</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="n">rho</span><span class="p">(</span><span class="n">j</span><span class="p">)</span><span class="o">-</span><span class="n">rho</span><span class="p">(</span><span class="n">i</span><span class="p">)</span><span class="w"> </span><span class="p">.</span><span class="nb">and</span><span class="p">.</span><span class="w"> </span><span class="n">i</span><span class="o">&lt;</span><span class="n">j</span><span class="p">)</span><span class="w"> </span><span class="k">cycle</span><span class="w"> </span><span class="c">! identical</span>
+<span class="w">                </span><span class="n">keep</span><span class="p">(</span><span class="n">i</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">.</span><span class="n">false</span><span class="p">.</span><span class="w"></span>
+<span class="w">                </span><span class="k">exit</span>
+<span class="k">            end if</span>
+<span class="k">        end do</span>
+<span class="k">    end do</span>
+
+<span class="k">    if</span><span class="w"> </span><span class="p">(</span><span class="nb">count</span><span class="p">(</span><span class="n">keep</span><span class="p">)</span><span class="o">==</span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="k">then</span>
+<span class="k">        </span><span class="n">k</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">findloc</span><span class="p">(</span><span class="n">keep</span><span class="p">,.</span><span class="n">true</span><span class="p">.,</span><span class="mi">1</span><span class="p">)</span><span class="w"></span>
+<span class="w">        </span><span class="n">area</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">fourpi</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="nb">sin</span><span class="p">(</span><span class="n">rho</span><span class="p">(</span><span class="n">k</span><span class="p">)</span><span class="o">/</span><span class="n">two</span><span class="p">)</span><span class="o">**</span><span class="mi">2</span><span class="w"> </span><span class="c">! 2*pi*(1-cos(rho))</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nb">present</span><span class="p">(</span><span class="n">dadrho</span><span class="p">))</span><span class="w"> </span><span class="n">dadrho</span><span class="p">(</span><span class="n">k</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">twopi</span><span class="o">*</span><span class="nb">sin</span><span class="p">(</span><span class="n">rho</span><span class="p">(</span><span class="n">k</span><span class="p">))</span><span class="w"></span>
+<span class="w">        </span><span class="k">return</span>
+<span class="k">    end if</span>
+
+<span class="k">    do </span><span class="n">k</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="n">n</span><span class="w"></span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(.</span><span class="nb">not</span><span class="p">.</span><span class="w"> </span><span class="n">keep</span><span class="p">(</span><span class="n">k</span><span class="p">))</span><span class="w"> </span><span class="k">cycle</span>
+<span class="k">        </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">minloc</span><span class="p">(</span><span class="nb">abs</span><span class="p">(</span><span class="n">c</span><span class="p">(:,</span><span class="n">k</span><span class="p">)),</span><span class="mi">1</span><span class="p">)</span><span class="w"></span>
+<span class="w">        </span><span class="n">e1</span><span class="p">(:,</span><span class="n">k</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">zero</span><span class="w"></span>
+<span class="w">        </span><span class="n">e1</span><span class="p">(</span><span class="n">i</span><span class="p">,</span><span class="n">k</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">one</span><span class="w"></span>
+<span class="w">        </span><span class="n">e1</span><span class="p">(:,</span><span class="n">k</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">unit</span><span class="p">(</span><span class="n">cross</span><span class="p">(</span><span class="n">c</span><span class="p">(:,</span><span class="n">k</span><span class="p">),</span><span class="n">e1</span><span class="p">(:,</span><span class="n">k</span><span class="p">)))</span><span class="w"></span>
+<span class="w">        </span><span class="n">e2</span><span class="p">(:,</span><span class="n">k</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">cross</span><span class="p">(</span><span class="n">c</span><span class="p">(:,</span><span class="n">k</span><span class="p">),</span><span class="n">e1</span><span class="p">(:,</span><span class="n">k</span><span class="p">))</span><span class="w"></span>
+<span class="w">    </span><span class="k">end do</span><span class="w"></span>
+
+<span class="w">    </span><span class="c">! the boundary arcs</span>
+<span class="w">    </span><span class="n">narc</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="w"></span>
+<span class="w">    </span><span class="k">do </span><span class="n">k</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="n">n</span><span class="w"></span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(.</span><span class="nb">not</span><span class="p">.</span><span class="w"> </span><span class="n">keep</span><span class="p">(</span><span class="n">k</span><span class="p">))</span><span class="w"> </span><span class="k">cycle</span>
+<span class="k">        </span><span class="n">l</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="w"></span>
+<span class="w">        </span><span class="k">do </span><span class="n">j</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="n">n</span><span class="w"></span>
+<span class="w">            </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">j</span><span class="o">==</span><span class="n">k</span><span class="w"> </span><span class="p">.</span><span class="nb">or</span><span class="p">.</span><span class="w"> </span><span class="p">.</span><span class="nb">not</span><span class="p">.</span><span class="w"> </span><span class="n">keep</span><span class="p">(</span><span class="n">j</span><span class="p">))</span><span class="w"> </span><span class="k">cycle</span><span class="w"></span>
+<span class="w">            </span><span class="c">! the two crossings of circles k and j. alpha is the angle at the center</span>
+<span class="w">            </span><span class="c">! of k in the triangle with sides rho(k), rho(j), and d (the half-angle formula)</span>
+<span class="w">            </span><span class="n">d</span><span class="w">     </span><span class="o">=</span><span class="w"> </span><span class="n">angle</span><span class="p">(</span><span class="n">c</span><span class="p">(:,</span><span class="n">k</span><span class="p">),</span><span class="n">c</span><span class="p">(:,</span><span class="n">j</span><span class="p">))</span><span class="w"></span>
+<span class="w">            </span><span class="n">s</span><span class="w">     </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">rho</span><span class="p">(</span><span class="n">k</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">rho</span><span class="p">(</span><span class="n">j</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">d</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">two</span><span class="w"></span>
+<span class="w">            </span><span class="n">alpha</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">two</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">atan2</span><span class="p">(</span><span class="nb">sqrt</span><span class="p">(</span><span class="nb">max</span><span class="p">(</span><span class="n">zero</span><span class="p">,</span><span class="w"> </span><span class="nb">sin</span><span class="p">((</span><span class="n">d</span><span class="o">+</span><span class="n">rho</span><span class="p">(</span><span class="n">j</span><span class="p">)</span><span class="o">-</span><span class="n">rho</span><span class="p">(</span><span class="n">k</span><span class="p">))</span><span class="o">/</span><span class="n">two</span><span class="p">)</span><span class="o">*</span><span class="nb">sin</span><span class="p">((</span><span class="n">rho</span><span class="p">(</span><span class="n">k</span><span class="p">)</span><span class="o">+</span><span class="n">rho</span><span class="p">(</span><span class="n">j</span><span class="p">)</span><span class="o">-</span><span class="n">d</span><span class="p">)</span><span class="o">/</span><span class="n">two</span><span class="p">))),</span><span class="w"> </span><span class="p">&amp;</span><span class="w"></span>
+<span class="w">                                </span><span class="nb">sqrt</span><span class="p">(</span><span class="nb">max</span><span class="p">(</span><span class="n">zero</span><span class="p">,</span><span class="w"> </span><span class="nb">sin</span><span class="p">(</span><span class="n">s</span><span class="p">)</span><span class="o">*</span><span class="nb">sin</span><span class="p">((</span><span class="n">rho</span><span class="p">(</span><span class="n">k</span><span class="p">)</span><span class="o">+</span><span class="n">d</span><span class="o">-</span><span class="n">rho</span><span class="p">(</span><span class="n">j</span><span class="p">))</span><span class="o">/</span><span class="n">two</span><span class="p">))))</span><span class="w"></span>
+<span class="w">            </span><span class="n">beta</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="n">atan2</span><span class="p">(</span><span class="nb">dot_product</span><span class="p">(</span><span class="n">c</span><span class="p">(:,</span><span class="n">j</span><span class="p">),</span><span class="n">e2</span><span class="p">(:,</span><span class="n">k</span><span class="p">)),</span><span class="w"> </span><span class="nb">dot_product</span><span class="p">(</span><span class="n">c</span><span class="p">(:,</span><span class="n">j</span><span class="p">),</span><span class="n">e1</span><span class="p">(:,</span><span class="n">k</span><span class="p">)))</span><span class="w"></span>
+<span class="w">            </span><span class="n">phi</span><span class="p">(</span><span class="n">l</span><span class="o">+</span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">modulo</span><span class="p">(</span><span class="n">beta</span><span class="o">-</span><span class="n">alpha</span><span class="p">,</span><span class="w"> </span><span class="n">twopi</span><span class="p">)</span><span class="w"></span>
+<span class="w">            </span><span class="n">phi</span><span class="p">(</span><span class="n">l</span><span class="o">+</span><span class="mi">2</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">modulo</span><span class="p">(</span><span class="n">beta</span><span class="o">+</span><span class="n">alpha</span><span class="p">,</span><span class="w"> </span><span class="n">twopi</span><span class="p">)</span><span class="w"></span>
+<span class="w">            </span><span class="n">partner</span><span class="p">(</span><span class="n">l</span><span class="o">+</span><span class="mi">1</span><span class="p">:</span><span class="n">l</span><span class="o">+</span><span class="mi">2</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">j</span><span class="w"></span>
+<span class="w">            </span><span class="n">l</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">l</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">2</span><span class="w"></span>
+<span class="w">        </span><span class="k">end do</span>
+<span class="k">        call </span><span class="n">sort</span><span class="p">(</span><span class="n">phi</span><span class="p">(</span><span class="mi">1</span><span class="p">:</span><span class="n">l</span><span class="p">),</span><span class="w"> </span><span class="n">partner</span><span class="p">(</span><span class="mi">1</span><span class="p">:</span><span class="n">l</span><span class="p">))</span><span class="w"></span>
+<span class="w">        </span><span class="k">do </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="n">l</span><span class="w"></span>
+<span class="w">            </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">i</span><span class="o">&lt;</span><span class="n">l</span><span class="p">)</span><span class="w"> </span><span class="k">then</span>
+<span class="k">                </span><span class="n">dphi</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">phi</span><span class="p">(</span><span class="n">i</span><span class="o">+</span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">phi</span><span class="p">(</span><span class="n">i</span><span class="p">)</span><span class="w"></span>
+<span class="w">                </span><span class="n">j</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">partner</span><span class="p">(</span><span class="n">i</span><span class="o">+</span><span class="mi">1</span><span class="p">)</span><span class="w"></span>
+<span class="w">            </span><span class="k">else</span>
+<span class="k">                </span><span class="n">dphi</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">phi</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">twopi</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">phi</span><span class="p">(</span><span class="n">l</span><span class="p">)</span><span class="w"></span>
+<span class="w">                </span><span class="n">j</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">partner</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span><span class="w"></span>
+<span class="w">            </span><span class="k">end if</span>
+<span class="k">            if</span><span class="w"> </span><span class="p">(</span><span class="n">dphi</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="n">zero</span><span class="p">)</span><span class="w"> </span><span class="k">cycle</span>
+<span class="k">            if</span><span class="w"> </span><span class="p">(</span><span class="n">inside_others</span><span class="p">(</span><span class="n">point</span><span class="p">(</span><span class="n">k</span><span class="p">,</span><span class="w"> </span><span class="n">phi</span><span class="p">(</span><span class="n">i</span><span class="p">)</span><span class="o">+</span><span class="n">dphi</span><span class="o">/</span><span class="n">two</span><span class="p">),</span><span class="w"> </span><span class="n">k</span><span class="p">))</span><span class="w"> </span><span class="k">then</span>
+<span class="k">                </span><span class="n">narc</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">narc</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="w"></span>
+<span class="w">                </span><span class="n">arc_k</span><span class="p">(</span><span class="n">narc</span><span class="p">)</span><span class="w">    </span><span class="o">=</span><span class="w"> </span><span class="n">k</span><span class="w"></span>
+<span class="w">                </span><span class="n">arc_j</span><span class="p">(</span><span class="n">narc</span><span class="p">)</span><span class="w">    </span><span class="o">=</span><span class="w"> </span><span class="n">j</span><span class="w"></span>
+<span class="w">                </span><span class="n">arc_phi</span><span class="p">(</span><span class="n">narc</span><span class="p">)</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="n">phi</span><span class="p">(</span><span class="n">i</span><span class="p">)</span><span class="w"></span>
+<span class="w">                </span><span class="n">arc_dphi</span><span class="p">(</span><span class="n">narc</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">dphi</span><span class="w"></span>
+<span class="w">            </span><span class="k">end if</span>
+<span class="k">        end do</span>
+<span class="k">    end do</span>
+<span class="k">    if</span><span class="w"> </span><span class="p">(</span><span class="n">narc</span><span class="o">==</span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="c">! the caps overlap in pairs, but not all together</span>
+
+<span class="w">    </span><span class="c">! each corner is the start of one arc</span>
+<span class="w">    </span><span class="n">p0</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">point</span><span class="p">(</span><span class="n">arc_k</span><span class="p">(</span><span class="mi">1</span><span class="p">),</span><span class="w"> </span><span class="n">arc_phi</span><span class="p">(</span><span class="mi">1</span><span class="p">))</span><span class="w"></span>
+<span class="w">    </span><span class="n">small</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">.</span><span class="n">true</span><span class="p">.</span><span class="w"></span>
+<span class="w">    </span><span class="k">do </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="n">narc</span><span class="w"></span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nb">dot_product</span><span class="p">(</span><span class="n">p0</span><span class="p">,</span><span class="w"> </span><span class="n">point</span><span class="p">(</span><span class="n">arc_k</span><span class="p">(</span><span class="n">i</span><span class="p">),</span><span class="w"> </span><span class="n">arc_phi</span><span class="p">(</span><span class="n">i</span><span class="p">)))</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mf">0.5_wp</span><span class="p">)</span><span class="w"> </span><span class="k">then</span>
+<span class="k">            </span><span class="n">small</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">.</span><span class="n">false</span><span class="p">.</span><span class="w"></span>
+<span class="w">            </span><span class="k">exit</span>
+<span class="k">        end if</span>
+<span class="k">    end do</span>
+
+<span class="k">    </span><span class="n">g</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">zero</span><span class="w"></span>
+<span class="w">    </span><span class="n">turning</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">zero</span><span class="w"></span>
+<span class="w">    </span><span class="k">do </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="n">narc</span><span class="w"></span>
+<span class="w">        </span><span class="n">k</span><span class="w">    </span><span class="o">=</span><span class="w"> </span><span class="n">arc_k</span><span class="p">(</span><span class="n">i</span><span class="p">)</span><span class="w"></span>
+<span class="w">        </span><span class="n">j</span><span class="w">    </span><span class="o">=</span><span class="w"> </span><span class="n">arc_j</span><span class="p">(</span><span class="n">i</span><span class="p">)</span><span class="w"></span>
+<span class="w">        </span><span class="n">dphi</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">arc_dphi</span><span class="p">(</span><span class="n">i</span><span class="p">)</span><span class="w"></span>
+<span class="w">        </span><span class="n">pa</span><span class="w">   </span><span class="o">=</span><span class="w"> </span><span class="n">point</span><span class="p">(</span><span class="n">k</span><span class="p">,</span><span class="w"> </span><span class="n">arc_phi</span><span class="p">(</span><span class="n">i</span><span class="p">))</span><span class="w"></span>
+<span class="w">        </span><span class="n">pb</span><span class="w">   </span><span class="o">=</span><span class="w"> </span><span class="n">point</span><span class="p">(</span><span class="n">k</span><span class="p">,</span><span class="w"> </span><span class="n">arc_phi</span><span class="p">(</span><span class="n">i</span><span class="p">)</span><span class="o">+</span><span class="n">dphi</span><span class="p">)</span><span class="w"></span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">small</span><span class="p">)</span><span class="w"> </span><span class="k">then</span><span class="w"></span>
+<span class="w">            </span><span class="c">! the segment, plus the triangle of the polygon</span>
+<span class="w">            </span><span class="n">tau</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="nb">tan</span><span class="p">(</span><span class="n">rho</span><span class="p">(</span><span class="n">k</span><span class="p">)</span><span class="o">/</span><span class="n">two</span><span class="p">)</span><span class="o">**</span><span class="mi">2</span><span class="w"></span>
+<span class="w">            </span><span class="n">area</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">area</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">two</span><span class="o">*</span><span class="nb">sin</span><span class="p">(</span><span class="n">rho</span><span class="p">(</span><span class="n">k</span><span class="p">)</span><span class="o">/</span><span class="n">two</span><span class="p">)</span><span class="o">**</span><span class="mi">2</span><span class="o">*</span><span class="n">dphi</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">two</span><span class="o">*</span><span class="n">atan2</span><span class="p">(</span><span class="n">tau</span><span class="o">*</span><span class="nb">sin</span><span class="p">(</span><span class="n">dphi</span><span class="p">),</span><span class="w"> </span><span class="n">one</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">tau</span><span class="o">*</span><span class="nb">cos</span><span class="p">(</span><span class="n">dphi</span><span class="p">))</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="p">&amp;</span><span class="w"></span>
+<span class="w">                          </span><span class="n">two</span><span class="o">*</span><span class="n">atan2</span><span class="p">(</span><span class="nb">dot_product</span><span class="p">(</span><span class="n">p0</span><span class="p">,</span><span class="n">cross</span><span class="p">(</span><span class="n">pa</span><span class="o">-</span><span class="n">p0</span><span class="p">,</span><span class="n">pb</span><span class="o">-</span><span class="n">p0</span><span class="p">)),</span><span class="w"> </span><span class="p">&amp;</span><span class="w"></span>
+<span class="w">                                    </span><span class="n">one</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="nb">dot_product</span><span class="p">(</span><span class="n">p0</span><span class="p">,</span><span class="n">pa</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="nb">dot_product</span><span class="p">(</span><span class="n">pa</span><span class="p">,</span><span class="n">pb</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="nb">dot_product</span><span class="p">(</span><span class="n">pb</span><span class="p">,</span><span class="n">p0</span><span class="p">))</span><span class="w"></span>
+<span class="w">        </span><span class="k">else</span><span class="w"></span>
+<span class="w">            </span><span class="c">! Gauss-Bonnet: (1 - cos(rho))*dphi, and dphi plus the corner</span>
+<span class="w">            </span><span class="c">! at the end of the arc (from circle k to circle j) in the turning</span>
+<span class="w">            </span><span class="n">area</span><span class="w">    </span><span class="o">=</span><span class="w"> </span><span class="n">area</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">two</span><span class="o">*</span><span class="nb">sin</span><span class="p">(</span><span class="n">rho</span><span class="p">(</span><span class="n">k</span><span class="p">)</span><span class="o">/</span><span class="n">two</span><span class="p">)</span><span class="o">**</span><span class="mi">2</span><span class="o">*</span><span class="n">dphi</span><span class="w"></span>
+<span class="w">            </span><span class="n">turning</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">turning</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">dphi</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">corner</span><span class="p">(</span><span class="n">pb</span><span class="p">,</span><span class="w"> </span><span class="n">k</span><span class="p">,</span><span class="w"> </span><span class="n">j</span><span class="p">)</span><span class="w"></span>
+<span class="w">        </span><span class="k">end if</span>
+<span class="k">        if</span><span class="w"> </span><span class="p">(</span><span class="nb">present</span><span class="p">(</span><span class="n">dadrho</span><span class="p">))</span><span class="w"> </span><span class="n">dadrho</span><span class="p">(</span><span class="n">k</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">dadrho</span><span class="p">(</span><span class="n">k</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="nb">sin</span><span class="p">(</span><span class="n">rho</span><span class="p">(</span><span class="n">k</span><span class="p">))</span><span class="o">*</span><span class="n">dphi</span><span class="w"></span>
+<span class="w">        </span><span class="n">g</span><span class="p">(:,</span><span class="n">k</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">g</span><span class="p">(:,</span><span class="n">k</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="p">(</span><span class="n">pb</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">pa</span><span class="p">)</span><span class="w"></span>
+<span class="w">    </span><span class="k">end do</span>
+<span class="k">    if</span><span class="w"> </span><span class="p">(.</span><span class="nb">not</span><span class="p">.</span><span class="w"> </span><span class="n">small</span><span class="p">)</span><span class="w"> </span><span class="n">area</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">area</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="p">(</span><span class="n">twopi</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">turning</span><span class="p">)</span><span class="w"></span>
+<span class="w">    </span><span class="n">area</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">max</span><span class="p">(</span><span class="n">zero</span><span class="p">,</span><span class="w"> </span><span class="n">area</span><span class="p">)</span><span class="w"></span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nb">present</span><span class="p">(</span><span class="n">dadc</span><span class="p">))</span><span class="w"> </span><span class="k">then</span>
+<span class="k">        do </span><span class="n">k</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="n">n</span><span class="w"></span>
+<span class="w">            </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">keep</span><span class="p">(</span><span class="n">k</span><span class="p">))</span><span class="w"> </span><span class="n">dadc</span><span class="p">(:,</span><span class="n">k</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">cross</span><span class="p">(</span><span class="n">g</span><span class="p">(:,</span><span class="n">k</span><span class="p">),</span><span class="n">c</span><span class="p">(:,</span><span class="n">k</span><span class="p">))</span><span class="w"></span>
+<span class="w">        </span><span class="k">end do</span>
+<span class="k">    end if</span>
+
+<span class="k">    contains</span>
+
+<span class="k">        pure </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">)</span><span class="w"> </span><span class="k">function </span><span class="n">corner</span><span class="p">(</span><span class="n">p</span><span class="p">,</span><span class="w"> </span><span class="n">k</span><span class="p">,</span><span class="w"> </span><span class="n">j</span><span class="p">)</span><span class="w"></span>
+<span class="w">            </span><span class="c">!! the angle the boundary turns at the point `p`, from circle `k` to circle `j`</span>
+<span class="w">            </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">),</span><span class="k">dimension</span><span class="p">(</span><span class="mi">3</span><span class="p">),</span><span class="k">intent</span><span class="p">(</span><span class="n">in</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">p</span><span class="w"></span>
+<span class="w">            </span><span class="kt">integer</span><span class="p">,</span><span class="k">intent</span><span class="p">(</span><span class="n">in</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">k</span><span class="p">,</span><span class="w"> </span><span class="n">j</span><span class="w"></span>
+<span class="w">            </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">),</span><span class="k">dimension</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">tk</span><span class="p">,</span><span class="w"> </span><span class="n">tj</span><span class="w"></span>
+<span class="w">            </span><span class="n">tk</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">cross</span><span class="p">(</span><span class="n">c</span><span class="p">(:,</span><span class="n">k</span><span class="p">),</span><span class="n">p</span><span class="p">)</span><span class="w"> </span><span class="c">! tangent directions</span>
+<span class="w">            </span><span class="n">tj</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">cross</span><span class="p">(</span><span class="n">c</span><span class="p">(:,</span><span class="n">j</span><span class="p">),</span><span class="n">p</span><span class="p">)</span><span class="w"></span>
+<span class="w">            </span><span class="n">corner</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">atan2</span><span class="p">(</span><span class="nb">dot_product</span><span class="p">(</span><span class="n">p</span><span class="p">,</span><span class="n">cross</span><span class="p">(</span><span class="n">tk</span><span class="p">,</span><span class="n">tj</span><span class="p">)),</span><span class="w"> </span><span class="nb">dot_product</span><span class="p">(</span><span class="n">tk</span><span class="p">,</span><span class="n">tj</span><span class="p">))</span><span class="w"></span>
+<span class="w">        </span><span class="k">end function </span><span class="n">corner</span><span class="w"></span>
+
+<span class="w">        </span><span class="k">pure function </span><span class="n">point</span><span class="p">(</span><span class="n">k</span><span class="p">,</span><span class="w"> </span><span class="n">phi</span><span class="p">)</span><span class="w"> </span><span class="k">result</span><span class="p">(</span><span class="n">p</span><span class="p">)</span><span class="w"></span>
+<span class="w">            </span><span class="c">!! the point on circle `k` at angle `phi`</span>
+<span class="w">            </span><span class="kt">integer</span><span class="p">,</span><span class="k">intent</span><span class="p">(</span><span class="n">in</span><span class="p">)</span><span class="w">    </span><span class="kd">::</span><span class="w"> </span><span class="n">k</span><span class="w"></span>
+<span class="w">            </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">),</span><span class="k">intent</span><span class="p">(</span><span class="n">in</span><span class="p">)</span><span class="w">   </span><span class="kd">::</span><span class="w"> </span><span class="n">phi</span><span class="w"></span>
+<span class="w">            </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">),</span><span class="k">dimension</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">p</span><span class="w"></span>
+<span class="w">            </span><span class="n">p</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">cos</span><span class="p">(</span><span class="n">rho</span><span class="p">(</span><span class="n">k</span><span class="p">))</span><span class="o">*</span><span class="n">c</span><span class="p">(:,</span><span class="n">k</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="nb">sin</span><span class="p">(</span><span class="n">rho</span><span class="p">(</span><span class="n">k</span><span class="p">))</span><span class="o">*</span><span class="p">(</span><span class="nb">cos</span><span class="p">(</span><span class="n">phi</span><span class="p">)</span><span class="o">*</span><span class="n">e1</span><span class="p">(:,</span><span class="n">k</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="nb">sin</span><span class="p">(</span><span class="n">phi</span><span class="p">)</span><span class="o">*</span><span class="n">e2</span><span class="p">(:,</span><span class="n">k</span><span class="p">))</span><span class="w"></span>
+<span class="w">        </span><span class="k">end function </span><span class="n">point</span><span class="w"></span>
+
+<span class="w">        </span><span class="k">pure </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">)</span><span class="w"> </span><span class="k">function </span><span class="n">angle</span><span class="p">(</span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="p">)</span><span class="w"></span>
+<span class="w">            </span><span class="c">!! angle between two vectors</span>
+<span class="w">            </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">),</span><span class="k">dimension</span><span class="p">(</span><span class="mi">3</span><span class="p">),</span><span class="k">intent</span><span class="p">(</span><span class="n">in</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="w"></span>
+<span class="w">            </span><span class="n">angle</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">atan2</span><span class="p">(</span><span class="nb">norm2</span><span class="p">(</span><span class="n">cross</span><span class="p">(</span><span class="n">a</span><span class="p">,</span><span class="n">b</span><span class="p">)),</span><span class="w"> </span><span class="nb">dot_product</span><span class="p">(</span><span class="n">a</span><span class="p">,</span><span class="n">b</span><span class="p">))</span><span class="w"></span>
+<span class="w">        </span><span class="k">end function </span><span class="n">angle</span><span class="w"></span>
+
+<span class="w">        </span><span class="k">pure </span><span class="kt">logical </span><span class="k">function </span><span class="n">inside_others</span><span class="p">(</span><span class="n">p</span><span class="p">,</span><span class="n">k</span><span class="p">)</span><span class="w"></span>
+<span class="w">            </span><span class="c">!! true if the point `p` is inside all the caps except `k`</span>
+<span class="w">            </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">),</span><span class="k">dimension</span><span class="p">(</span><span class="mi">3</span><span class="p">),</span><span class="k">intent</span><span class="p">(</span><span class="n">in</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">p</span><span class="w"></span>
+<span class="w">            </span><span class="kt">integer</span><span class="p">,</span><span class="k">intent</span><span class="p">(</span><span class="n">in</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">k</span><span class="w"></span>
+<span class="w">            </span><span class="kt">integer</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">j</span><span class="w"></span>
+<span class="w">            </span><span class="n">inside_others</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">.</span><span class="n">true</span><span class="p">.</span><span class="w"></span>
+<span class="w">            </span><span class="k">do </span><span class="n">j</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="n">n</span><span class="w"></span>
+<span class="w">                </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">j</span><span class="o">==</span><span class="n">k</span><span class="w"> </span><span class="p">.</span><span class="nb">or</span><span class="p">.</span><span class="w"> </span><span class="p">.</span><span class="nb">not</span><span class="p">.</span><span class="w"> </span><span class="n">keep</span><span class="p">(</span><span class="n">j</span><span class="p">))</span><span class="w"> </span><span class="k">cycle</span>
+<span class="k">                if</span><span class="w"> </span><span class="p">(</span><span class="n">angle</span><span class="p">(</span><span class="n">p</span><span class="p">,</span><span class="n">c</span><span class="p">(:,</span><span class="n">j</span><span class="p">))</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="n">rho</span><span class="p">(</span><span class="n">j</span><span class="p">))</span><span class="w"> </span><span class="k">then</span>
+<span class="k">                    </span><span class="n">inside_others</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">.</span><span class="n">false</span><span class="p">.</span><span class="w"></span>
+<span class="w">                    </span><span class="k">return</span>
+<span class="k">                end if</span>
+<span class="k">            end do</span>
+<span class="k">        end function </span><span class="n">inside_others</span><span class="w"></span>
+
+<span class="w">        </span><span class="k">pure subroutine </span><span class="n">sort</span><span class="p">(</span><span class="n">x</span><span class="p">,</span><span class="w"> </span><span class="n">ix</span><span class="p">)</span><span class="w"></span>
+<span class="w">            </span><span class="c">!! insertion sort of `x`, carrying `ix` along (the arrays are small)</span>
+<span class="w">            </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">),</span><span class="k">dimension</span><span class="p">(:),</span><span class="k">intent</span><span class="p">(</span><span class="n">inout</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">x</span><span class="w"></span>
+<span class="w">            </span><span class="kt">integer</span><span class="p">,</span><span class="k">dimension</span><span class="p">(:),</span><span class="k">intent</span><span class="p">(</span><span class="n">inout</span><span class="p">)</span><span class="w">  </span><span class="kd">::</span><span class="w"> </span><span class="n">ix</span><span class="w"></span>
+<span class="w">            </span><span class="kt">integer</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">i</span><span class="p">,</span><span class="w"> </span><span class="n">j</span><span class="p">,</span><span class="w"> </span><span class="n">it</span><span class="w"></span>
+<span class="w">            </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">t</span><span class="w"></span>
+<span class="w">            </span><span class="k">do </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="n">size</span><span class="p">(</span><span class="n">x</span><span class="p">)</span><span class="w"></span>
+<span class="w">                </span><span class="n">t</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="n">x</span><span class="p">(</span><span class="n">i</span><span class="p">)</span><span class="w"></span>
+<span class="w">                </span><span class="n">it</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ix</span><span class="p">(</span><span class="n">i</span><span class="p">)</span><span class="w"></span>
+<span class="w">                </span><span class="n">j</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="w"></span>
+<span class="w">                </span><span class="k">do while</span><span class="w"> </span><span class="p">(</span><span class="n">j</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w"></span>
+<span class="w">                    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">x</span><span class="p">(</span><span class="n">j</span><span class="p">)</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="n">t</span><span class="p">)</span><span class="w"> </span><span class="k">exit</span>
+<span class="k">                    </span><span class="n">x</span><span class="p">(</span><span class="n">j</span><span class="o">+</span><span class="mi">1</span><span class="p">)</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="n">x</span><span class="p">(</span><span class="n">j</span><span class="p">)</span><span class="w"></span>
+<span class="w">                    </span><span class="n">ix</span><span class="p">(</span><span class="n">j</span><span class="o">+</span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ix</span><span class="p">(</span><span class="n">j</span><span class="p">)</span><span class="w"></span>
+<span class="w">                    </span><span class="n">j</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">j</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="w"></span>
+<span class="w">                </span><span class="k">end do</span>
+<span class="k">                </span><span class="n">x</span><span class="p">(</span><span class="n">j</span><span class="o">+</span><span class="mi">1</span><span class="p">)</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="n">t</span><span class="w"></span>
+<span class="w">                </span><span class="n">ix</span><span class="p">(</span><span class="n">j</span><span class="o">+</span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">it</span><span class="w"></span>
+<span class="w">            </span><span class="k">end do</span>
+<span class="k">        end subroutine </span><span class="n">sort</span><span class="w"></span>
+
+<span class="w">    </span><span class="k">end subroutine </span><span class="n">cap_intersection_area</span><span class="w"></span>
+</pre></div>
+
+    </section>
+    <br>
+    
+    </div>
+  </div>
+
+      <hr>
+    </div> <!-- /container -->
+    <footer>
+      <div class="container">
+        <div class="row justify-content-between">
+          <div class="col">
+            <p>
+              fortran-astrodynamics-toolkit
+ was developed by Jacob Williams<br>              &copy; 2027 
+</p>
+          </div>
+          <div class="col">
+            <p class="text-end">
+              Documentation generated by
+              <a href="https://github.com/Fortran-FOSS-Programmers/ford">FORD</a>
+            </p>
+          </div>
+        </div>
+        <br>
+      </div> <!-- /container -->
+    </footer>
+  </body>
+</html>

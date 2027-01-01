@@ -1,0 +1,959 @@
+<!-- -*- mode: jinja2 -*- -->
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+      <meta name="description" content="A modern Fortran library for Astrodynamics">
+    <meta name="author" content="Jacob Williams" >
+    <link rel="icon" href="../favicon.png">
+
+    <title>lambert_test &ndash; fortran-astrodynamics-toolkit</title>
+
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
+          integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+            integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+    <!-- Font Awesome -->
+    <link href="../css/fontawesome.min.css" rel="stylesheet">
+    <link href="../css/brands.min.css" rel="stylesheet">
+    <link href="../css/regular.min.css" rel="stylesheet">
+    <link href="../css/solid.min.css" rel="stylesheet">
+    <link href="../css/v4-font-face.min.css" rel="stylesheet">
+    <link href="../css/v4-shims.min.css" rel="stylesheet">
+    <!-- MathJax -->
+    <script type="text/x-mathjax-config">
+      MathJax.Hub.Config({
+        TeX: { equationNumbers: { autoNumber: "AMS" } }
+      });
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js?config=TeX-AMS-MML_HTMLorMML" async
+            integrity="sha256-DViIOMYdwlM/axqoGDPeUyf0urLoHMN4QACBKyB58Uw=" crossorigin="anonymous"></script>
+    <!-- Other scripts and stylesheets -->
+    <link href="../css/local.css" rel="stylesheet">
+    <link href="../css/pygments.css" rel="stylesheet">
+    <script src="../js/svg-pan-zoom.min.js"></script>
+  </head>
+
+  <body>
+
+    <!-- Fixed navbar -->
+    <div class="container-fluid mb-sm-4 mb-xl-2">
+      <nav class="navbar navbar-expand-lg navbar-dark bg-dark fixed-top">
+        <div class="container">
+          <a class="navbar-brand" href="../index.html">fortran-astrodynamics-toolkit </a>
+          <button type="button" class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#navbar"
+                  aria-expanded="false" aria-controls="navbar" aria-label="Toggle navigation">
+                  <span class="navbar-toggler-icon">
+          </button>
+
+          <div id="navbar" class="navbar-collapse collapse">
+            <ul class="navbar-nav">
+                  <li class="nav-item">
+                    <a class="nav-link" href="../lists/files.html">Source Files</a>
+                  </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="../lists/modules.html">Modules</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="../lists/procedures.html">Procedures</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="../lists/absint.html">Abstract Interfaces</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="../lists/types.html">Derived Types</a>
+                </li>
+            </ul>
+              <div class="d-flex align-items-end flex-grow-1">
+                <form action="../search.html" role="search" class="ms-auto">
+                  <input type="text" class="form-control" aria-label="Search" placeholder="Search" name="q" id="tipue_search_input" autocomplete="off" required>
+                </form>
+              </div>
+          </div><!--/.nav-collapse -->
+        </div>
+      </nav>
+    </div>
+
+    <div class="container">
+  <div class="row">
+    <h1>lambert_test
+      <small>Subroutine</small>
+      
+    </h1>
+      <div class="container p-2 mb-4 bg-light border rounded-3">
+    <div class="row align-items-center justify-content-between" id="info-bar">
+      <div class="col">
+        <ul class="list-inline" style="margin-bottom:0px;display:inline">
+            <li class="list-inline-item" id="meta-author"><i class="fa fa-pencil"></i> Jacob Williams</li>
+
+            <li class="list-inline-item" id="statements"><i class="fa fa-list-ol"></i>
+              <a data-bs-toggle="tooltip" data-bs-placement="bottom" data-bs-html="true"
+                 title=" 0.9% of total for procedures.">153 statements</a>
+            </li>
+
+            <li class="list-inline-item" id="source-file">
+              <i class="fa fa-code"></i>
+              <a href="../src/lambert_module.f90"> Source File</a>
+            </li>
+        </ul>
+      </div>
+      <div class="col">
+        <nav aria-label="breadcrumb">
+          <ol class="breadcrumb justify-content-end mb-0">
+                <li class="breadcrumb-item"><a href='../sourcefile/lambert_module.f90.html'>lambert_module.f90</a></li>
+                <li class="breadcrumb-item"><a href='../module/lambert_module.html'>lambert_module</a></li>
+            <li class="breadcrumb-item active" aria-current="page">lambert_test</li>
+          </ol>
+        </nav>
+      </div>
+    </div>
+  </div>
+  <script>
+    // Enable Bootstrap tooltips
+    (function () {
+      const tooltipTriggerList = document.querySelectorAll('[data-bs-toggle="tooltip"]')
+      const tooltipList = [...tooltipTriggerList].map(tooltipTriggerEl => new bootstrap.Tooltip(tooltipTriggerEl))
+    })();
+  </script>
+
+  </div>
+  
+  <div class="row">
+    <div class="col-md-3 hidden-xs hidden-sm visible-md visible-lg">
+      <div id="sidebar">
+      <h3>Contents</h3>
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+    <div class="card card-primary">
+      <div class="card-header text-left"><h3 class="card-title">Source Code</h3></div>
+      <div class="list-group">
+        <a class="list-group-item" href="../proc/lambert_test.html#src">lambert_test</a>
+      </div>
+    </div>
+
+
+  </div>
+
+    </div>
+    
+    <div class="col-md-9" id='text'>
+    <h2>public  subroutine lambert_test()  
+</h2>
+        <div class="card mb-4">
+      <h3 class="card-header card-title bg-light">Uses</h3>
+      <div class="card-body">
+        <ul class="list-group list-group-flush">
+            <li class="list-group-item">
+              <ul class="list-inline">
+                  <li class="list-inline-item"><a href='../module/random_module.html'>random_module</a></li>
+                  <li class="list-inline-item"><a href='../module/gooding_module.html'>gooding_module</a></li>
+              </ul>
+            </li>
+            <li class="list-group-item">
+              <div class="depgraph"><?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+ "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<!-- Generated by graphviz version 14.1.2 (20260126.1125)
+ -->
+<!-- Title: proc~~lambert_test~~UsesGraph Pages: 1 -->
+<svg id="proclambert_testUsesGraph" width="609pt" height="88pt"
+ viewBox="0.00 0.00 609.00 88.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="proc~~lambert_test~~UsesGraph" class="graph" transform="scale(1 1) rotate(0) translate(4 83.7)">
+<title>proc~~lambert_test~~UsesGraph</title>
+<polygon fill="white" stroke="none" points="-4,4 -4,-83.7 604.6,-83.7 604.6,4 -4,4"/>
+<!-- proc~lambert_test -->
+<g id="proc~~lambert_test~~UsesGraph_node1" class="node">
+<title>proc~lambert_test</title>
+<polygon fill="none" stroke="black" points="600.6,-45.27 522.33,-45.27 522.33,-21 600.6,-21 600.6,-45.27"/>
+<text xml:space="preserve" text-anchor="middle" x="561.46" y="-29.53" font-family="Helvetica,sans-Serif" font-size="10.50">lambert_test</text>
+</g>
+<!-- module~gooding_module -->
+<g id="proc~~lambert_test~~UsesGraph_node2" class="node">
+<title>module~gooding_module</title>
+<g id="a_proc~~lambert_test~~UsesGraph_node2"><a xlink:href="../module/gooding_module.html" xlink:title="gooding_module">
+<polygon fill="#337ab7" stroke="#337ab7" points="486.33,-66.27 385.56,-66.27 385.56,-42 486.33,-42 486.33,-66.27"/>
+<text xml:space="preserve" text-anchor="middle" x="435.94" y="-50.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">gooding_module</text>
+</a>
+</g>
+</g>
+<!-- proc~lambert_test&#45;&gt;module~gooding_module -->
+<g id="proc~~lambert_test~~UsesGraph_edge1" class="edge">
+<title>proc~lambert_test&#45;&gt;module~gooding_module</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M522.06,-39.66C514.37,-40.97 506.11,-42.38 497.87,-43.78"/>
+<polygon fill="#000000" stroke="#000000" points="497.46,-40.3 488.19,-45.42 498.64,-47.2 497.46,-40.3"/>
+</g>
+<!-- module~random_module -->
+<g id="proc~~lambert_test~~UsesGraph_node3" class="node">
+<title>module~random_module</title>
+<g id="a_proc~~lambert_test~~UsesGraph_node3"><a xlink:href="../module/random_module.html" xlink:title="random_module">
+<polygon fill="#337ab7" stroke="#337ab7" points="346.94,-24.27 247.67,-24.27 247.67,0 346.94,0 346.94,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="297.3" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">random_module</text>
+</a>
+</g>
+</g>
+<!-- proc~lambert_test&#45;&gt;module~random_module -->
+<g id="proc~~lambert_test~~UsesGraph_edge2" class="edge">
+<title>proc~lambert_test&#45;&gt;module~random_module</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M522.06,-30.06C479.05,-26.61 408.77,-20.98 358.45,-16.95"/>
+<polygon fill="#000000" stroke="#000000" points="358.84,-13.47 348.59,-16.16 358.28,-20.45 358.84,-13.47"/>
+</g>
+<!-- module~kind_module -->
+<g id="proc~~lambert_test~~UsesGraph_node4" class="node">
+<title>module~kind_module</title>
+<g id="a_proc~~lambert_test~~UsesGraph_node4"><a xlink:href="../module/kind_module.html" xlink:title="kind_module">
+<polygon fill="#337ab7" stroke="#337ab7" points="209.04,-66.27 129.27,-66.27 129.27,-42 209.04,-42 209.04,-66.27"/>
+<text xml:space="preserve" text-anchor="middle" x="169.16" y="-50.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">kind_module</text>
+</a>
+</g>
+</g>
+<!-- module~gooding_module&#45;&gt;module~kind_module -->
+<g id="proc~~lambert_test~~UsesGraph_edge3" class="edge">
+<title>module~gooding_module&#45;&gt;module~kind_module</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M392.32,-66.76C378.78,-70.19 363.65,-73.43 349.56,-75.13 303.44,-80.72 291.06,-81.47 245.04,-75.13 236.29,-73.93 227.13,-71.97 218.33,-69.72"/>
+<polygon fill="#000000" stroke="#000000" points="219.47,-66.41 208.9,-67.15 217.63,-73.16 219.47,-66.41"/>
+</g>
+<!-- module~numbers_module -->
+<g id="proc~~lambert_test~~UsesGraph_node5" class="node">
+<title>module~numbers_module</title>
+<g id="a_proc~~lambert_test~~UsesGraph_node5"><a xlink:href="../module/numbers_module.html" xlink:title="numbers_module">
+<polygon fill="#337ab7" stroke="#337ab7" points="349.56,-66.27 245.04,-66.27 245.04,-42 349.56,-42 349.56,-66.27"/>
+<text xml:space="preserve" text-anchor="middle" x="297.3" y="-50.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">numbers_module</text>
+</a>
+</g>
+</g>
+<!-- module~gooding_module&#45;&gt;module~numbers_module -->
+<g id="proc~~lambert_test~~UsesGraph_edge4" class="edge">
+<title>module~gooding_module&#45;&gt;module~numbers_module</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M385.23,-54.13C377.45,-54.13 369.32,-54.13 361.29,-54.13"/>
+<polygon fill="#000000" stroke="#000000" points="361.56,-50.64 351.56,-54.14 361.56,-57.64 361.56,-50.64"/>
+</g>
+<!-- module~random_module&#45;&gt;module~kind_module -->
+<g id="proc~~lambert_test~~UsesGraph_edge5" class="edge">
+<title>module~random_module&#45;&gt;module~kind_module</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M258.45,-24.74C245.98,-28.89 231.93,-33.57 218.77,-37.95"/>
+<polygon fill="#000000" stroke="#000000" points="217.79,-34.58 209.41,-41.06 220.01,-41.23 217.79,-34.58"/>
+</g>
+<!-- iso_fortran_env -->
+<g id="proc~~lambert_test~~UsesGraph_node6" class="node">
+<title>iso_fortran_env</title>
+<g id="a_proc~~lambert_test~~UsesGraph_node6"><a xlink:href="http://fortranwiki.org/fortran/show/iso_fortran_env" xlink:title="iso_fortran_env">
+<polygon fill="#337ab7" stroke="#337ab7" points="93.27,-66.27 0,-66.27 0,-42 93.27,-42 93.27,-66.27"/>
+<text xml:space="preserve" text-anchor="middle" x="46.63" y="-50.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">iso_fortran_env</text>
+</a>
+</g>
+</g>
+<!-- module~kind_module&#45;&gt;iso_fortran_env -->
+<g id="proc~~lambert_test~~UsesGraph_edge6" class="edge">
+<title>module~kind_module&#45;&gt;iso_fortran_env</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M129.03,-54.13C121.36,-54.13 113.18,-54.13 105.07,-54.13"/>
+<polygon fill="#000000" stroke="#000000" points="105.21,-50.64 95.21,-54.14 105.21,-57.64 105.21,-50.64"/>
+</g>
+<!-- module~numbers_module&#45;&gt;module~kind_module -->
+<g id="proc~~lambert_test~~UsesGraph_edge7" class="edge">
+<title>module~numbers_module&#45;&gt;module~kind_module</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M244.63,-54.13C236.67,-54.13 228.47,-54.13 220.54,-54.13"/>
+<polygon fill="#000000" stroke="#000000" points="220.71,-50.64 210.71,-54.14 220.71,-57.64 220.71,-50.64"/>
+</g>
+</g>
+</svg>
+</div>          <div>
+            <a type="button" class="graph-help" data-bs-toggle="modal" href="#UsesGraph-help-text">Help</a>
+          </div>
+          <div class="modal fade" id="UsesGraph-help-text" tabindex="-1" role="dialog">
+            <div class="modal-dialog modal-lg" role="document">
+              <div class="modal-content">
+                <div class="modal-header">
+                  <h4 class="modal-title" id="-graph-help-label">Graph Key</h4>
+                  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+<p>Nodes of different colours represent the following: </p>
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+ "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<!-- Generated by graphviz version 14.1.2 (20260126.1125)
+ -->
+<!-- Title: Graph Key Pages: 1 -->
+<svg width="511pt" height="32pt"
+ viewBox="0.00 0.00 511.00 32.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(4 28.27)">
+<title>Graph Key</title>
+<polygon fill="white" stroke="none" points="-4,4 -4,-28.27 506.88,-28.27 506.88,4 -4,4"/>
+<!-- Module -->
+<g id="node1" class="node">
+<title>Module</title>
+<polygon fill="#337ab7" stroke="#337ab7" points="54,-24.27 0,-24.27 0,0 54,0 54,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="27" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Module</text>
+</g>
+<!-- Submodule -->
+<g id="node2" class="node">
+<title>Submodule</title>
+<polygon fill="#5bc0de" stroke="#5bc0de" points="144.13,-24.27 71.87,-24.27 71.87,0 144.13,0 144.13,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="108" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Submodule</text>
+</g>
+<!-- Subroutine -->
+<g id="node3" class="node">
+<title>Subroutine</title>
+<polygon fill="#d9534f" stroke="#d9534f" points="231.63,-24.27 162.37,-24.27 162.37,0 231.63,0 231.63,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="197" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Subroutine</text>
+</g>
+<!-- Function -->
+<g id="node4" class="node">
+<title>Function</title>
+<polygon fill="#d94e8f" stroke="#d94e8f" points="306.26,-24.27 249.74,-24.27 249.74,0 306.26,0 306.26,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="278" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Function</text>
+</g>
+<!-- Program -->
+<g id="node5" class="node">
+<title>Program</title>
+<polygon fill="#f0ad4e" stroke="#f0ad4e" points="381.26,-24.27 324.74,-24.27 324.74,0 381.26,0 381.26,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="353" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Program</text>
+</g>
+<!-- This Page&#39;s Entity -->
+<g id="node6" class="node">
+<title>This Page&#39;s Entity</title>
+<polygon fill="none" stroke="black" points="502.88,-24.27 399.12,-24.27 399.12,0 502.88,0 502.88,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="451" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50">This Page&#39;s Entity</text>
+</g>
+</g>
+</svg>
+
+<p>Solid arrows point from a submodule to the (sub)module which it is
+descended from. Dashed arrows point from a module or program unit to 
+modules which it uses.
+</p>
+ </div>
+            </div>
+          </div>
+        </div>
+            </li>
+        </ul>
+      </div>
+    </div>
+
+
+    <p>Compare the Lambert routines.</p>
+
+
+    <h3>Arguments</h3>
+    <em>None</em>
+    <br>
+    <br>
+    <div class="card">
+      <div class="card-header">
+  <h3 class="card-title">Calls</h3>
+      </div>
+      <div class="card-body">
+  <div class="depgraph"><?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+ "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<!-- Generated by graphviz version 14.1.2 (20260126.1125)
+ -->
+<!-- Title: proc~~lambert_test~~CallsGraph Pages: 1 -->
+<svg id="proclambert_testCallsGraph" width="538pt" height="238pt"
+ viewBox="0.00 0.00 538.00 238.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="proc~~lambert_test~~CallsGraph" class="graph" transform="scale(1 1) rotate(0) translate(4 234.27)">
+<title>proc~~lambert_test~~CallsGraph</title>
+<polygon fill="white" stroke="none" points="-4,4 -4,-234.27 534.31,-234.27 534.31,4 -4,4"/>
+<!-- proc~lambert_test -->
+<g id="proc~~lambert_test~~CallsGraph_node1" class="node">
+<title>proc~lambert_test</title>
+<polygon fill="none" stroke="black" points="78.27,-126.27 0,-126.27 0,-102 78.27,-102 78.27,-126.27"/>
+<text xml:space="preserve" text-anchor="middle" x="39.13" y="-110.54" font-family="Helvetica,sans-Serif" font-size="10.50">lambert_test</text>
+</g>
+<!-- proc~get_random_number -->
+<g id="proc~~lambert_test~~CallsGraph_node2" class="node">
+<title>proc~get_random_number</title>
+<g id="a_proc~~lambert_test~~CallsGraph_node2"><a xlink:href="../proc/get_random_number.html" xlink:title="get_random_number">
+<polygon fill="#d94e8f" stroke="#d94e8f" points="253.29,-230.27 130.02,-230.27 130.02,-206 253.29,-206 253.29,-230.27"/>
+<text xml:space="preserve" text-anchor="middle" x="191.65" y="-214.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">get_random_number</text>
+</a>
+</g>
+</g>
+<!-- proc~lambert_test&#45;&gt;proc~get_random_number -->
+<g id="proc~~lambert_test~~CallsGraph_edge1" class="edge">
+<title>proc~lambert_test&#45;&gt;proc~get_random_number</title>
+<path fill="none" stroke="#000000" d="M47.84,-126.59C59.8,-144.85 84.55,-178.71 114.27,-197.13 116.41,-198.46 118.63,-199.7 120.91,-200.87"/>
+<polygon fill="#000000" stroke="#000000" points="119.3,-203.98 129.86,-204.88 122.17,-197.6 119.3,-203.98"/>
+</g>
+<!-- proc~pv3els -->
+<g id="proc~~lambert_test~~CallsGraph_node3" class="node">
+<title>proc~pv3els</title>
+<g id="a_proc~~lambert_test~~CallsGraph_node3"><a xlink:href="../proc/pv3els.html" xlink:title="pv3els">
+<polygon fill="#d9534f" stroke="#d9534f" points="218.65,-188.27 164.65,-188.27 164.65,-164 218.65,-164 218.65,-188.27"/>
+<text xml:space="preserve" text-anchor="middle" x="191.65" y="-172.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">pv3els</text>
+</a>
+</g>
+</g>
+<!-- proc~lambert_test&#45;&gt;proc~pv3els -->
+<g id="proc~~lambert_test~~CallsGraph_edge2" class="edge">
+<title>proc~lambert_test&#45;&gt;proc~pv3els</title>
+<path fill="none" stroke="#000000" d="M59.64,-126.6C74.23,-135.5 94.93,-147.26 114.27,-155.13 126.66,-160.18 140.65,-164.42 153.25,-167.74"/>
+<polygon fill="#000000" stroke="#000000" points="152.32,-171.12 162.87,-170.16 154.03,-164.33 152.32,-171.12"/>
+</g>
+<!-- proc~solve_lambert_arorarussell -->
+<g id="proc~~lambert_test~~CallsGraph_node4" class="node">
+<title>proc~solve_lambert_arorarussell</title>
+<g id="a_proc~~lambert_test~~CallsGraph_node4"><a xlink:href="../proc/solve_lambert_arorarussell.html" xlink:title="solve_lambert_arorarussell">
+<polygon fill="#d9534f" stroke="#d9534f" points="269.04,-146.27 114.27,-146.27 114.27,-122 269.04,-122 269.04,-146.27"/>
+<text xml:space="preserve" text-anchor="middle" x="191.65" y="-130.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">solve_lambert_arorarussell</text>
+</a>
+</g>
+</g>
+<!-- proc~lambert_test&#45;&gt;proc~solve_lambert_arorarussell -->
+<g id="proc~~lambert_test~~CallsGraph_edge3" class="edge">
+<title>proc~lambert_test&#45;&gt;proc~solve_lambert_arorarussell</title>
+<path fill="none" stroke="#000000" d="M78.51,-119.23C86.08,-120.24 94.31,-121.33 102.76,-122.46"/>
+<polygon fill="#000000" stroke="#000000" points="102.08,-125.9 112.46,-123.74 103.01,-118.96 102.08,-125.9"/>
+</g>
+<!-- proc~solve_lambert_gooding -->
+<g id="proc~~lambert_test~~CallsGraph_node5" class="node">
+<title>proc~solve_lambert_gooding</title>
+<g id="a_proc~~lambert_test~~CallsGraph_node5"><a xlink:href="../proc/solve_lambert_gooding.html" xlink:title="solve_lambert_gooding">
+<polygon fill="#d9534f" stroke="#d9534f" points="440.31,-136.27 305.04,-136.27 305.04,-112 440.31,-112 440.31,-136.27"/>
+<text xml:space="preserve" text-anchor="middle" x="372.67" y="-120.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">solve_lambert_gooding</text>
+</a>
+</g>
+</g>
+<!-- proc~lambert_test&#45;&gt;proc~solve_lambert_gooding -->
+<g id="proc~~lambert_test~~CallsGraph_edge4" class="edge">
+<title>proc~lambert_test&#45;&gt;proc~solve_lambert_gooding</title>
+<path fill="none" stroke="#000000" d="M78.61,-113.52C90.08,-113.36 102.69,-113.21 114.27,-113.14 183.06,-112.67 200.35,-109.46 269.04,-113.14 276.98,-113.56 285.24,-114.17 293.48,-114.88"/>
+<polygon fill="#000000" stroke="#000000" points="292.89,-118.34 303.17,-115.77 293.54,-111.37 292.89,-118.34"/>
+</g>
+<!-- proc~solve_lambert_izzo -->
+<g id="proc~~lambert_test~~CallsGraph_node6" class="node">
+<title>proc~solve_lambert_izzo</title>
+<g id="a_proc~~lambert_test~~CallsGraph_node6"><a xlink:href="../proc/solve_lambert_izzo.html" xlink:title="solve_lambert_izzo">
+<polygon fill="#d9534f" stroke="#d9534f" points="247.66,-66.27 135.64,-66.27 135.64,-42 247.66,-42 247.66,-66.27"/>
+<text xml:space="preserve" text-anchor="middle" x="191.65" y="-50.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">solve_lambert_izzo</text>
+</a>
+</g>
+</g>
+<!-- proc~lambert_test&#45;&gt;proc~solve_lambert_izzo -->
+<g id="proc~~lambert_test~~CallsGraph_edge5" class="edge">
+<title>proc~lambert_test&#45;&gt;proc~solve_lambert_izzo</title>
+<path fill="none" stroke="#000000" d="M65.93,-101.52C80.06,-94.81 97.96,-86.63 114.27,-80.14 122.6,-76.82 131.53,-73.54 140.25,-70.48"/>
+<polygon fill="#000000" stroke="#000000" points="141.38,-73.79 149.69,-67.23 139.1,-67.17 141.38,-73.79"/>
+</g>
+<!-- proc~solve_lambert_mcelreath -->
+<g id="proc~~lambert_test~~CallsGraph_node7" class="node">
+<title>proc~solve_lambert_mcelreath</title>
+<g id="a_proc~~lambert_test~~CallsGraph_node7"><a xlink:href="../proc/solve_lambert_mcelreath.html" xlink:title="solve_lambert_mcelreath">
+<polygon fill="#d9534f" stroke="#d9534f" points="264.54,-24.27 118.77,-24.27 118.77,0 264.54,0 264.54,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="191.65" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">solve_lambert_mcelreath</text>
+</a>
+</g>
+</g>
+<!-- proc~lambert_test&#45;&gt;proc~solve_lambert_mcelreath -->
+<g id="proc~~lambert_test~~CallsGraph_edge6" class="edge">
+<title>proc~lambert_test&#45;&gt;proc~solve_lambert_mcelreath</title>
+<path fill="none" stroke="#000000" d="M48.12,-101.69C60.24,-83.81 85,-51.04 114.27,-33.13 116.55,-31.74 118.92,-30.44 121.35,-29.22"/>
+<polygon fill="#000000" stroke="#000000" points="122.55,-32.52 130.29,-25.29 119.73,-26.11 122.55,-32.52"/>
+</g>
+<!-- proc~pv2els -->
+<g id="proc~~lambert_test~~CallsGraph_node10" class="node">
+<title>proc~pv2els</title>
+<g id="a_proc~~lambert_test~~CallsGraph_node10"><a xlink:href="../proc/pv2els.html" xlink:title="pv2els">
+<polygon fill="#d9534f" stroke="#d9534f" points="399.67,-188.27 345.67,-188.27 345.67,-164 399.67,-164 399.67,-188.27"/>
+<text xml:space="preserve" text-anchor="middle" x="372.67" y="-172.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">pv2els</text>
+</a>
+</g>
+</g>
+<!-- proc~pv3els&#45;&gt;proc~pv2els -->
+<g id="proc~~lambert_test~~CallsGraph_edge7" class="edge">
+<title>proc~pv3els&#45;&gt;proc~pv2els</title>
+<path fill="none" stroke="#000000" d="M219.07,-176.13C249.43,-176.13 299.51,-176.13 333.96,-176.13"/>
+<polygon fill="#000000" stroke="#000000" points="333.93,-179.64 343.93,-176.14 333.93,-172.64 333.93,-179.64"/>
+</g>
+<!-- proc~cross -->
+<g id="proc~~lambert_test~~CallsGraph_node9" class="node">
+<title>proc~cross</title>
+<g id="a_proc~~lambert_test~~CallsGraph_node9"><a xlink:href="../proc/cross.html" xlink:title="cross">
+<polygon fill="#d94e8f" stroke="#d94e8f" points="530.31,-125.27 476.31,-125.27 476.31,-101 530.31,-101 530.31,-125.27"/>
+<text xml:space="preserve" text-anchor="middle" x="503.31" y="-109.54" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">cross</text>
+</a>
+</g>
+</g>
+<!-- proc~solve_lambert_gooding&#45;&gt;proc~cross -->
+<g id="proc~~lambert_test~~CallsGraph_edge8" class="edge">
+<title>proc~solve_lambert_gooding&#45;&gt;proc~cross</title>
+<path fill="none" stroke="#000000" d="M440.63,-118.41C448.88,-117.7 457.08,-117 464.67,-116.35"/>
+<polygon fill="#000000" stroke="#000000" points="464.85,-119.85 474.52,-115.51 464.26,-112.88 464.85,-119.85"/>
+</g>
+<!-- proc~unit -->
+<g id="proc~~lambert_test~~CallsGraph_node12" class="node">
+<title>proc~unit</title>
+<g id="a_proc~~lambert_test~~CallsGraph_node12"><a xlink:href="../proc/unit.html" xlink:title="unit">
+<polygon fill="#d94e8f" stroke="#d94e8f" points="530.31,-52.27 476.31,-52.27 476.31,-28 530.31,-28 530.31,-52.27"/>
+<text xml:space="preserve" text-anchor="middle" x="503.31" y="-36.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">unit</text>
+</a>
+</g>
+</g>
+<!-- proc~solve_lambert_gooding&#45;&gt;proc~unit -->
+<g id="proc~~lambert_test~~CallsGraph_edge9" class="edge">
+<title>proc~solve_lambert_gooding&#45;&gt;proc~unit</title>
+<path fill="none" stroke="#000000" d="M423.28,-111.52C429.22,-109.14 435.03,-106.36 440.31,-103.14 458.17,-92.2 474.62,-75.01 486.07,-61.35"/>
+<polygon fill="#000000" stroke="#000000" points="488.65,-63.73 492.21,-53.76 483.2,-59.33 488.65,-63.73"/>
+</g>
+<!-- proc~battin_series -->
+<g id="proc~~lambert_test~~CallsGraph_node8" class="node">
+<title>proc~battin_series</title>
+<g id="a_proc~~lambert_test~~CallsGraph_node8"><a xlink:href="../proc/battin_series.html" xlink:title="battin_series">
+<polygon fill="#d9534f" stroke="#d9534f" points="412.18,-94.27 333.16,-94.27 333.16,-70 412.18,-70 412.18,-94.27"/>
+<text xml:space="preserve" text-anchor="middle" x="372.67" y="-78.54" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">battin_series</text>
+</a>
+</g>
+</g>
+<!-- proc~solve_lambert_izzo&#45;&gt;proc~battin_series -->
+<g id="proc~~lambert_test~~CallsGraph_edge10" class="edge">
+<title>proc~solve_lambert_izzo&#45;&gt;proc~battin_series</title>
+<path fill="none" stroke="#000000" d="M247.83,-62.76C271.38,-66.45 298.67,-70.72 321.63,-74.31"/>
+<polygon fill="#000000" stroke="#000000" points="320.95,-77.74 331.37,-75.83 322.03,-70.83 320.95,-77.74"/>
+</g>
+<!-- proc~ucross -->
+<g id="proc~~lambert_test~~CallsGraph_node11" class="node">
+<title>proc~ucross</title>
+<g id="a_proc~~lambert_test~~CallsGraph_node11"><a xlink:href="../proc/ucross.html" xlink:title="ucross">
+<polygon fill="#d94e8f" stroke="#d94e8f" points="399.67,-52.27 345.67,-52.27 345.67,-28 399.67,-28 399.67,-52.27"/>
+<text xml:space="preserve" text-anchor="middle" x="372.67" y="-36.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">ucross</text>
+</a>
+</g>
+</g>
+<!-- proc~solve_lambert_izzo&#45;&gt;proc~ucross -->
+<g id="proc~~lambert_test~~CallsGraph_edge11" class="edge">
+<title>proc~solve_lambert_izzo&#45;&gt;proc~ucross</title>
+<path fill="none" stroke="#000000" d="M247.83,-49.82C275.85,-47.63 309.17,-45.02 334.19,-43.07"/>
+<polygon fill="#000000" stroke="#000000" points="334.19,-46.58 343.89,-42.31 333.64,-39.6 334.19,-46.58"/>
+</g>
+<!-- proc~solve_lambert_izzo&#45;&gt;proc~unit -->
+<g id="proc~~lambert_test~~CallsGraph_edge12" class="edge">
+<title>proc~solve_lambert_izzo&#45;&gt;proc~unit</title>
+<path fill="none" stroke="#000000" d="M241.37,-41.55C250.61,-38.93 260.16,-36.07 269.04,-33.13 285.34,-27.74 288.17,-22.3 305.04,-19.13 364.13,-8.05 380.99,-9.36 440.31,-19.13 448.56,-20.49 457.19,-22.81 465.29,-25.41"/>
+<polygon fill="#000000" stroke="#000000" points="463.92,-28.64 474.51,-28.59 466.2,-22.02 463.92,-28.64"/>
+</g>
+<!-- proc~emkep -->
+<g id="proc~~lambert_test~~CallsGraph_node13" class="node">
+<title>proc~emkep</title>
+<g id="a_proc~~lambert_test~~CallsGraph_node13"><a xlink:href="../proc/emkep.html" xlink:title="emkep">
+<polygon fill="#d94e8f" stroke="#d94e8f" points="530.31,-209.27 476.31,-209.27 476.31,-185 530.31,-185 530.31,-209.27"/>
+<text xml:space="preserve" text-anchor="middle" x="503.31" y="-193.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">emkep</text>
+</a>
+</g>
+</g>
+<!-- proc~pv2els&#45;&gt;proc~emkep -->
+<g id="proc~~lambert_test~~CallsGraph_edge13" class="edge">
+<title>proc~pv2els&#45;&gt;proc~emkep</title>
+<path fill="none" stroke="#000000" d="M400.02,-180.44C418.66,-183.48 443.93,-187.61 464.7,-190.99"/>
+<polygon fill="#000000" stroke="#000000" points="464.08,-194.44 474.51,-192.6 465.2,-187.53 464.08,-194.44"/>
+</g>
+<!-- proc~shmkep -->
+<g id="proc~~lambert_test~~CallsGraph_node14" class="node">
+<title>proc~shmkep</title>
+<g id="a_proc~~lambert_test~~CallsGraph_node14"><a xlink:href="../proc/shmkep.html" xlink:title="shmkep">
+<polygon fill="#d94e8f" stroke="#d94e8f" points="530.31,-167.27 476.31,-167.27 476.31,-143 530.31,-143 530.31,-167.27"/>
+<text xml:space="preserve" text-anchor="middle" x="503.31" y="-151.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">shmkep</text>
+</a>
+</g>
+</g>
+<!-- proc~pv2els&#45;&gt;proc~shmkep -->
+<g id="proc~~lambert_test~~CallsGraph_edge14" class="edge">
+<title>proc~pv2els&#45;&gt;proc~shmkep</title>
+<path fill="none" stroke="#000000" d="M400.02,-171.83C418.66,-168.79 443.93,-164.66 464.7,-161.28"/>
+<polygon fill="#000000" stroke="#000000" points="465.2,-164.74 474.51,-159.67 464.08,-157.83 465.2,-164.74"/>
+</g>
+<!-- proc~ucross&#45;&gt;proc~cross -->
+<g id="proc~~lambert_test~~CallsGraph_edge15" class="edge">
+<title>proc~ucross&#45;&gt;proc~cross</title>
+<path fill="none" stroke="#000000" d="M399.95,-45.86C412.62,-49.25 427.76,-54.25 440.31,-61.13 455.82,-69.64 471.07,-82.36 482.56,-93.09"/>
+<polygon fill="#000000" stroke="#000000" points="479.85,-95.33 489.48,-99.75 484.71,-90.29 479.85,-95.33"/>
+</g>
+<!-- proc~ucross&#45;&gt;proc~unit -->
+<g id="proc~~lambert_test~~CallsGraph_edge16" class="edge">
+<title>proc~ucross&#45;&gt;proc~unit</title>
+<path fill="none" stroke="#000000" d="M400.02,-40.13C418.66,-40.13 443.93,-40.13 464.7,-40.13"/>
+<polygon fill="#000000" stroke="#000000" points="464.49,-43.64 474.49,-40.14 464.49,-36.64 464.49,-43.64"/>
+</g>
+</g>
+</svg>
+</div>          <div>
+            <a type="button" class="graph-help" data-bs-toggle="modal" href="#CallsGraph-help-text">Help</a>
+          </div>
+          <div class="modal fade" id="CallsGraph-help-text" tabindex="-1" role="dialog">
+            <div class="modal-dialog modal-lg" role="document">
+              <div class="modal-content">
+                <div class="modal-header">
+                  <h4 class="modal-title" id="-graph-help-label">Graph Key</h4>
+                  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+<p>Nodes of different colours represent the following: </p>
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+ "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<!-- Generated by graphviz version 14.1.2 (20260126.1125)
+ -->
+<!-- Title: Graph Key Pages: 1 -->
+<svg width="641pt" height="28pt"
+ viewBox="0.00 0.00 641.00 28.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(0.873868 0.873868) rotate(0) translate(4 28.27)">
+<title>Graph Key</title>
+<polygon fill="white" stroke="none" points="-4,4 -4,-28.27 729.52,-28.27 729.52,4 -4,4"/>
+<!-- Subroutine -->
+<g id="node1" class="node">
+<title>Subroutine</title>
+<polygon fill="#d9534f" stroke="#d9534f" points="69.27,-24.27 0,-24.27 0,0 69.27,0 69.27,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="34.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Subroutine</text>
+</g>
+<!-- Function -->
+<g id="node2" class="node">
+<title>Function</title>
+<polygon fill="#d94e8f" stroke="#d94e8f" points="143.89,-24.27 87.38,-24.27 87.38,0 143.89,0 143.89,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="115.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Function</text>
+</g>
+<!-- Interface -->
+<g id="node3" class="node">
+<title>Interface</title>
+<polygon fill="#a7506f" stroke="#a7506f" points="221.39,-24.27 161.88,-24.27 161.88,0 221.39,0 221.39,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="191.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Interface</text>
+</g>
+<!-- Type Bound Procedure -->
+<g id="node4" class="node">
+<title>Type Bound Procedure</title>
+<polygon fill="#a7506f" stroke="#a7506f" points="368.27,-24.27 239,-24.27 239,0 368.27,0 368.27,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="303.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Type Bound Procedure</text>
+</g>
+<!-- Unknown Procedure Type -->
+<g id="node5" class="node">
+<title>Unknown Procedure Type</title>
+<polygon fill="#777777" stroke="#777777" points="529.39,-24.27 385.88,-24.27 385.88,0 529.39,0 529.39,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="457.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Unknown Procedure Type</text>
+</g>
+<!-- Program -->
+<g id="node6" class="node">
+<title>Program</title>
+<polygon fill="#f0ad4e" stroke="#f0ad4e" points="603.89,-24.27 547.38,-24.27 547.38,0 603.89,0 603.89,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="575.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Program</text>
+</g>
+<!-- This Page&#39;s Entity -->
+<g id="node7" class="node">
+<title>This Page&#39;s Entity</title>
+<polygon fill="none" stroke="black" points="725.52,-24.27 621.75,-24.27 621.75,0 725.52,0 725.52,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="673.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50">This Page&#39;s Entity</text>
+</g>
+</g>
+</svg>
+
+<p>Solid arrows point from a procedure to one which it calls. Dashed 
+arrows point from an interface to procedures which implement that interface.
+This could include the module procedures in a generic interface or the
+implementation in a submodule of an interface in a parent module.
+</p>
+ </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <br>
+
+
+    
+    
+
+    
+    
+
+
+
+    
+    <section>
+    <h2><span class="anchor" id="src"></span>Source Code</h2>
+    <div class="hl codehilite"><pre><span></span><span class="w">    </span><span class="k">subroutine </span><span class="n">lambert_test</span><span class="p">()</span><span class="w"></span>
+
+<span class="w">    </span><span class="k">use </span><span class="n">gooding_module</span><span class="p">,</span><span class="w">    </span><span class="k">only</span><span class="p">:</span><span class="w"> </span><span class="n">pv3els</span><span class="w"></span>
+<span class="w">    </span><span class="k">use </span><span class="n">random_module</span><span class="p">,</span><span class="w">     </span><span class="k">only</span><span class="p">:</span><span class="w"> </span><span class="n">get_random_number</span><span class="w"></span>
+
+<span class="w">    </span><span class="k">implicit none</span>
+
+<span class="k">    </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">),</span><span class="k">parameter</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">tol</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">1.0e-11_wp</span><span class="w"></span>
+
+<span class="w">    </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">),</span><span class="k">dimension</span><span class="p">(:,:),</span><span class="k">allocatable</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">izzo_v1</span><span class="p">,</span><span class="n">izzo_v2</span><span class="w"></span>
+<span class="w">    </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">),</span><span class="k">dimension</span><span class="p">(:,:),</span><span class="k">allocatable</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">gooding_v1</span><span class="p">,</span><span class="n">gooding_v2</span><span class="w"></span>
+<span class="w">    </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">),</span><span class="k">dimension</span><span class="p">(</span><span class="mi">6</span><span class="p">)</span><span class="w">   </span><span class="kd">::</span><span class="w"> </span><span class="n">rv1</span><span class="p">,</span><span class="n">rv2</span><span class="p">,</span><span class="n">pv</span><span class="p">,</span><span class="n">e</span><span class="w"></span>
+<span class="w">    </span><span class="kt">integer</span><span class="w">                 </span><span class="kd">::</span><span class="w"> </span><span class="n">imeth</span><span class="p">,</span><span class="n">icases</span><span class="p">,</span><span class="n">i</span><span class="p">,</span><span class="n">multi_revs</span><span class="p">,</span><span class="n">iway</span><span class="p">,</span><span class="n">n_cases</span><span class="w"></span>
+<span class="w">    </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">)</span><span class="w">                </span><span class="kd">::</span><span class="w"> </span><span class="n">tof</span><span class="p">,</span><span class="n">err1</span><span class="p">,</span><span class="n">err2</span><span class="w"></span>
+<span class="w">    </span><span class="kt">logical</span><span class="w">                 </span><span class="kd">::</span><span class="w"> </span><span class="n">long_way</span><span class="p">,</span><span class="n">status_ok</span><span class="w"></span>
+<span class="w">    </span><span class="kt">character</span><span class="p">(</span><span class="nb">len</span><span class="o">=</span><span class="mi">100</span><span class="p">)</span><span class="w">      </span><span class="kd">::</span><span class="w"> </span><span class="n">str</span><span class="w"></span>
+<span class="w">    </span><span class="kt">real</span><span class="w">                    </span><span class="kd">::</span><span class="w"> </span><span class="n">tstart</span><span class="p">,</span><span class="w"> </span><span class="n">tend</span><span class="w"></span>
+<span class="w">    </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">),</span><span class="k">dimension</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span><span class="w">   </span><span class="kd">::</span><span class="w"> </span><span class="n">arora_v1</span><span class="p">,</span><span class="n">arora_v2</span><span class="w"></span>
+<span class="w">    </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">),</span><span class="k">dimension</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span><span class="w">   </span><span class="kd">::</span><span class="w"> </span><span class="n">mcelreath_v1</span><span class="p">,</span><span class="n">mcelreath_v2</span><span class="w"></span>
+
+<span class="w">    </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">),</span><span class="k">dimension</span><span class="p">(</span><span class="mi">6</span><span class="p">),</span><span class="k">parameter</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">rv1_base</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">&amp;</span><span class="w"></span>
+<span class="w">                                        </span><span class="p">[</span><span class="mf">1e6_wp</span><span class="p">,</span><span class="mf">1e6_wp</span><span class="p">,</span><span class="mf">1e6_wp</span><span class="p">,</span><span class="mi">1</span><span class="mf">0.0_wp</span><span class="p">,</span><span class="mi">1</span><span class="mf">0.0_wp</span><span class="p">,</span><span class="mi">1</span><span class="mf">0.0_wp</span><span class="p">]</span><span class="w"></span>
+<span class="w">    </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">),</span><span class="k">dimension</span><span class="p">(</span><span class="mi">6</span><span class="p">),</span><span class="k">parameter</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">rv2_base</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">&amp;</span><span class="w"></span>
+<span class="w">                                        </span><span class="p">[</span><span class="mf">1e6_wp</span><span class="p">,</span><span class="mf">1e6_wp</span><span class="p">,</span><span class="mf">1e6_wp</span><span class="p">,</span><span class="mi">1</span><span class="mf">0.0_wp</span><span class="p">,</span><span class="mi">1</span><span class="mf">0.0_wp</span><span class="p">,</span><span class="mi">1</span><span class="mf">0.0_wp</span><span class="p">]</span><span class="w"></span>
+<span class="w">    </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">),</span><span class="k">parameter</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">tof_base</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">8640</span><span class="mf">0.0_wp</span><span class="w">  </span><span class="c">!sec</span>
+<span class="w">    </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">),</span><span class="k">parameter</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">mu</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">3.986004362330e+05_wp</span><span class="w"></span>
+
+<span class="w">    </span><span class="c">!real(wp),parameter :: auora_tol      = 1.0e-14_wp   !  122946 cases/sec</span>
+<span class="w">    </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">),</span><span class="k">parameter</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">auora_tol</span><span class="w">       </span><span class="o">=</span><span class="w"> </span><span class="mf">1.0e-9_wp</span><span class="w">    </span><span class="c">!! 203025 cases/sec</span>
+<span class="w">    </span><span class="kt">integer</span><span class="p">,</span><span class="k">parameter</span><span class="w">  </span><span class="kd">::</span><span class="w"> </span><span class="n">max_iterations</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">100</span><span class="w"></span>
+<span class="w">    </span><span class="kt">logical</span><span class="p">,</span><span class="k">parameter</span><span class="w">  </span><span class="kd">::</span><span class="w"> </span><span class="n">shortperiod</span><span class="w">    </span><span class="o">=</span><span class="w"> </span><span class="p">.</span><span class="n">true</span><span class="p">.</span><span class="w">   </span><span class="c">!! &quot;solution 1&quot; for mult-rev case.</span>
+<span class="w">    </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">),</span><span class="k">parameter</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">lu</span><span class="w">             </span><span class="o">=</span><span class="w"> </span><span class="mf">1.0e5_wp</span><span class="w"></span>
+
+<span class="w">    </span><span class="k">write</span><span class="p">(</span><span class="o">*</span><span class="p">,</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="s1">&#39;&#39;</span><span class="w"></span>
+<span class="w">    </span><span class="k">write</span><span class="p">(</span><span class="o">*</span><span class="p">,</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="s1">&#39;---------------&#39;</span><span class="w"></span>
+<span class="w">    </span><span class="k">write</span><span class="p">(</span><span class="o">*</span><span class="p">,</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="s1">&#39; lambert_test&#39;</span><span class="w"></span>
+<span class="w">    </span><span class="k">write</span><span class="p">(</span><span class="o">*</span><span class="p">,</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="s1">&#39;---------------&#39;</span><span class="w"></span>
+<span class="w">    </span><span class="k">write</span><span class="p">(</span><span class="o">*</span><span class="p">,</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="s1">&#39;&#39;</span><span class="w"></span>
+
+<span class="w">    </span><span class="k">write</span><span class="p">(</span><span class="o">*</span><span class="p">,</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="s1">&#39;&#39;</span><span class="w"></span>
+<span class="w">    </span><span class="k">write</span><span class="p">(</span><span class="o">*</span><span class="p">,</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="s1">&#39;   Test 1&#39;</span><span class="w"></span>
+<span class="w">    </span><span class="k">write</span><span class="p">(</span><span class="o">*</span><span class="p">,</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="s1">&#39;&#39;</span><span class="w"></span>
+
+<span class="w">    </span><span class="n">n_cases</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">10</span><span class="w"></span>
+<span class="w">    </span><span class="n">multi_revs</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="w">  </span><span class="c">!1</span>
+
+<span class="w">    </span><span class="c">!reseed the random number generator:</span>
+<span class="w">    </span><span class="k">call </span><span class="nb">random_seed</span><span class="p">()</span><span class="w"></span>
+
+<span class="w">    </span><span class="k">do </span><span class="n">icases</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span><span class="n">n_cases</span><span class="w"></span>
+
+<span class="w">        </span><span class="k">write</span><span class="p">(</span><span class="o">*</span><span class="p">,</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="s1">&#39;&#39;</span><span class="w"></span>
+<span class="w">        </span><span class="k">do </span><span class="n">i</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span><span class="mi">6</span><span class="w"></span>
+<span class="w">            </span><span class="n">rv1</span><span class="p">(</span><span class="n">i</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">get_random_number</span><span class="p">(</span><span class="o">-</span><span class="n">rv1_base</span><span class="p">(</span><span class="n">i</span><span class="p">),</span><span class="n">rv1_base</span><span class="p">(</span><span class="n">i</span><span class="p">))</span><span class="w"></span>
+<span class="w">        </span><span class="k">end do</span>
+<span class="k">        do </span><span class="n">i</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span><span class="mi">6</span><span class="w"></span>
+<span class="w">            </span><span class="n">rv2</span><span class="p">(</span><span class="n">i</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">get_random_number</span><span class="p">(</span><span class="o">-</span><span class="n">rv2_base</span><span class="p">(</span><span class="n">i</span><span class="p">),</span><span class="n">rv2_base</span><span class="p">(</span><span class="n">i</span><span class="p">))</span><span class="w"></span>
+<span class="w">        </span><span class="k">end do</span>
+<span class="k">        </span><span class="n">tof</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">get_random_number</span><span class="p">(</span><span class="mi">100</span><span class="mf">0.0_wp</span><span class="p">,</span><span class="w"> </span><span class="n">tof_base</span><span class="p">)</span><span class="w"></span>
+
+<span class="w">        </span><span class="k">do </span><span class="n">iway</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span><span class="mi">2</span><span class="w">    </span><span class="c">!short and long way</span>
+
+<span class="w">            </span><span class="n">long_way</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">iway</span><span class="o">==</span><span class="mi">1</span><span class="p">)</span><span class="w"></span>
+
+<span class="w">            </span><span class="k">do </span><span class="n">imeth</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span><span class="mi">4</span><span class="w">    </span><span class="c">![izzo, gooding, auora, mcelreath]</span>
+
+<span class="w">                </span><span class="c">!if (icases==1 .and. imeth==1 .and. iway==1) &amp;</span>
+<span class="w">                </span><span class="c">!        write(*,&#39;(*(A30,1X))&#39;) &amp;</span>
+<span class="w">                </span><span class="c">!        &#39;case&#39;,&amp;</span>
+<span class="w">                </span><span class="c">!        &#39;x1&#39;,&#39;y1&#39;,&#39;z1&#39;,&#39;vx1&#39;,&#39;vy1&#39;,&#39;vz1&#39;,&amp;</span>
+<span class="w">                </span><span class="c">!        &#39;x2&#39;,&#39;y2&#39;,&#39;z2&#39;,&#39;vx2&#39;,&#39;vy2&#39;,&#39;vz2&#39;,&#39;tof&#39;</span>
+<span class="w">                </span><span class="c">!if (imeth==1) write(*,&#39;(I30,1X,*(F30.6,1X))&#39;) icases, rv1, rv2, tof</span>
+
+<span class="w">                </span><span class="k">select case</span><span class="w"> </span><span class="p">(</span><span class="n">imeth</span><span class="p">)</span><span class="w"></span>
+<span class="w">                </span><span class="k">case</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span><span class="w"></span>
+<span class="w">                    </span><span class="k">call </span><span class="n">solve_lambert_izzo</span><span class="p">(</span><span class="w">   </span><span class="n">rv1</span><span class="p">(</span><span class="mi">1</span><span class="p">:</span><span class="mi">3</span><span class="p">),</span><span class="n">rv2</span><span class="p">(</span><span class="mi">1</span><span class="p">:</span><span class="mi">3</span><span class="p">),</span><span class="n">tof</span><span class="p">,</span><span class="n">mu</span><span class="p">,</span><span class="n">long_way</span><span class="p">,&amp;</span><span class="w"></span>
+<span class="w">                                                </span><span class="n">multi_revs</span><span class="p">,</span><span class="n">izzo_v1</span><span class="p">,</span><span class="n">izzo_v2</span><span class="p">,&amp;</span><span class="w"></span>
+<span class="w">                                                </span><span class="n">status_ok</span><span class="p">)</span><span class="w"></span>
+<span class="w">                </span><span class="k">case</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span><span class="w"></span>
+<span class="w">                    </span><span class="k">call </span><span class="n">solve_lambert_gooding</span><span class="p">(</span><span class="n">rv1</span><span class="p">(</span><span class="mi">1</span><span class="p">:</span><span class="mi">3</span><span class="p">),</span><span class="n">rv2</span><span class="p">(</span><span class="mi">1</span><span class="p">:</span><span class="mi">3</span><span class="p">),</span><span class="n">tof</span><span class="p">,</span><span class="n">mu</span><span class="p">,</span><span class="n">long_way</span><span class="p">,&amp;</span><span class="w"></span>
+<span class="w">                                                </span><span class="n">multi_revs</span><span class="p">,</span><span class="n">gooding_v1</span><span class="p">,</span><span class="n">gooding_v2</span><span class="p">,&amp;</span><span class="w"></span>
+<span class="w">                                                </span><span class="n">status_ok</span><span class="p">)</span><span class="w"></span>
+<span class="w">                </span><span class="k">case</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span><span class="w"></span>
+<span class="w">                    </span><span class="k">call </span><span class="n">solve_lambert_arorarussell</span><span class="p">(</span><span class="n">rv1</span><span class="p">(</span><span class="mi">1</span><span class="p">:</span><span class="mi">3</span><span class="p">),</span><span class="n">rv2</span><span class="p">(</span><span class="mi">1</span><span class="p">:</span><span class="mi">3</span><span class="p">),</span><span class="n">tof</span><span class="p">,</span><span class="n">mu</span><span class="p">,</span><span class="n">lu</span><span class="p">,</span><span class="n">multi_revs</span><span class="p">,</span><span class="n">long_way</span><span class="p">,&amp;</span><span class="w"></span>
+<span class="w">                                                            </span><span class="n">shortperiod</span><span class="p">,</span><span class="n">auora_tol</span><span class="p">,&amp;</span><span class="w"></span>
+<span class="w">                                                            </span><span class="n">max_iterations</span><span class="p">,</span><span class="n">arora_v1</span><span class="p">,</span><span class="n">arora_v2</span><span class="p">)</span><span class="w"></span>
+<span class="w">                </span><span class="k">case</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span><span class="w"></span>
+<span class="w">                    </span><span class="k">call </span><span class="n">solve_lambert_mcelreath</span><span class="p">(</span><span class="n">rv1</span><span class="p">(</span><span class="mi">1</span><span class="p">:</span><span class="mi">3</span><span class="p">),</span><span class="n">rv2</span><span class="p">(</span><span class="mi">1</span><span class="p">:</span><span class="mi">3</span><span class="p">),</span><span class="n">tof</span><span class="p">,</span><span class="n">mu</span><span class="p">,</span><span class="n">multi_revs</span><span class="p">,</span><span class="n">long_way</span><span class="p">,.</span><span class="n">true</span><span class="p">.,&amp;</span><span class="w"></span>
+<span class="w">                                                 </span><span class="n">mcelreath_v1</span><span class="p">,</span><span class="n">mcelreath_v2</span><span class="p">,</span><span class="n">status_ok</span><span class="p">)</span><span class="w"></span>
+<span class="w">                </span><span class="k">end select</span>
+
+<span class="k">            end do</span><span class="w"></span>
+
+<span class="w">            </span><span class="c">!results:</span>
+<span class="w">            </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">size</span><span class="p">(</span><span class="n">izzo_v1</span><span class="p">,</span><span class="mi">2</span><span class="p">)</span><span class="o">==</span><span class="n">size</span><span class="p">(</span><span class="n">gooding_v1</span><span class="p">,</span><span class="mi">2</span><span class="p">))</span><span class="w"> </span><span class="k">then</span>
+
+<span class="k">                do </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="n">size</span><span class="p">(</span><span class="n">izzo_v1</span><span class="p">,</span><span class="mi">2</span><span class="p">)</span><span class="w"></span>
+
+<span class="w">                    </span><span class="c">!orb. elements of transfer orbit:</span>
+<span class="w">                    </span><span class="n">pv</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="n">rv1</span><span class="p">(</span><span class="mi">1</span><span class="p">:</span><span class="mi">3</span><span class="p">),</span><span class="n">gooding_v1</span><span class="p">(:,</span><span class="n">i</span><span class="p">)]</span><span class="w"></span>
+<span class="w">                    </span><span class="k">call </span><span class="n">pv3els</span><span class="p">(</span><span class="n">mu</span><span class="p">,</span><span class="w"> </span><span class="n">pv</span><span class="p">,</span><span class="w"> </span><span class="n">e</span><span class="p">)</span><span class="w"></span>
+
+<span class="w">                    </span><span class="n">err1</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">norm2</span><span class="p">(</span><span class="w"> </span><span class="n">izzo_v1</span><span class="p">(:,</span><span class="n">i</span><span class="p">)</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">gooding_v1</span><span class="p">(:,</span><span class="n">i</span><span class="p">)</span><span class="w"> </span><span class="p">)</span><span class="w"></span>
+<span class="w">                    </span><span class="n">err2</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">norm2</span><span class="p">(</span><span class="w"> </span><span class="n">izzo_v2</span><span class="p">(:,</span><span class="n">i</span><span class="p">)</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">gooding_v2</span><span class="p">(:,</span><span class="n">i</span><span class="p">)</span><span class="w"> </span><span class="p">)</span><span class="w"></span>
+
+<span class="w">                    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">err1</span><span class="o">&gt;</span><span class="n">tol</span><span class="p">)</span><span class="w"> </span><span class="k">then</span>
+<span class="k">                        </span><span class="n">str</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">&#39;*****IZZO-GOODING ERROR*****&#39;</span><span class="w"></span>
+<span class="w">                    </span><span class="k">else</span>
+<span class="k">                        </span><span class="n">str</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">&#39;     IZZO-GOODING v1&#39;</span><span class="w"></span>
+<span class="w">                    </span><span class="k">end if</span>
+<span class="k">                    write</span><span class="p">(</span><span class="o">*</span><span class="p">,</span><span class="s1">&#39;(I5,1X,E25.16,1X,E25.16,1X,E25.16,1X,A)&#39;</span><span class="p">)&amp;</span><span class="w"></span>
+<span class="w">                                 </span><span class="n">icases</span><span class="p">,</span><span class="w"> </span><span class="n">e</span><span class="p">(</span><span class="mi">1</span><span class="p">:</span><span class="mi">2</span><span class="p">),</span><span class="w"> </span><span class="n">err1</span><span class="p">,</span><span class="w"> </span><span class="nb">trim</span><span class="p">(</span><span class="n">str</span><span class="p">)</span><span class="w"></span>
+
+<span class="w">                    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">err2</span><span class="o">&gt;</span><span class="n">tol</span><span class="p">)</span><span class="w"> </span><span class="k">then</span>
+<span class="k">                        </span><span class="n">str</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">&#39;*****IZZO-GOODING ERROR*****&#39;</span><span class="w"></span>
+<span class="w">                    </span><span class="k">else</span>
+<span class="k">                        </span><span class="n">str</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">&#39;     IZZO-GOODING v2&#39;</span><span class="w"></span>
+<span class="w">                    </span><span class="k">end if</span>
+<span class="k">                    write</span><span class="p">(</span><span class="o">*</span><span class="p">,</span><span class="s1">&#39;(I5,1X,E25.16,1X,E25.16,1X,E25.16,1X,A)&#39;</span><span class="p">)&amp;</span><span class="w"></span>
+<span class="w">                                 </span><span class="n">icases</span><span class="p">,</span><span class="w"> </span><span class="n">e</span><span class="p">(</span><span class="mi">1</span><span class="p">:</span><span class="mi">2</span><span class="p">),</span><span class="w"> </span><span class="n">err2</span><span class="p">,</span><span class="w"> </span><span class="nb">trim</span><span class="p">(</span><span class="n">str</span><span class="p">)</span><span class="w"></span>
+
+<span class="w">                     </span><span class="n">err1</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">norm2</span><span class="p">(</span><span class="w"> </span><span class="n">arora_v1</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">gooding_v1</span><span class="p">(:,</span><span class="n">i</span><span class="p">)</span><span class="w"> </span><span class="p">)</span><span class="w"></span>
+<span class="w">                     </span><span class="n">err2</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">norm2</span><span class="p">(</span><span class="w"> </span><span class="n">arora_v2</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">gooding_v2</span><span class="p">(:,</span><span class="n">i</span><span class="p">)</span><span class="w"> </span><span class="p">)</span><span class="w"></span>
+
+<span class="w">                     </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">err1</span><span class="o">&gt;</span><span class="n">tol</span><span class="p">)</span><span class="w"> </span><span class="k">then</span>
+<span class="k">                         </span><span class="n">str</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">&#39;*****ARORA-GOODING ERROR*****&#39;</span><span class="w"></span>
+<span class="w">                     </span><span class="k">else</span>
+<span class="k">                         </span><span class="n">str</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">&#39;     ARORA-GOODING v1&#39;</span><span class="w"></span>
+<span class="w">                     </span><span class="k">end if</span>
+<span class="k">                     write</span><span class="p">(</span><span class="o">*</span><span class="p">,</span><span class="s1">&#39;(I5,1X,E25.16,1X,E25.16,1X,E25.16,1X,A)&#39;</span><span class="p">)&amp;</span><span class="w"></span>
+<span class="w">                                  </span><span class="n">icases</span><span class="p">,</span><span class="w"> </span><span class="n">e</span><span class="p">(</span><span class="mi">1</span><span class="p">:</span><span class="mi">2</span><span class="p">),</span><span class="w"> </span><span class="n">err1</span><span class="p">,</span><span class="w"> </span><span class="nb">trim</span><span class="p">(</span><span class="n">str</span><span class="p">)</span><span class="w"></span>
+
+<span class="w">                     </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">err2</span><span class="o">&gt;</span><span class="n">tol</span><span class="p">)</span><span class="w"> </span><span class="k">then</span>
+<span class="k">                         </span><span class="n">str</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">&#39;*****ARORA-GOODING ERROR*****&#39;</span><span class="w"></span>
+<span class="w">                     </span><span class="k">else</span>
+<span class="k">                         </span><span class="n">str</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">&#39;     ARORA-GOODING v2&#39;</span><span class="w"></span>
+<span class="w">                     </span><span class="k">end if</span>
+<span class="k">                     write</span><span class="p">(</span><span class="o">*</span><span class="p">,</span><span class="s1">&#39;(I5,1X,E25.16,1X,E25.16,1X,E25.16,1X,A)&#39;</span><span class="p">)&amp;</span><span class="w"></span>
+<span class="w">                                  </span><span class="n">icases</span><span class="p">,</span><span class="w"> </span><span class="n">e</span><span class="p">(</span><span class="mi">1</span><span class="p">:</span><span class="mi">2</span><span class="p">),</span><span class="w"> </span><span class="n">err2</span><span class="p">,</span><span class="w"> </span><span class="nb">trim</span><span class="p">(</span><span class="n">str</span><span class="p">)</span><span class="w"></span>
+
+<span class="w">                     </span><span class="n">err1</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">norm2</span><span class="p">(</span><span class="w"> </span><span class="n">mcelreath_v1</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">gooding_v1</span><span class="p">(:,</span><span class="n">i</span><span class="p">)</span><span class="w"> </span><span class="p">)</span><span class="w"></span>
+<span class="w">                     </span><span class="n">err2</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">norm2</span><span class="p">(</span><span class="w"> </span><span class="n">mcelreath_v2</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">gooding_v2</span><span class="p">(:,</span><span class="n">i</span><span class="p">)</span><span class="w"> </span><span class="p">)</span><span class="w"></span>
+
+<span class="w">                     </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">err1</span><span class="o">&gt;</span><span class="n">tol</span><span class="p">)</span><span class="w"> </span><span class="k">then</span>
+<span class="k">                         </span><span class="n">str</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">&#39;*****MCELREATH-GOODING ERROR*****&#39;</span><span class="w"></span>
+<span class="w">                     </span><span class="k">else</span>
+<span class="k">                         </span><span class="n">str</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">&#39;     MCELREATH-GOODING v1&#39;</span><span class="w"></span>
+<span class="w">                     </span><span class="k">end if</span>
+<span class="k">                     write</span><span class="p">(</span><span class="o">*</span><span class="p">,</span><span class="s1">&#39;(I5,1X,E25.16,1X,E25.16,1X,E25.16,1X,A)&#39;</span><span class="p">)&amp;</span><span class="w"></span>
+<span class="w">                                  </span><span class="n">icases</span><span class="p">,</span><span class="w"> </span><span class="n">e</span><span class="p">(</span><span class="mi">1</span><span class="p">:</span><span class="mi">2</span><span class="p">),</span><span class="w"> </span><span class="n">err1</span><span class="p">,</span><span class="w"> </span><span class="nb">trim</span><span class="p">(</span><span class="n">str</span><span class="p">)</span><span class="w"></span>
+
+<span class="w">                     </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">err2</span><span class="o">&gt;</span><span class="n">tol</span><span class="p">)</span><span class="w"> </span><span class="k">then</span>
+<span class="k">                         </span><span class="n">str</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">&#39;*****MCELREATH-GOODING ERROR*****&#39;</span><span class="w"></span>
+<span class="w">                     </span><span class="k">else</span>
+<span class="k">                         </span><span class="n">str</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">&#39;     MCELREATH-GOODING v2&#39;</span><span class="w"></span>
+<span class="w">                     </span><span class="k">end if</span>
+<span class="k">                     write</span><span class="p">(</span><span class="o">*</span><span class="p">,</span><span class="s1">&#39;(I5,1X,E25.16,1X,E25.16,1X,E25.16,1X,A)&#39;</span><span class="p">)&amp;</span><span class="w"></span>
+<span class="w">                                  </span><span class="n">icases</span><span class="p">,</span><span class="w"> </span><span class="n">e</span><span class="p">(</span><span class="mi">1</span><span class="p">:</span><span class="mi">2</span><span class="p">),</span><span class="w"> </span><span class="n">err2</span><span class="p">,</span><span class="w"> </span><span class="nb">trim</span><span class="p">(</span><span class="n">str</span><span class="p">)</span><span class="w"></span>
+
+<span class="w">                </span><span class="k">end do</span>
+
+<span class="k">            else</span>
+<span class="k">                write</span><span class="p">(</span><span class="o">*</span><span class="p">,</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="n">icases</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39;Error: arrays sizes are not the same&#39;</span><span class="w"></span>
+<span class="w">                </span><span class="k">stop</span>
+<span class="k">            end if</span>
+
+<span class="k">        end do</span>
+
+<span class="k">    end do</span>
+
+<span class="k">    write</span><span class="p">(</span><span class="o">*</span><span class="p">,</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="s1">&#39;&#39;</span><span class="w"></span>
+<span class="w">    </span><span class="k">write</span><span class="p">(</span><span class="o">*</span><span class="p">,</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="s1">&#39;   Test 2: Speed test&#39;</span><span class="w"></span>
+<span class="w">    </span><span class="k">write</span><span class="p">(</span><span class="o">*</span><span class="p">,</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="s1">&#39;&#39;</span><span class="w"></span>
+
+<span class="w">    </span><span class="n">n_cases</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1000000</span><span class="w"></span>
+
+<span class="w">    </span><span class="k">do </span><span class="n">imeth</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span><span class="mi">4</span><span class="w">    </span><span class="c">![izzo, gooding, auora, mcelreath]</span>
+
+<span class="w">        </span><span class="c">!reseed the random number generator:</span>
+<span class="w">        </span><span class="k">call </span><span class="nb">random_seed</span><span class="p">()</span><span class="w"></span>
+
+<span class="w">        </span><span class="k">call </span><span class="nb">cpu_time</span><span class="p">(</span><span class="n">tstart</span><span class="p">)</span><span class="w"></span>
+
+<span class="w">        </span><span class="k">do </span><span class="n">icases</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span><span class="n">n_cases</span><span class="w"></span>
+
+<span class="w">            </span><span class="k">do </span><span class="n">i</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span><span class="mi">6</span><span class="w"></span>
+<span class="w">                </span><span class="n">rv1</span><span class="p">(</span><span class="n">i</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">get_random_number</span><span class="p">(</span><span class="o">-</span><span class="n">rv1_base</span><span class="p">(</span><span class="n">i</span><span class="p">),</span><span class="n">rv1_base</span><span class="p">(</span><span class="n">i</span><span class="p">))</span><span class="w"></span>
+<span class="w">            </span><span class="k">end do</span>
+<span class="k">            do </span><span class="n">i</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span><span class="mi">6</span><span class="w"></span>
+<span class="w">                </span><span class="n">rv2</span><span class="p">(</span><span class="n">i</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">get_random_number</span><span class="p">(</span><span class="o">-</span><span class="n">rv2_base</span><span class="p">(</span><span class="n">i</span><span class="p">),</span><span class="n">rv2_base</span><span class="p">(</span><span class="n">i</span><span class="p">))</span><span class="w"></span>
+<span class="w">            </span><span class="k">end do</span>
+<span class="k">            </span><span class="n">tof</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">get_random_number</span><span class="p">(</span><span class="mi">100</span><span class="mf">0.0_wp</span><span class="p">,</span><span class="w"> </span><span class="n">tof_base</span><span class="p">)</span><span class="w"></span>
+
+<span class="w">            </span><span class="k">do </span><span class="n">iway</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span><span class="mi">2</span><span class="w">    </span><span class="c">!short and long way</span>
+
+<span class="w">                </span><span class="n">long_way</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">iway</span><span class="o">==</span><span class="mi">1</span><span class="p">)</span><span class="w"></span>
+
+<span class="w">                </span><span class="k">select case</span><span class="w"> </span><span class="p">(</span><span class="n">imeth</span><span class="p">)</span><span class="w"></span>
+<span class="w">                </span><span class="k">case</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span><span class="w"></span>
+<span class="w">                    </span><span class="k">call </span><span class="n">solve_lambert_izzo</span><span class="p">(</span><span class="w">   </span><span class="n">rv1</span><span class="p">(</span><span class="mi">1</span><span class="p">:</span><span class="mi">3</span><span class="p">),</span><span class="n">rv2</span><span class="p">(</span><span class="mi">1</span><span class="p">:</span><span class="mi">3</span><span class="p">),</span><span class="n">tof</span><span class="p">,</span><span class="n">mu</span><span class="p">,</span><span class="n">long_way</span><span class="p">,&amp;</span><span class="w"></span>
+<span class="w">                                                </span><span class="n">multi_revs</span><span class="p">,</span><span class="n">izzo_v1</span><span class="p">,</span><span class="n">izzo_v2</span><span class="p">,&amp;</span><span class="w"></span>
+<span class="w">                                                </span><span class="n">status_ok</span><span class="p">)</span><span class="w"></span>
+<span class="w">                </span><span class="k">case</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span><span class="w"></span>
+<span class="w">                    </span><span class="k">call </span><span class="n">solve_lambert_gooding</span><span class="p">(</span><span class="n">rv1</span><span class="p">(</span><span class="mi">1</span><span class="p">:</span><span class="mi">3</span><span class="p">),</span><span class="n">rv2</span><span class="p">(</span><span class="mi">1</span><span class="p">:</span><span class="mi">3</span><span class="p">),</span><span class="n">tof</span><span class="p">,</span><span class="n">mu</span><span class="p">,</span><span class="n">long_way</span><span class="p">,&amp;</span><span class="w"></span>
+<span class="w">                                                </span><span class="n">multi_revs</span><span class="p">,</span><span class="n">gooding_v1</span><span class="p">,</span><span class="n">gooding_v2</span><span class="p">,&amp;</span><span class="w"></span>
+<span class="w">                                                </span><span class="n">status_ok</span><span class="p">)</span><span class="w"></span>
+<span class="w">                </span><span class="k">case</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span><span class="w"></span>
+<span class="w">                    </span><span class="k">call </span><span class="n">solve_lambert_arorarussell</span><span class="p">(</span><span class="n">rv1</span><span class="p">(</span><span class="mi">1</span><span class="p">:</span><span class="mi">3</span><span class="p">),</span><span class="n">rv2</span><span class="p">(</span><span class="mi">1</span><span class="p">:</span><span class="mi">3</span><span class="p">),</span><span class="n">tof</span><span class="p">,</span><span class="n">mu</span><span class="p">,</span><span class="n">lu</span><span class="p">,</span><span class="n">multi_revs</span><span class="p">,</span><span class="n">long_way</span><span class="p">,&amp;</span><span class="w"></span>
+<span class="w">                                                            </span><span class="n">shortperiod</span><span class="p">,</span><span class="n">auora_tol</span><span class="p">,&amp;</span><span class="w"></span>
+<span class="w">                                                            </span><span class="n">max_iterations</span><span class="p">,</span><span class="n">arora_v1</span><span class="p">,</span><span class="n">arora_v2</span><span class="p">)</span><span class="w"></span>
+<span class="w">                </span><span class="k">case</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span><span class="w"></span>
+<span class="w">                    </span><span class="k">call </span><span class="n">solve_lambert_mcelreath</span><span class="p">(</span><span class="n">rv1</span><span class="p">(</span><span class="mi">1</span><span class="p">:</span><span class="mi">3</span><span class="p">),</span><span class="n">rv2</span><span class="p">(</span><span class="mi">1</span><span class="p">:</span><span class="mi">3</span><span class="p">),</span><span class="n">tof</span><span class="p">,</span><span class="n">mu</span><span class="p">,</span><span class="n">multi_revs</span><span class="p">,</span><span class="n">long_way</span><span class="p">,.</span><span class="n">true</span><span class="p">.,&amp;</span><span class="w"></span>
+<span class="w">                                                 </span><span class="n">mcelreath_v1</span><span class="p">,</span><span class="n">mcelreath_v2</span><span class="p">,</span><span class="n">status_ok</span><span class="p">)</span><span class="w"></span>
+<span class="w">                </span><span class="k">end select</span>
+
+<span class="k">            end do</span>
+
+<span class="k">        end do</span>
+
+<span class="k">        call </span><span class="nb">cpu_time</span><span class="p">(</span><span class="n">tend</span><span class="p">)</span><span class="w"></span>
+<span class="w">        </span><span class="k">select case</span><span class="w"> </span><span class="p">(</span><span class="n">imeth</span><span class="p">)</span><span class="w"></span>
+<span class="w">        </span><span class="k">case</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span><span class="w"></span>
+<span class="w">            </span><span class="k">write</span><span class="p">(</span><span class="o">*</span><span class="p">,</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="s1">&#39;run time for Izzo   : &#39;</span><span class="p">,</span><span class="w"> </span><span class="n">tend</span><span class="o">-</span><span class="n">tstart</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39; sec.  &#39;</span><span class="p">,</span><span class="w"> </span><span class="nb">dble</span><span class="p">(</span><span class="n">n_cases</span><span class="p">)</span><span class="o">/</span><span class="p">(</span><span class="n">tend</span><span class="o">-</span><span class="n">tstart</span><span class="p">),</span><span class="s1">&#39; cases/sec&#39;</span><span class="w"></span>
+<span class="w">        </span><span class="k">case</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span><span class="w"></span>
+<span class="w">            </span><span class="k">write</span><span class="p">(</span><span class="o">*</span><span class="p">,</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="s1">&#39;run time for Gooding: &#39;</span><span class="p">,</span><span class="w"> </span><span class="n">tend</span><span class="o">-</span><span class="n">tstart</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39; sec.  &#39;</span><span class="p">,</span><span class="w"> </span><span class="nb">dble</span><span class="p">(</span><span class="n">n_cases</span><span class="p">)</span><span class="o">/</span><span class="p">(</span><span class="n">tend</span><span class="o">-</span><span class="n">tstart</span><span class="p">),</span><span class="s1">&#39; cases/sec&#39;</span><span class="w"></span>
+<span class="w">        </span><span class="k">case</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span><span class="w"></span>
+<span class="w">            </span><span class="k">write</span><span class="p">(</span><span class="o">*</span><span class="p">,</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="s1">&#39;run time for Arora  : &#39;</span><span class="p">,</span><span class="w"> </span><span class="n">tend</span><span class="o">-</span><span class="n">tstart</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39; sec.  &#39;</span><span class="p">,</span><span class="w"> </span><span class="nb">dble</span><span class="p">(</span><span class="n">n_cases</span><span class="p">)</span><span class="o">/</span><span class="p">(</span><span class="n">tend</span><span class="o">-</span><span class="n">tstart</span><span class="p">),</span><span class="s1">&#39; cases/sec&#39;</span><span class="w"></span>
+<span class="w">        </span><span class="k">case</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span><span class="w"></span>
+<span class="w">            </span><span class="k">write</span><span class="p">(</span><span class="o">*</span><span class="p">,</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="s1">&#39;run time for McElreath: &#39;</span><span class="p">,</span><span class="w"> </span><span class="n">tend</span><span class="o">-</span><span class="n">tstart</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39; sec.  &#39;</span><span class="p">,</span><span class="w"> </span><span class="nb">dble</span><span class="p">(</span><span class="n">n_cases</span><span class="p">)</span><span class="o">/</span><span class="p">(</span><span class="n">tend</span><span class="o">-</span><span class="n">tstart</span><span class="p">),</span><span class="s1">&#39; cases/sec&#39;</span><span class="w"></span>
+<span class="w">        </span><span class="k">end select</span>
+<span class="k">        write</span><span class="p">(</span><span class="o">*</span><span class="p">,</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="s1">&#39;&#39;</span><span class="w"></span>
+
+<span class="w">    </span><span class="k">end do</span>
+
+<span class="k">    end subroutine </span><span class="n">lambert_test</span><span class="w"></span>
+</pre></div>
+
+    </section>
+    <br>
+    
+    </div>
+  </div>
+
+      <hr>
+    </div> <!-- /container -->
+    <footer>
+      <div class="container">
+        <div class="row justify-content-between">
+          <div class="col">
+            <p>
+              fortran-astrodynamics-toolkit
+ was developed by Jacob Williams<br>              &copy; 2027 
+</p>
+          </div>
+          <div class="col">
+            <p class="text-end">
+              Documentation generated by
+              <a href="https://github.com/Fortran-FOSS-Programmers/ford">FORD</a>
+            </p>
+          </div>
+        </div>
+        <br>
+      </div> <!-- /container -->
+    </footer>
+  </body>
+</html>
