@@ -805,7 +805,7 @@ program force_model_tests
         real(wp),parameter :: et2 = et - 6.1e5_wp !! epoch near full moon [sec]
         integer,dimension(3),parameter :: models = [shadow_wertz,shadow_montenbruck_gill,shadow_nyx]
         character(len=3),dimension(3),parameter :: names = ['w  ','mg ','nyx']
-        real(wp),dimension(3),parameter :: tols = [1.0e-4_wp,1.0e-7_wp,1.0e-7_wp] !! (approximate for wertz)
+        real(wp),dimension(3),parameter :: tols = [1.0e-7_wp,1.0e-7_wp,1.0e-7_wp]
 
         call eph%get_r(et,body_sun,body_earth,r_sun,ok)
         u = unit(r_sun)
@@ -882,6 +882,16 @@ program force_model_tests
                         u(3)>u(1)+u(2)-1.0_wp+1.0e-3_wp .and. abs(u(3)-u(1)*u(2))>1.0e-3_wp)
         call check('srp, two eclipsing bodies',acc,u(3)*a,1.0e-10_wp)
         call check_partials('srp, two eclipsing bodies',fm,et2,x,0.1_wp,0.1_wp,1.0e-6_wp,0.0_wp)
+        ! the same with the spherical (Wertz) model
+        call f%initialize(cr=1.3_wp,area=20.0_wp,eclipse_bodies=[body_earth,body_moon],&
+                          eclipse_radii=[frac,1737.4_wp],shadow_model=shadow_wertz)
+        call start(.false.); call fm%add(f)
+        call fm%get_acc(et2,x,acc,ok)
+        call solar_fraction_multi_wertz(r_sun-x(1:3),f%rad_sun,reshape([-x(1:3),w-x(1:3)],[3,2]),&
+                                        [frac,1737.4_wp],u(1))
+        call check_true('two eclipsing bodies, wertz: close to mg',abs(u(1)-u(3))<1.0e-4_wp)
+        call check('srp, two eclipsing bodies, wertz',acc,u(1)*a,1.0e-10_wp)
+        call check_partials('srp, two eclipsing bodies, wertz',fm,et2,x,0.1_wp,0.1_wp,1.0e-6_wp,0.0_wp)
     end subroutine srp_tests
 
     subroutine build_all(fmod)

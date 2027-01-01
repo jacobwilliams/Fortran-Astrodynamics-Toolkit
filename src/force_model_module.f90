@@ -24,7 +24,7 @@
 !  | [[third_body_force]]         | third-body point mass          | [[third_body_gravity_alt]] or [[third_body_gravity]] | [[third_body_gravity_gradient]] |
 !  | [[relativistic_force]]       | relativistic corrections       | [[relativistic_acceleration]], [[lense_thirring_acceleration]], [[de_sitter_acceleration]] | (the same routines) |
 !  | [[drag_force]]               | atmospheric drag               | [[drag_acceleration]], with any [[atmosphere_class]] | [[drag_acceleration]] |
-!  | [[solar_radiation_force]]    | solar radiation pressure, with eclipses | [[solar_radiation_pressure]] | [[pointmass_gravity_gradient]], [[solar_fraction_multi]] |
+!  | [[solar_radiation_force]]    | solar radiation pressure, with eclipses | [[solar_radiation_pressure]] | [[pointmass_gravity_gradient]], [[solar_fraction_multi]], [[solar_fraction_multi_wertz]] |
 !  | [[maneuver_force]]           | finite burn (see [[maneuver_module]]) | any [[engine_class]] and [[control_law_class]] | [[maneuver_force]] |
 !
 !  New forces can be created by extending [[force_class]], and new
@@ -126,9 +126,9 @@
                                      de_sitter_acceleration
     use geopotential_module,   only: geopotential_model,geopotential_model_matrix_coeff
     use drag_module,           only: drag_acceleration,exponential_atmosphere
-    use lighting_module,       only: solar_radiation_pressure,solar_fraction,&
+    use lighting_module,       only: solar_radiation_pressure,&
                                      solar_fraction_alt,solar_fraction_alt2,&
-                                     solar_fraction_multi
+                                     solar_fraction_multi,solar_fraction_multi_wertz
     use astro_partials_module, only: pines_gravity,pointmass_gravity_gradient,&
                                      third_body_gravity_gradient
 
@@ -138,6 +138,7 @@
 
     integer,parameter,public :: shadow_none  = 0 !! no eclipses (always in full sunlight)
     integer,parameter,public :: shadow_wertz = 2 !! use [[solar_fraction]]
+                                                 !! (or [[solar_fraction_multi_wertz]] for more than one body)
     integer,parameter,public :: shadow_montenbruck_gill = 3 !! use [[solar_fraction_alt]]
                                                             !! (or [[solar_fraction_multi]] for more than one body)
     integer,parameter,public :: shadow_nyx   = 4 !! use [[solar_fraction_alt2]]
@@ -286,8 +287,9 @@
         logical  :: shadow_partials = .true. !! include the change of the solar fraction
                                              !! in the partials. This is only nonzero in a
                                              !! penumbra or antumbra. It is exact for
-                                             !! `shadow_montenbruck_gill`. The same equation is used
-                                             !! for the other models, where it is an approximation.
+                                             !! `shadow_montenbruck_gill` and `shadow_wertz`. For `shadow_nyx`,
+                                             !! the equation for `shadow_montenbruck_gill` is used
+                                             !! as an approximation.
         type(celestial_body),dimension(:),allocatable :: eclipse_bodies !! the eclipsing bodies
         real(wp),dimension(:),allocatable :: eclipse_radii !! radii of the eclipsing bodies [km]
     contains
@@ -1571,9 +1573,10 @@
     real(wp),intent(in)          :: area !! cross-section area [m^2]
     type(celestial_body),dimension(:),intent(in),optional :: eclipse_bodies
         !! bodies that can eclipse the Sun [default is none]. This can include the central body.
-        !! If more than one eclipses the Sun at the same time: for `shadow_montenbruck_gill`,
-        !! the eclipsed area is the union of the bodies' disks on the Sun (see [[solar_fraction_multi]]).
-        !! For the other models, the solar fractions are multiplied (which is only exact
+        !! If more than one eclipses the Sun at the same time: for `shadow_montenbruck_gill`
+        !! and `shadow_wertz`, the eclipsed area is the union of the bodies' disks on the Sun
+        !! (see [[solar_fraction_multi]] and [[solar_fraction_multi_wertz]]).
+        !! For `shadow_nyx`, the solar fractions are multiplied (which is only exact
         !! if at most one of them overlaps the Sun).
     real(wp),dimension(:),intent(in),optional :: eclipse_radii
         !! radii of the `eclipse_bodies` (the same size) [km]
@@ -1697,15 +1700,19 @@
                     call solar_fraction_multi(r_sun,me%rad_sun,r_body,me%eclipse_radii,phi)
                 end if
 
-            case(shadow_wertz, shadow_nyx)
+            case(shadow_wertz)
+                ! the union of the bodies' caps on the Sun
+                if (partials) then
+                    call solar_fraction_multi_wertz(r_sun,me%rad_sun,r_body,me%eclipse_radii,phi,grad=dphi_dr)
+                else
+                    call solar_fraction_multi_wertz(r_sun,me%rad_sun,r_body,me%eclipse_radii,phi)
+                end if
+
+            case(shadow_nyx)
                 ! the product of the solar fractions of the bodies
                 do i = 1, size(me%eclipse_bodies)
                     associate (rp => me%eclipse_radii(i))
-                        if (me%shadow_model==shadow_wertz) then
-                            call solar_fraction(r_sun,me%rad_sun,r_body(:,i),rp,f)
-                        else
-                            call solar_fraction_alt2(r_sun,me%rad_sun,r_body(:,i),rp,f)
-                        end if
+                        call solar_fraction_alt2(r_sun,me%rad_sun,r_body(:,i),rp,f)
                         if (partials) then
                             call solar_fraction_alt(r_sun,me%rad_sun,r_body(:,i),rp,tmp,grad=grad)
                             dphi_dr = f*dphi_dr + phi*grad
